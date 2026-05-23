@@ -84,17 +84,36 @@ const Courses = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
 
+  const [courses, setCourses] = useState(() => {
+    const saved = localStorage.getItem('eskillveda_courses');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        const combined = [...coursesData];
+        parsed.forEach(c => {
+          if (!combined.some(sc => sc.id === c.id)) {
+            combined.push(c);
+          }
+        });
+        return combined;
+      } catch (e) {
+        console.error("Error loading courses:", e);
+      }
+    }
+    return coursesData;
+  });
+
   const filteredCourses = useMemo(() => {
-    if (!searchTerm.trim()) return coursesData;
+    if (!searchTerm.trim()) return courses;
 
     const lowerCaseSearch = searchTerm.toLowerCase();
-    return coursesData.filter((course) => {
+    return courses.filter((course) => {
       return (
         course.title.toLowerCase().includes(lowerCaseSearch) ||
         course.skills.some((skill) => skill.toLowerCase().includes(lowerCaseSearch))
       );
     });
-  }, [searchTerm]);
+  }, [searchTerm, courses]);
 
   const handleEnrollCourse = (course) => {
     if (course.status === "Coming Soon") return;

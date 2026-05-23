@@ -2,7 +2,7 @@
 import React, { useState, useMemo } from 'react';
 // eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
-import { FileText, Mic, GitFork, Search } from 'lucide-react';
+import { FileText, Mic, GitFork, Search, Edit3, PenTool, Film } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext'; // Adjusted path for consistency
 import './AI_ToolsPage.css';
@@ -12,34 +12,82 @@ const aiTools = [
   {
     id: 1,
     name: 'AI Resume Builder',
+    description: 'Create a new AI-assisted resume from scratch using templates and smart suggestions.',
     skills: ['ATS Friendly', 'Professional Templates'],
     status: 'Active',
     path: '/resume-homepage',
+    availableForRoles: ['all'],
     icon: FileText,
   },
   {
     id: 2,
-    name: 'AI Mock Interview',
-    skills: ['Real-time Feedback','Performance Analytics'],
-    status: 'Coming Soon',
-    path: '#',
-    icon: Mic,
+    name: 'AI Resume Rewriter',
+    description: 'Update an existing resume using AI and the latest template style.',
+    skills: ['Rewrite', 'Template-aware', 'Preserve Structure'],
+    status: 'Active',
+    path: '/resume-homepage',
+    availableForRoles: ['all'],
+    icon: Edit3,
   },
   {
     id: 3,
-    name: 'DiagramGPT',
-    skills: ['Text-to-Diagram', "Flowcharts"],
-    status: 'Coming Soon',
-    path: '#',
-    icon: GitFork,
+    name: 'AI Blog Writer',
+    description: 'Generate a full blog post draft to publish or refine with one click.',
+    skills: ['Draft Creation', 'SEO Friendly'],
+    status: 'Active',
+    path: '/blogs/create',
+    availableForRoles: ['all'],
+    icon: PenTool,
   },
   {
     id: 4,
-    name: 'Explore More Tools',
-    skills: ['Many Tools Available'],
+    name: 'Blog Publisher',
+    description: 'Automate blog publishing to internal blogs and external partner platforms.',
+    skills: ['Publish Automation', 'Platform Integration'],
+    status: 'Coming Soon',
+    path: '/blogs/create',
+    availableForRoles: ['all'],
+    icon: GitFork,
+  },
+  {
+    id: 5,
+    name: 'Mock Interview Coach',
+    description: 'Prepare with an AI mock interviewer and get instant feedback.',
+    skills: ['Interview Simulation', 'Performance Feedback'],
     status: 'Active',
-    path: 'https://eskillveda-ai-c2oh.onrender.com',
+    path: '/mock-interview',
+    availableForRoles: ['all'],
+    icon: Mic,
+  },
+  {
+    id: 6,
+    name: 'Study Plan Advisor',
+    description: 'Get smart learning plans and study recommendations for students.',
+    skills: ['Personalized Plan', 'Skill Mapping'],
+    status: 'Active',
+    path: '/ai-tools',
+    availableForRoles: ['student'],
     icon: Search,
+  },
+  {
+    id: 7,
+    name: 'Mentor Feedback Assistant',
+    description: 'Create structured mentor feedback and coaching notes quickly.',
+    skills: ['Review Support', 'Feedback Automation'],
+    status: 'Active',
+    path: '/ai-tools',
+    availableForRoles: ['mentor'],
+    icon: GitFork,
+  },
+  {
+    id: 8,
+    name: 'AI Reel Generator',
+    description: 'Completely automate 9:16 vertical video creation using Gemini AI, high-quality TTS, and custom visual stitching.',
+    skills: ['Scripting', 'Vocal Synthesis', 'Caption Burner'],
+    status: 'Active',
+    path: '/reel-generator',
+    availableForRoles: ['all'],
+    icon: Film,
   }
 ];
 
@@ -94,23 +142,32 @@ const ToolCard = ({ tool, onUse }) => {
 const AI_ToolsPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, token } = useAuth();
+  const role = user?.role || 'student';
 
-  // Simplified filter logic - only search term
+  // Apply role-based visibility and search filtering.
   const filteredTools = useMemo(() => {
-    return aiTools.filter(tool => {
-      const matchesSearch = tool.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        tool.skills.some(skill => skill.toLowerCase().includes(searchTerm.toLowerCase()));
-      return matchesSearch;
-    });
-  }, [searchTerm]);
+    return aiTools
+      .filter(tool => tool.availableForRoles.includes('all') || tool.availableForRoles.includes(role))
+      .filter(tool => {
+        const normalizedSearch = searchTerm.toLowerCase();
+        const matchesSearch =
+          tool.name.toLowerCase().includes(normalizedSearch) ||
+          tool.description.toLowerCase().includes(normalizedSearch) ||
+          tool.skills.some(skill => skill.toLowerCase().includes(normalizedSearch));
+        return matchesSearch;
+      });
+  }, [searchTerm, role]);
 
   const handleUseTool = (tool) => {
-    if (!user) {
+    if (!token) {
       navigate('/auth');
       return;
     }
-    if (tool.status === 'Active' && tool.path && tool.path !== '#') {
+
+    if (tool.status !== 'Active') return;
+
+    if (tool.path && tool.path !== '#') {
       if (tool.path.startsWith('http')) {
         window.open(tool.path, '_blank');
       } else {
@@ -154,6 +211,11 @@ const AI_ToolsPage = () => {
               No tools found matching your criteria.
             </div>
           )}
+        </div>
+        <div className="ai-tools-note">
+          <p>
+            Viewing tools for role: <strong>{role}</strong>. Shared tools are available to every user.
+          </p>
         </div>
       </div>
     </div>

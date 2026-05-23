@@ -34,7 +34,14 @@ export function AuthProvider({ children }) {
     if (storedToken) {
       setToken(storedToken);
       const payload = decodeJwtPayload(storedToken);
-      if (payload?.email) setUser({ name: payload.name, email: payload.email });
+      if (payload?.email) {
+        setUser({
+          id: payload.id || null,
+          name: payload.name || payload.email,
+          email: payload.email,
+          role: payload.role || 'student',
+        });
+      }
     }
   }, []);
 
@@ -42,7 +49,16 @@ export function AuthProvider({ children }) {
     localStorage.setItem('auth_token', jwt);
     setToken(jwt);
     const payload = decodeJwtPayload(jwt);
-    setUser(payload ? { name: payload.name, email: payload.email } : null);
+    setUser(
+      payload
+        ? {
+            id: payload.id || null,
+            name: payload.name || payload.email || 'Guest User',
+            email: payload.email || '',
+            role: payload.role || 'student',
+          }
+        : null
+    );
   }, []);
 
   const clearAuth = useCallback(() => {
@@ -66,15 +82,39 @@ export function AuthProvider({ children }) {
     }
   }, [saveAuth]);
 
-  const signup = useCallback(async ({ name, email, password }) => {
+  const signup = useCallback(async ({ name, email, password, role }) => {
     try {
-      const res = await axios.post(`${AUTH_API_BASE}/signup`, { name, email, password });
+      const res = await axios.post(`${AUTH_API_BASE}/signup`, { name, email, password, role });
       if (res.data?.token) {
         saveAuth(res.data.token);
       }
     } catch (error) {
       console.error("Signup failed:", error);
       throw error; // Re-throw error to be caught by the component
+    }
+  }, [saveAuth]);
+
+  const socialLogin = useCallback(async (provider, customUser = null) => {
+    try {
+      const email = customUser?.email || `${provider.toLowerCase()}_user@eskillveda.com`;
+      const name = customUser?.name || `${provider} User`;
+      const role = customUser?.role || 'student';
+
+      const res = await axios.post(`${AUTH_API_BASE}/social-login`, {
+        name,
+        email,
+        role,
+        provider
+      });
+      
+      if (res.data?.token) {
+        saveAuth(res.data.token);
+        return { success: true, user: { name, email, role } };
+      }
+      throw new Error("No token returned from social login server.");
+    } catch (error) {
+      console.error(`${provider} social login failed:`, error);
+      throw error;
     }
   }, [saveAuth]);
 
@@ -104,17 +144,18 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      isAuthenticated: true, // Force to true for now
-      loading: false,       // Set loading to false
-      user: user || { name: 'Guest User', email: 'guest@eskillveda.com' }, // Provide default user
+      isAuthenticated: Boolean(token),
+      loading: false,
+      user: user || { name: 'Guest User', email: 'guest@eskillveda.com', role: 'student', id: null },
       token,
       login,
       signup,
+      socialLogin,
       updateUser,
       logout,
       authHeader,
     }),
-    [token, user, authHeader, login, signup, updateUser, logout]
+    [token, user, authHeader, login, signup, socialLogin, updateUser, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

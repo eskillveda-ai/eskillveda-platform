@@ -18,6 +18,8 @@ import ResumeHomePage from './pages/AI-Tool/AI-Resume-Builder/ResumeHomePage/Res
 import { ResumeProvider } from './pages/AI-Tool/AI-Resume-Builder/context/ResumeContext';
 import ProtectedResumeBuilder from './pages/AI-Tool/AI-Resume-Builder/components/ProtectedResumeBuilder';
 import AI_ToolsPage from './pages/AI-Tool/AI_ToolsPage/AI_ToolsPage';
+import ReelGenerator from './pages/AI-Tool/AI-Reel-Generator/ReelGenerator';
+import MockInterview from './pages/AI-Tool/Mock-Interview/MockInterview';
 import AllBlogsPage from './pages/BlogPage/AllBlogsPage/AllBlogsPage';
 import BlogViewPage from './pages/BlogPage/BlogViewPage/BlogViewPage';
 import CreateBlogPage from './pages/BlogPage/CreateBlogPage/CreateBlogPage';
@@ -60,7 +62,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/courses" element={<Courses />} />
           <Route path="/roadmap/:courseId" element={<Roadmap />} />
-          <Route path="/auth" element={<Navigate to="/" replace />} />
+          <Route path="/auth" element={<AuthPage />} />
           <Route
             path="/dashboard"
             element={
@@ -94,6 +96,22 @@ function App() {
 
           {/* AI Tools */}
           <Route path="/ai-tools" element={<AI_ToolsPage />} />
+          <Route
+            path="/reel-generator"
+            element={
+              <RequireAuth>
+                <ReelGenerator />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/mock-interview"
+            element={
+              <RequireAuth>
+                <MockInterview />
+              </RequireAuth>
+            }
+          />
 
           {/* Blog Pages */}
           <Route path="/blogs" element={<AllBlogsPage isUserPage={false} />} />

@@ -16,6 +16,7 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import "./roadmap.css";
 import { roadmapData } from "./data";
+import { useAuth } from "../../../contexts/AuthContext.jsx";
 
 // ─── Status config ────────────────────────────────────────────────────────────
 const STATUS_OPTIONS = [
@@ -471,7 +472,63 @@ const Roadmap = () => {
   const [statusMap, setStatusMap] = useState({});
   const [svgPaths, setSvgPaths] = useState([]);
   const treeRef = useRef(null);
-  const course = roadmapData[courseId];
+
+  const [roadmaps, setRoadmaps] = useState(() => {
+    const saved = localStorage.getItem('eskillveda_roadmaps');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        return { ...roadmapData, ...parsed };
+      } catch (e) {
+        console.error("Error loading roadmaps:", e);
+      }
+    }
+    return roadmapData;
+  });
+
+  const course = roadmaps[courseId];
+  const { user } = useAuth() || { user: null };
+  const [isEnrolled, setIsEnrolled] = useState(false);
+
+  useEffect(() => {
+    if (!course) return;
+    const enrolled = JSON.parse(localStorage.getItem('enrolledCourses') || '[]');
+    const alreadyEnrolled = enrolled.some(c => c.id === courseId || c.title?.toLowerCase() === course.title?.toLowerCase());
+    setIsEnrolled(alreadyEnrolled);
+  }, [courseId, course]);
+
+  const handleEnroll = () => {
+    if (!course) return;
+    const enrolled = JSON.parse(localStorage.getItem('enrolledCourses') || '[]');
+    if (enrolled.some(c => c.id === courseId || c.title?.toLowerCase() === course.title?.toLowerCase())) return;
+
+    let skills = ["Self-Paced", "AI Mentored"];
+    try {
+      const savedCourses = JSON.parse(localStorage.getItem('eskillveda_courses') || '[]');
+      const target = savedCourses.find(c => c.id === courseId);
+      if (target && target.skills) {
+        skills = target.skills;
+      } else if (courseId === 'rag-for-beginners') {
+        skills = ["Vector Databases", "Embeddings", "Python", "LLMs", "Data Chunking"];
+      }
+    } catch (e) {
+      console.error(e);
+    }
+
+    const newEnrollment = {
+      id: courseId,
+      title: course.title,
+      instructor: user?.name || "AI Expert Mentor",
+      progress: 0,
+      duration: course.duration || "8 weeks",
+      skills: skills
+    };
+
+    const updated = [...enrolled, newEnrollment];
+    localStorage.setItem('enrolledCourses', JSON.stringify(updated));
+    setIsEnrolled(true);
+    alert(`Successfully enrolled in "${course.title}"! You can now track your progress on your Dashboard.`);
+  };
 
   const calculateConnections = useCallback(() => {
     if (!treeRef.current || !course) return;
@@ -578,6 +635,52 @@ const Roadmap = () => {
       <header className="roadmap-header">
         <h1 className="roadmap-title">{course.title}</h1>
         <p className="roadmap-subtitle">{course.subtitle}</p>
+        <div className="roadmap-header-actions" style={{ marginTop: '1rem', display: 'flex', justifyContent: 'center' }}>
+          {isEnrolled ? (
+            <button className="enrolled-status-badge" disabled style={{
+              background: 'rgba(34, 197, 94, 0.15)',
+              color: '#22c55e',
+              border: '1px solid rgba(34, 197, 94, 0.4)',
+              padding: '0.6rem 1.8rem',
+              borderRadius: '24px',
+              fontSize: '0.9rem',
+              fontWeight: '600',
+              cursor: 'default',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem'
+            }}>
+              <Check size={16} /> Enrolled & Active in Journey
+            </button>
+          ) : (
+            <button className="enroll-course-btn" onClick={handleEnroll} style={{
+              background: 'linear-gradient(135deg, var(--roadmap-primary-blue, #3b82f6) 0%, #1d4ed8 100%)',
+              color: '#fff',
+              border: 'none',
+              padding: '0.7rem 2rem',
+              borderRadius: '24px',
+              fontSize: '0.95rem',
+              fontWeight: '600',
+              cursor: 'pointer',
+              boxShadow: '0 4px 15px rgba(59, 130, 246, 0.4)',
+              transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem'
+            }}
+            onMouseOver={(e) => {
+              e.currentTarget.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.boxShadow = '0 6px 20px rgba(59, 130, 246, 0.6)';
+            }}
+            onMouseOut={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 4px 15px rgba(59, 130, 246, 0.4)';
+            }}
+            >
+              Enroll in Course
+            </button>
+          )}
+        </div>
       </header>
 
       <div className="tree-wrapper" ref={treeRef}>
