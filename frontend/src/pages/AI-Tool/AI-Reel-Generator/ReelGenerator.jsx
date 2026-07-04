@@ -19,6 +19,9 @@ const STEPS = [
   { key: 'completed', label: 'Finalizing Video Export' }
 ];
 
+const MotionDiv = motion.div;
+const MotionVideo = motion.video;
+
 const ReelGenerator = () => {
   const [topic, setTopic] = useState('');
   const [tone, setTone] = useState('Energetic');
@@ -28,7 +31,6 @@ const ReelGenerator = () => {
   
   // Generation State
   const [isGenerating, setIsGenerating] = useState(false);
-  const [jobId, setJobId] = useState(null);
   const [currentStepIndex, setCurrentStepIndex] = useState(-1);
   const [statusMessage, setStatusMessage] = useState('');
   
@@ -73,7 +75,6 @@ const ReelGenerator = () => {
 
     // Reset previous states
     setIsGenerating(true);
-    setJobId(null);
     setCurrentStepIndex(0);
     setStatusMessage('Submitting request to automated agents...');
     setVideoUrl(null);
@@ -91,7 +92,6 @@ const ReelGenerator = () => {
       });
 
       const { job_id } = response.data;
-      setJobId(job_id);
       
       // Establish Server-Sent Events stream for live progress tracking
       connectToSSEStream(job_id);
@@ -339,7 +339,7 @@ const ReelGenerator = () => {
             )}
 
             {isGenerating && (
-              <motion.div 
+              <MotionDiv 
                 key="rendering"
                 className="preview-rendering-pulse"
                 initial={{ opacity: 0 }}
@@ -356,11 +356,11 @@ const ReelGenerator = () => {
                     </p>
                   </div>
                 </div>
-              </motion.div>
+              </MotionDiv>
             )}
 
             {videoUrl && !isGenerating && (
-              <motion.video
+              <MotionVideo
                 key="video"
                 ref={videoRef}
                 className="rendered-video"

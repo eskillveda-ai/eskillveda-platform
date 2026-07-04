@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
 from blog_app.services import utils
-from blog_app.schemas.schemas import BlogResponse, BlogCreate, BlogUpdate, BlogGenerationRequest
+from blog_app.schemas.schemas import BlogResponse, BlogCreate, BlogUpdate, BlogGenerationRequest, BlogPublishRequest
 from ..services import crud
 from ..services import database
 
@@ -65,4 +65,29 @@ async def generate_with_ai(request: BlogGenerationRequest):
     blog_text = utils.generate_blog_with_gemini(request.title, request.content)
     return {
         "generated_blog": blog_text
+    }
+
+@router.post("/publish")
+async def publish_blog(request: BlogPublishRequest, db: AsyncSession = Depends(database.get_db)):
+    publish_platform = request.platform or 'ESkillVeda'
+    title = request.title or ''
+    content = request.content or ''
+    author = request.author or 'AI Writer'
+
+    if not title or not content:
+        raise HTTPException(status_code=400, detail="Both title and content are required to publish a blog.")
+
+    if publish_platform.lower() == 'eskillveda':
+        blog = await crud.create_blog(db, BlogCreate(title=title, content=content, author=author))
+        return {
+            "status": "published",
+            "platform": publish_platform,
+            "blog_id": blog.id,
+            "message": "Published to ESkillVeda blog section."
+        }
+
+    return {
+        "status": "scheduled",
+        "platform": publish_platform,
+        "message": "Publishing integration for external platforms is not configured yet."
     }

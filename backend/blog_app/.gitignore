@@ -13,3 +13,4 @@ venv/
 *.pdf
 temp/
 output/
+*.db

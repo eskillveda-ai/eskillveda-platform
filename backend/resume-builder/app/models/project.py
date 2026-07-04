@@ -39,8 +39,15 @@ class ResumeData(BaseModel):
     experience: Optional[List[WorkExperience]] = []
     projects: Optional[List[Project]] = []
     education: Optional[List[Education]] = []
+    certifications: Optional[List[str]] = []
     targetRole: Optional[str] = Field(None, alias='targetRole')
     user_prompt: Optional[str] = Field(None, alias='user_prompt')
 
 class SummaryGenerationRequest(BaseModel):
     resumeData: ResumeData
+
+class UpdateFromExistingRequest(BaseModel):
+    resume_text: str
+    target_role: Optional[str] = None
+    custom_instructions: Optional[str] = None
+

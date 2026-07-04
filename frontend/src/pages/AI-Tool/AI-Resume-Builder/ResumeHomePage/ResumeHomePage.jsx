@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FileText, Plus, Search, Calendar, Tag, Loader, AlertCircle,
-  Trash2
+  Trash2, UploadCloud
 } from 'lucide-react';
 import './ResumeHomePage.css';
 import { fetchResumes, deleteResumeById } from '../../../../services/resumeAPI';
@@ -16,8 +16,11 @@ const ResumeHomePage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [uploadedFile, setUploadedFile] = useState(null);
+  const [uploadError, setUploadError] = useState(null);
 
   const navigate = useNavigate();
+  const fileInputRef = useRef(null);
   const { isAuthenticated, loading: authLoading } = useAuth();
 
   useEffect(() => {
@@ -71,6 +74,68 @@ const ResumeHomePage = () => {
 
   const handleCreateNew = () => navigate('/resume-builder', { state: { fromHomepage: true } });
   const handleEdit = (resumeId) => navigate(`/resume-builder?resume_id=${resumeId}`, { state: { fromHomepage: true } });
+
+  const formatBytes = (bytes) => {
+    if (!bytes) return '0 KB';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let index = 0;
+    let size = bytes;
+    while (size >= 1024 && index < units.length - 1) {
+      size /= 1024;
+      index += 1;
+    }
+    return `${size.toFixed(1)} ${units[index]}`;
+  };
+
+  const handleFileSelect = async (file) => {
+    if (!file) return;
+    const acceptedFormats = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+    if (!acceptedFormats.includes(file.type) && !file.name.match(/\.docx?$|\.txt$/i)) {
+      setUploadError('Please upload a PDF, DOC, DOCX, or TXT resume file.');
+      setUploadedFile(null);
+      return;
+    }
+
+    let content = null;
+    if (file.type.startsWith('text/') || file.name.endsWith('.txt')) {
+      try {
+        content = await file.text();
+      } catch (err) {
+        console.warn('Could not read text file content', err);
+      }
+    }
+
+    const fileData = {
+      name: file.name,
+      type: file.type || 'document',
+      size: file.size,
+      uploadedAt: new Date().toISOString(),
+      content,
+    };
+    setUploadedFile(fileData);
+    setUploadError(null);
+    window.sessionStorage.setItem('resumeUpload', JSON.stringify(fileData));
+  };
+
+  const handleUploadChange = (event) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      handleFileSelect(file);
+    }
+  };
+
+  const handleClearUpload = () => {
+    setUploadedFile(null);
+    setUploadError(null);
+    window.sessionStorage.removeItem('resumeUpload');
+  };
+
+  const handleContinueWithUpload = () => {
+    if (!uploadedFile) return;
+    navigate('/resume-builder', { state: { fromHomepage: true, uploadedResume: true } });
+  };
+
+  const handleUploadClick = () => fileInputRef.current?.click();
 
   /*
   const handleDownload = async (resume) => {
@@ -146,6 +211,7 @@ const ResumeHomePage = () => {
         <div className="resume-card-info">
           <div className="resume-title">{resume.name}</div>
           <div className="resume-details"><Calendar size={16} /> {formatDate(resume.lastModified)}</div>
+          {resume.jobTitle && <div className="resume-meta"><Tag size={16} /> {resume.jobTitle}</div>}
           <div className="resume-tags">
             {resume.tags?.map(tag => <span key={tag} className="resume-tag"><Tag size={13} /> {tag}</span>)}
           </div>
@@ -154,13 +220,36 @@ const ResumeHomePage = () => {
     ));
   };
 
+  const totalResumes = resumes.length;
+
   return (
     <div className="homepage-container">
       <Toaster position="top-center" />
       <div className="resumes-left-column">
         <div className="homepage-header">
           <div className="resumes-title">My Resumes</div>
-          <div className="resumes-subtitle">Create, manage & export your resumes</div>
+          <div className="resumes-subtitle">Create, manage & export your resumes with fast AI-driven guidance.</div>
+        </div>
+        <div className="homepage-hero-card">
+          <div>
+            <div className="hero-label">Resume Studio</div>
+            <h1 className="hero-title">Build tailored resumes for your next opportunity.</h1>
+            <p className="hero-copy">Use AI-powered resume creation, upload existing drafts, and keep your job applications ready with a polished resume dashboard.</p>
+          </div>
+          <div className="hero-actions">
+            <button type="button" className="primary-btn" onClick={handleCreateNew}>Create resume</button>
+            <button type="button" className="secondary-btn" onClick={handleUploadClick}>Upload existing file</button>
+          </div>
+          <div className="hero-stats">
+            <div className="stat-pill">
+              <span className="stat-value">{totalResumes}</span>
+              <span className="stat-label">Resumes saved</span>
+            </div>
+            <div className="stat-pill">
+              <span className="stat-value">{filteredResumes.length}</span>
+              <span className="stat-label">Matching search</span>
+            </div>
+          </div>
         </div>
         <div className="resumes-controls">
           <div className="search-container">
@@ -176,10 +265,48 @@ const ResumeHomePage = () => {
       </div>
 
       <div className="resumes-right-column">
-        <div className="resumes-grid">
+        <div className="resumes-action-grid">
           <div className="create-card" onClick={handleCreateNew} tabIndex={0}>
-            <div className="create-content"><div className="plus-icon"><Plus size={32} /></div><p>Create new resume</p></div>
+            <div className="create-content"><div className="plus-icon"><Plus size={32} /></div><p>Start a new resume from scratch</p></div>
           </div>
+
+          <div className="upload-card" onClick={() => fileInputRef.current?.click()} tabIndex={0}>
+            <div className="upload-content">
+              <div className="upload-icon"><UploadCloud size={32} /></div>
+              <h3>Upload your current resume</h3>
+              <p>Existing users can upload an existing resume to update it inside the builder.</p>
+              <button type="button" className="upload-btn">Choose file</button>
+            </div>
+          </div>
+        </div>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.doc,.docx,.txt"
+          onChange={handleUploadChange}
+          style={{ display: 'none' }}
+        />
+
+        {uploadError && (
+          <div className="upload-error-banner">{uploadError}</div>
+        )}
+
+        {uploadedFile && (
+          <div className="upload-status-panel">
+            <div>
+              <div className="upload-status-title">Resume selected</div>
+              <p className="upload-status-copy">{uploadedFile.name} • {formatBytes(uploadedFile.size)} • {uploadedFile.type || 'Document'}</p>
+              {uploadedFile.content && <p className="upload-status-copy">Text preview is available for faster editing.</p>}
+            </div>
+            <div className="upload-status-actions">
+              <button className="clear-upload-btn" onClick={handleClearUpload}>Remove file</button>
+              <button className="continue-upload-btn" onClick={handleContinueWithUpload}>Continue to builder</button>
+            </div>
+          </div>
+        )}
+
+        <div className="resumes-grid">
           {renderContent()}
         </div>
         

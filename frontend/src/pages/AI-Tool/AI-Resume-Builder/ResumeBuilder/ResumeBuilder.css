@@ -65,8 +65,77 @@ button:focus-visible {
 
 body,
 .resume-builder-page {
-    
+    color: var(--text-primary);
+}
+
+.resume-upload-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--surface-input);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  margin: 0 0 1rem 0;
+  box-shadow: var(--card-shadow-light);
+}
+
+.upload-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.upload-banner-label {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.upload-banner-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
   color: var(--text-primary);
+}
+
+.upload-banner-detail {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.upload-banner-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.banner-btn {
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-primary);
+  padding: 0.75rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.banner-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--primary-blue);
+}
+
+.banner-btn.primary {
+  background: var(--primary-blue);
+  color: #fff;
+  border-color: transparent;
+}
+
+.banner-btn.primary:hover {
+  background: var(--primary-blue-dark);
 }
 
 /* Resume Builder Page CSS - Unified with Custom Dropdown Styles */

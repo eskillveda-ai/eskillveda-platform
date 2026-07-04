@@ -42,8 +42,7 @@ const steps = [
 export default function ResumeBuilderWorkspace({ 
   initialData = {}, 
   onSave, 
-  onDownload, 
-  onDelete 
+  onDownload 
 }) {
   const [resumeData, setResumeData] = useState({
     personal_info: {
@@ -92,7 +91,6 @@ export default function ResumeBuilderWorkspace({
   const [aiPrompt, setAiPrompt] = useState("");
   const [isAiGenerating, setIsAiGenerating] = useState(false);
   const [currentTemplate, setCurrentTemplate] = useState("Vercel-Minimal");
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   // Auto-listen to CMD+K command bar highlight
   useEffect(() => {
@@ -393,7 +391,8 @@ export default function ResumeBuilderWorkspace({
               />
               <button 
                 onClick={() => handleGlobalAiTransform()}
-                className="p-1.5 bg-purple-600 hover:bg-purple-500 rounded-lg text-white transition-all shadow-md active:scale-90"
+                disabled={isAiGenerating}
+                className="p-1.5 bg-purple-600 hover:bg-purple-500 rounded-lg text-white transition-all shadow-md active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <CornerDownLeft className="h-3.5 w-3.5" />
               </button>

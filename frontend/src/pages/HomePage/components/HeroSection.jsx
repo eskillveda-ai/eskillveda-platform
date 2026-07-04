@@ -218,6 +218,10 @@ const HeroSection = () => {
     }
   };
 
+  const handleExplore = (e) => {
+    e.preventDefault();
+    navigate('/ai-tools');
+  };
 
   return (
     <section className="hero-section">
@@ -226,14 +230,13 @@ const HeroSection = () => {
         <div className="hero-text">
           <div className="hero-badge">
             <Sparkles size={16} />
-            <span>AI-Powered Learning Platform</span>
+            <span>Built by Team eSkillVeda</span>
           </div>
           
-          <h1>Bridge Your Learning to Career Excellence</h1>
+          <h1>Bridge Your Learning to Career Excellence with Team eSkillVeda</h1>
           
           <p className="subtitle">
-            Transform your potential into expertise with personalized AI mentorship, 
-            industry-aligned learning paths, and career acceleration tools.
+            A premium workspace for creators and accessible pathways for learners, all powered by AI and guided by expert mentors.
           </p>
 
           <div className="hero-cta-group">
@@ -241,6 +244,37 @@ const HeroSection = () => {
               {isAuthenticated ? 'Go to Dashboard' : 'Start Learning Journey'}
               <ArrowRight size={18} />
             </button>
+            <button className="cta-button secondary-cta" onClick={handleExplore}>
+              Explore AI Studio
+            </button>
+          </div>
+
+          <div className="hero-tier-grid">
+            <div className="hero-tier-card premium">
+              <span className="tier-label">Premium</span>
+              <strong>Premium Studio</strong>
+              <span>Creative workflows, enhanced dashboards, and priority support.</span>
+            </div>
+            <div className="hero-tier-card standard">
+              <span className="tier-label">Standard</span>
+              <strong>Standard Learning</strong>
+              <span>Structured courses, expert mentoring, and career-ready paths.</span>
+            </div>
+          </div>
+
+          <div className="hero-trust-strip">
+            <div className="trust-chip">
+              <strong>200+</strong>
+              <span>industry mentors</span>
+            </div>
+            <div className="trust-chip">
+              <strong>AI-first</strong>
+              <span>learning workflows</span>
+            </div>
+            <div className="trust-chip">
+              <strong>Career-ready</strong>
+              <span>outcomes</span>
+            </div>
           </div>
         </div>
         

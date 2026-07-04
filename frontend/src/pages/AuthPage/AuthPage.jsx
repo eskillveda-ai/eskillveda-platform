@@ -4,6 +4,7 @@ import './AuthPage.css';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import '../../styles/index.css';
 import { FaGithub, FaLinkedin, FaGoogle, FaMicrosoft, FaFacebook, FaXTwitter } from 'react-icons/fa6';
+import { isConfigured as isFirebaseConfigured } from '../../config/firebase';
 
 
 const AuthPage = () => {
@@ -186,7 +187,11 @@ const AuthPage = () => {
       
       const res = await socialLogin(provider, customUserObj);
       if (res.success) {
-        setSuccessMessage(`Successfully authenticated via ${provider}! Redirecting...`);
+        if (provider === 'Google' && res.mode === 'demo') {
+          setSuccessMessage(`Google Auth (Demo Mode) successful as ${res.user.name}! Redirecting...`);
+        } else {
+          setSuccessMessage(`Successfully authenticated via ${provider} as ${res.user.name}! Redirecting...`);
+        }
         setTimeout(() => navigate('/dashboard', { replace: true }), 1500);
       }
     } catch (err) {
@@ -272,7 +277,14 @@ const AuthPage = () => {
             </button>
             
             <div className="social-login-section">
-              <div className="social-login-text">Or Login with:</div>
+              <div className="social-login-text">
+                Or Login with:
+                {!isFirebaseConfigured && (
+                  <span style={{ fontSize: '0.75rem', color: '#f59e0b', marginLeft: '5px', fontWeight: 'bold' }}>
+                    (Demo Mode)
+                  </span>
+                )}
+              </div>
               <div className="social-login-icons">
                 {socialLinks.map((link, index) => {
                   const keyClass = link.name.toLowerCase().replace(/ \(/g, '-').replace(/\)/g, '');
@@ -373,7 +385,14 @@ const AuthPage = () => {
             </button>
             
             <div className="social-login-section">
-              <div className="social-login-text">Or Signup with:</div>
+              <div className="social-login-text">
+                Or Signup with:
+                {!isFirebaseConfigured && (
+                  <span style={{ fontSize: '0.75rem', color: '#f59e0b', marginLeft: '5px', fontWeight: 'bold' }}>
+                    (Demo Mode)
+                  </span>
+                )}
+              </div>
               <div className="social-login-icons">
                 {socialLinks.map((link, index) => {
                   const keyClass = link.name.toLowerCase().replace(/ \(/g, '-').replace(/\)/g, '');

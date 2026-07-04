@@ -12,7 +12,7 @@ import UserForm from './components/UserForm/UserForm.jsx';
 import './Dashboard.css';
 
 // User Profile Card Component
-const UserProfileCard = ({ user, onEdit, onLogout, isLoading }) => (
+const UserProfileCard = ({ user, onEdit, onLogout, isLoading, courseCount = 0, avgProgress = 0, paidCourses = 0 }) => (
   <div className="user-profile-card">
     <div className="profile-info-top">
       <div className="profile-icon-wrapper">
@@ -21,6 +21,11 @@ const UserProfileCard = ({ user, onEdit, onLogout, isLoading }) => (
       <div className="profile-details">
         <h4 className="profile-name">{user?.name || user?.displayName || 'Welcome Back!'}</h4>
         <p className="profile-email">{user?.email}</p>
+        <div className="profile-metric-row">
+          <span className="profile-pill">{courseCount} enrolled</span>
+          <span className="profile-pill">{avgProgress}% avg progress</span>
+          <span className="profile-pill">{paidCourses} paid course{paidCourses !== 1 ? 's' : ''}</span>
+        </div>
         <span className={`user-role-badge ${user?.role || 'student'}`}>
           {user?.role === 'mentor' ? 'Mentor Workspace' : 'Student'}
         </span>
@@ -107,7 +112,7 @@ const Dashboard = () => {
   const [plannerWeeks, setPlannerWeeks] = useState('4');
   const [plannerResult, setPlannerResult] = useState(null);
   
-  const [students, setStudents] = useState([
+  const [students] = useState([
     { id: 1, name: 'Aarav Sharma', course: 'React Development', progress: 85, status: 'active' },
     { id: 2, name: 'Diya Patel', course: 'UI/UX Design Basics', progress: 95, status: 'active' },
     { id: 3, name: 'Rohan Gupta', course: 'JavaScript Mastery', progress: 40, status: 'active' },
@@ -135,7 +140,7 @@ const Dashboard = () => {
     { id: "ui-ux-design-basics", title: "UI/UX Design Basics", instructor: "Mike Johnson", progress: 90, duration: "6 weeks", skills: ["Figma", "Prototyping", "User Research"] }
   ];
 
-  const [myEnrolledCourses, setMyEnrolledCourses] = useState(() => {
+  const [myEnrolledCourses] = useState(() => {
     const saved = localStorage.getItem('enrolledCourses');
     if (saved) {
       try {
@@ -150,6 +155,11 @@ const Dashboard = () => {
     localStorage.setItem('enrolledCourses', JSON.stringify(staticEnrolledCourses));
     return staticEnrolledCourses;
   });
+
+  const averageProgress = myEnrolledCourses.length
+    ? Math.round(myEnrolledCourses.reduce((sum, item) => sum + (item.progress || 0), 0) / myEnrolledCourses.length)
+    : 0;
+  const paidCoursesCount = myEnrolledCourses.filter((course) => course.price > 0).length;
 
   useEffect(() => {
     const savedResumes = JSON.parse(localStorage.getItem('userResumes') || '[]');
@@ -929,11 +939,14 @@ const Dashboard = () => {
 
           {/* Quick Actions & Stats Column */}
           <div className="right-column">
-            <UserProfileCard
+              <UserProfileCard
               user={user}
               onEdit={handleEditProfile}
               onLogout={handleLogout}
               isLoading={isLoading}
+              courseCount={myEnrolledCourses.length}
+              avgProgress={averageProgress}
+              paidCourses={paidCoursesCount}
             />
             <QuickActionsPanel actions={mentorQuickActions} />
             <MentorStatsCard stats={mentorStats} />
@@ -1086,6 +1099,9 @@ const Dashboard = () => {
             onEdit={handleEditProfile} 
             onLogout={handleLogout} 
             isLoading={isLoading} 
+            courseCount={myEnrolledCourses.length}
+            avgProgress={averageProgress}
+            paidCourses={paidCoursesCount}
           />
           <QuickActionsPanel />
           <StatsCard stats={stats} />

@@ -6,6 +6,7 @@ import axios from 'axios';
 // Make sure you have a config file for your API base URL
 // For example: export const AUTH_API_BASE = 'http://localhost:5000';
 import { AUTH_API_BASE } from '../services/api';
+import { signInWithGoogle, isConfigured as isFirebaseConfigured } from '../config/firebase';
 
 function decodeJwtPayload(token) {
   try {
@@ -96,9 +97,28 @@ export function AuthProvider({ children }) {
 
   const socialLogin = useCallback(async (provider, customUser = null) => {
     try {
-      const email = customUser?.email || `${provider.toLowerCase()}_user@eskillveda.com`;
-      const name = customUser?.name || `${provider} User`;
-      const role = customUser?.role || 'student';
+      let email = customUser?.email;
+      let name = customUser?.name;
+      let role = customUser?.role || 'student';
+      let mode = 'demo';
+
+      if (provider === 'Google' && isFirebaseConfigured) {
+        // Trigger real Google authentication via Firebase
+        const firebaseUser = await signInWithGoogle();
+        if (firebaseUser) {
+          email = firebaseUser.email;
+          name = firebaseUser.displayName || firebaseUser.email.split('@')[0];
+          mode = 'live';
+        }
+      }
+
+      // Fallback details if they were not populated by Firebase (e.g. demo mode or other providers)
+      if (!email) {
+        email = customUser?.email || `${provider.toLowerCase()}_user@eskillveda.com`;
+      }
+      if (!name) {
+        name = customUser?.name || `${provider} User`;
+      }
 
       const res = await axios.post(`${AUTH_API_BASE}/social-login`, {
         name,
@@ -109,7 +129,7 @@ export function AuthProvider({ children }) {
       
       if (res.data?.token) {
         saveAuth(res.data.token);
-        return { success: true, user: { name, email, role } };
+        return { success: true, user: { name, email, role }, mode };
       }
       throw new Error("No token returned from social login server.");
     } catch (error) {

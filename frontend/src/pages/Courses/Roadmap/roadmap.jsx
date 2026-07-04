@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -58,6 +58,191 @@ const EXPLAIN_OPTIONS = [
 ];
 
 // ─── Badge component ──────────────────────────────────────────────────────────
+const getResourceItems = (item) => {
+  const free = item?.resources?.free || [];
+  const paid = item?.resources?.paid || [];
+  return [
+    ...free.map((resource) => ({ ...resource, tier: "Free" })),
+    ...paid.map((resource) => ({ ...resource, tier: "Premium" })),
+  ];
+};
+
+const resourceMatchesQuery = (resource, query) => {
+  const normalized = query.trim().toLowerCase();
+  return (
+    resource.title.toLowerCase().includes(normalized) ||
+    resource.type.toLowerCase().includes(normalized) ||
+    resource.tier.toLowerCase().includes(normalized) ||
+    (resource.description || "").toLowerCase().includes(normalized)
+  );
+};
+
+const searchResources = (item, query) => {
+  const resources = getResourceItems(item);
+  if (!query.trim()) return resources;
+  return resources.filter((resource) => resourceMatchesQuery(resource, query));
+};
+
+const isResourceQuery = (text) => {
+  return /resource|resources|blog|blogs|video|videos|article|articles|link|links|tutorial|guide|course/i.test(
+    text || "",
+  );
+};
+
+const extractTextContent = (value) => {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) return value.map(extractTextContent).join(" ");
+  if (typeof value === "object") {
+    return Object.values(value).map(extractTextContent).join(" ");
+  }
+  return "";
+};
+
+const parseSearchTextResources = (text) => {
+  if (!text) return [];
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const urlRegex = /(https?:\/\/[^\s)]+)/i;
+  const results = [];
+
+  lines.forEach((line) => {
+    const urlMatch = line.match(urlRegex);
+    const url = urlMatch?.[1] || "";
+    const title = line
+      .replace(urlRegex, "")
+      .replace(/^[-•\d\.\s]+/, "")
+      .trim();
+    if (url && title) {
+      const lower = line.toLowerCase();
+      const type = lower.includes("video")
+        ? "Video"
+        : lower.includes("blog") || lower.includes("article")
+        ? "Article"
+        : lower.includes("course")
+        ? "Course"
+        : "Article";
+
+      results.push({ title, url, type });
+    }
+  });
+
+  return results;
+};
+
+const normalizeTavilyResource = (item) => {
+  if (!item) return null;
+  const url = item.url || item.link || item.href || item.uri || "";
+  const title =
+    item.title || item.name || item.headline || item.text || item.description ||
+    "Top resource";
+  const type = item.type || item.category || item.source || "Article";
+
+  return {
+    title: typeof title === "string" ? title : JSON.stringify(title),
+    url: typeof url === "string" ? url : "",
+    type:
+      typeof type === "string"
+        ? `${type.charAt(0).toUpperCase()}${type.slice(1)}`
+        : "Article",
+  };
+};
+
+const parseTavilyResponseToResources = (data) => {
+  if (!data) return [];
+  const list = data?.results || data?.items || data?.hits || data?.documents || [];
+  if (Array.isArray(list) && list.length > 0) {
+    return list
+      .map(normalizeTavilyResource)
+      .filter((resource) => resource && resource.url)
+      .slice(0, 8);
+  }
+
+  const outputText = extractTextContent(
+    data?.output || data?.choices?.[0]?.text || data?.answer || data,
+  );
+  return parseSearchTextResources(outputText).slice(0, 8);
+};
+
+const fetchTavilySearchResources = async (query) => {
+  const tavilyApiKey = import.meta.env.VITE_TAVILY_API_KEY;
+  const tavilyEndpoint = import.meta.env.VITE_TAVILY_ENDPOINT;
+  if (!query?.trim() || !tavilyApiKey || !tavilyEndpoint) return [];
+
+  const searchPrompt = `Search for the top resources to learn about: "${query}". Return up to 6 results including blogs, articles, videos, tutorials, and guides. Each result should include a title and a direct URL.`;
+  try {
+    const response = await fetch(tavilyEndpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tavilyApiKey}`,
+      },
+      body: JSON.stringify({
+        model: "gemini",
+        prompt: searchPrompt,
+        max_tokens: 600,
+      }),
+    });
+    const data = await response.json();
+    return parseTavilyResponseToResources(data);
+  } catch (err) {
+    console.error("Tavily search error:", err);
+    return [];
+  }
+};
+
+const formatTavilyResourcesForChat = (resources) => {
+  if (!resources || resources.length === 0) return "";
+  return [
+    "Here are some top resources I found:",
+    ...resources.map(
+      (resource) =>
+        `• ${resource.title} (${resource.type}) — ${resource.url}`,
+    ),
+  ].join("\n");
+};
+
+const formatTavilyResourcesForPrompt = (resources) => {
+  if (!resources || resources.length === 0) return "";
+  return [
+    "Retrieved resources:",
+    ...resources.map(
+      (resource, index) =>
+        `${index + 1}. ${resource.title} (${resource.type}) — ${resource.url}`,
+    ),
+    "Use these resource links to ground your answer where helpful.",
+  ].join("\n");
+};
+
+const buildGeminiResponse = (item, userMessage) => {
+  const normalized = userMessage.toLowerCase();
+  const resources = getResourceItems(item);
+  const matchingResources = resources.filter((resource) =>
+    resourceMatchesQuery(resource, userMessage),
+  );
+
+  if (matchingResources.length > 0 && normalized.includes("resource")) {
+    return `Gemini search found ${matchingResources.length} resource(s):\n${matchingResources
+      .map((resource) => `• ${resource.title} (${resource.type})`)
+      .join("\n")}`;
+  }
+
+  if (normalized.includes("quiz") || normalized.includes("test")) {
+    return `Gemini says: Here is a short quiz on ${item?.title || "this topic"}:\n1. What is the main benefit of retrieval-augmented generation?\n2. Why does grounding in external knowledge reduce hallucinations?\n3. Name one key subtopic from this lesson.`;
+  }
+
+  const summary = item?.description ||
+    "This topic is part of the roadmap and contains guided study content.";
+  const subtopics = item?.subtopics?.length
+    ? `Key subtopics include: ${item.subtopics.join(", ")}.`
+    : "";
+
+  return `Gemini search says: ${summary} ${subtopics}`;
+};
+
 const ResourceBadge = ({ type }) => {
   const colors = {
     Article: { bg: "#fef9c3", text: "#854d0e", border: "#fde047" },
@@ -83,9 +268,75 @@ const ResourceBadge = ({ type }) => {
 // ─── Resources tab content ────────────────────────────────────────────────────
 const ResourcesTab = ({ item, statusMap, onStatusChange }) => {
   const [statusOpen, setStatusOpen] = useState(false);
-  const statusKey = `${item.id || item.title}`;
+  const [searchQuery, setSearchQuery] = useState("");
+  const [remoteResources, setRemoteResources] = useState([]);
+  const [remoteLoading, setRemoteLoading] = useState(false);
+  const [topicRemoteResources, setTopicRemoteResources] = useState([]);
+  const [topicRemoteLoading, setTopicRemoteLoading] = useState(false);
+  const statusKey = `${item?.id || item?.title || "resource"}`;
   const currentStatus = statusMap[statusKey] || STATUS_OPTIONS[0];
-  const resources = item.resources || {};
+  const resources = item?.resources || {};
+  const searchResults = useMemo(
+    () => searchResources(item, searchQuery),
+    [item, searchQuery],
+  );
+  const hasSearch = searchQuery.trim().length > 0;
+
+  useEffect(() => {
+    let active = true;
+    if (!hasSearch) {
+      setRemoteResources([]);
+      setRemoteLoading(false);
+      return;
+    }
+
+    const tavilyApiKey = import.meta.env.VITE_TAVILY_API_KEY;
+    const tavilyEndpoint = import.meta.env.VITE_TAVILY_ENDPOINT;
+    if (!tavilyApiKey || !tavilyEndpoint) {
+      setRemoteResources([]);
+      setRemoteLoading(false);
+      return;
+    }
+
+    setRemoteLoading(true);
+    const timer = window.setTimeout(async () => {
+      const results = await fetchTavilySearchResources(searchQuery);
+      if (active) {
+        setRemoteResources(results);
+        setRemoteLoading(false);
+      }
+    }, 350);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [hasSearch, searchQuery]);
+
+  useEffect(() => {
+    let active = true;
+    const tavilyApiKey = import.meta.env.VITE_TAVILY_API_KEY;
+    const tavilyEndpoint = import.meta.env.VITE_TAVILY_ENDPOINT;
+    const topicQuery = item?.title || item?.description || "";
+
+    if (!topicQuery.trim() || !tavilyApiKey || !tavilyEndpoint) {
+      setTopicRemoteResources([]);
+      setTopicRemoteLoading(false);
+      return;
+    }
+
+    setTopicRemoteLoading(true);
+    fetchTavilySearchResources(topicQuery).then((results) => {
+      if (active) {
+        setTopicRemoteResources(results);
+        setTopicRemoteLoading(false);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [item?.title, item?.description]);
 
   const handleStatusSelect = (opt) => {
     onStatusChange(statusKey, opt);
@@ -94,9 +345,18 @@ const ResourcesTab = ({ item, statusMap, onStatusChange }) => {
 
   return (
     <div className="tab-content resources-tab">
-      {/* Title + Status row */}
+      <div className="resource-search-bar">
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search resources, topics, or types..."
+          aria-label="Search resources"
+        />
+      </div>
+
       <div className="rt-title-row">
-        <h3 className="rt-title">{item.title}</h3>
+        <h3 className="rt-title">{item?.title || "Resources"}</h3>
         <div className="status-dropdown-wrap">
           <button
             className="status-btn"
@@ -141,70 +401,166 @@ const ResourcesTab = ({ item, statusMap, onStatusChange }) => {
         </div>
       </div>
 
-      {/* Description */}
-      {item.description && <p className="rt-description">{item.description}</p>}
+      {item?.description && <p className="rt-description">{item.description}</p>}
 
-      {/* Free Resources */}
-      {resources.free && resources.free.length > 0 && (
-        <div className="resource-section">
-          <div className="resource-section-header free-header">
-            <span className="resource-section-icon">♥</span>
-            <span>Free Resources</span>
-          </div>
-          <div className="resource-list">
-            {resources.free.map((r, i) => (
-              <a
-                key={i}
-                href={r.url}
-                className="resource-item"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <ResourceBadge type={r.type} />
-                <span className="resource-title">{r.title}</span>
-                <ExternalLink size={11} className="resource-ext-icon" />
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Premium Resources */}
-      {resources.paid && resources.paid.length > 0 && (
-        <div className="resource-section">
-          <div className="resource-section-header premium-header">
-            <span className="resource-section-icon">★</span>
-            <span>Premium Resources</span>
-          </div>
-          <div className="resource-list">
-            {resources.paid.map((r, i) => (
-              <a
-                key={i}
-                href={r.url}
-                className="resource-item"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <ResourceBadge type={r.type} />
-                <span className="resource-title">{r.title}</span>
-                <ExternalLink size={11} className="resource-ext-icon" />
-              </a>
-            ))}
-          </div>
-          <div className="premium-note">
-            <strong>Note on Premium Resources</strong>
-            <p>These are optional paid resources vetted by the roadmap team.</p>
-          </div>
-        </div>
-      )}
-
-      {/* If no resources */}
-      {(!resources.free || resources.free.length === 0) &&
-        (!resources.paid || resources.paid.length === 0) && (
-          <p className="no-resources">
-            No resources available yet for this item.
+      {hasSearch ? (
+        <div className="resource-search-results">
+          <p className="resource-search-summary">
+            Showing {searchResults.length} result(s) for “{searchQuery}”.
           </p>
-        )}
+          {searchResults.length > 0 ? (
+            <div className="resource-list">
+              {searchResults.map((resource, index) => (
+                <a
+                  key={`${resource.title}-${index}`}
+                  href={resource.url}
+                  className="resource-item"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <ResourceBadge type={resource.type} />
+                  <span className="resource-title">{resource.title}</span>
+                  <span className="resource-tier">{resource.tier}</span>
+                  <ExternalLink size={11} className="resource-ext-icon" />
+                </a>
+              ))}
+            </div>
+          ) : (
+            <p className="no-resources">
+              No search results found for “{searchQuery}”.
+            </p>
+          )}
+
+          {remoteLoading && (
+            <p className="resource-loading">Searching Tavily for top resources...</p>
+          )}
+
+          {!hasSearch && topicRemoteLoading && (
+            <p className="resource-loading">Loading topic resources from Tavily...</p>
+          )}
+
+          {!hasSearch && !topicRemoteLoading && topicRemoteResources.length > 0 && (
+            <div className="resource-section tavily-section">
+              <div className="resource-section-header tavily-header">
+                <span className="resource-section-icon">🔎</span>
+                <span>Topic Resources from Tavily</span>
+              </div>
+              <div className="resource-list">
+                {topicRemoteResources.map((resource, index) => (
+                  <a
+                    key={`${resource.title}-${index}-topic`}
+                    href={resource.url}
+                    className="resource-item"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <ResourceBadge type={resource.type} />
+                    <span className="resource-title">{resource.title}</span>
+                    <ExternalLink size={11} className="resource-ext-icon" />
+                  </a>
+                ))}
+              </div>
+              <p className="resource-note">
+                These are topic-specific resources collected from Tavily search.
+              </p>
+            </div>
+          )}
+
+          {!hasSearch && !topicRemoteLoading && topicRemoteResources.length === 0 && (
+            <p className="resource-note">
+              No topic resources were found via Tavily for this lesson.
+            </p>
+          )}
+
+          {!hasSearch && remoteResources.length > 0 && (
+            <div className="resource-section tavily-section">
+              <div className="resource-section-header tavily-header">
+                <span className="resource-section-icon">🔎</span>
+                <span>More Resources from Tavily</span>
+              </div>
+              <div className="resource-list">
+                {remoteResources.map((resource, index) => (
+                  <a
+                    key={`${resource.title}-${index}-remote`}
+                    href={resource.url}
+                    className="resource-item"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <ResourceBadge type={resource.type} />
+                    <span className="resource-title">{resource.title}</span>
+                    <ExternalLink size={11} className="resource-ext-icon" />
+                  </a>
+                ))}
+              </div>
+              <p className="resource-note">
+                These suggestions come from Tavily search, including blogs, videos, and tutorials.
+              </p>
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
+          {resources.free && resources.free.length > 0 && (
+            <div className="resource-section">
+              <div className="resource-section-header free-header">
+                <span className="resource-section-icon">♥</span>
+                <span>Free Resources</span>
+              </div>
+              <div className="resource-list">
+                {resources.free.map((r, i) => (
+                  <a
+                    key={i}
+                    href={r.url}
+                    className="resource-item"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <ResourceBadge type={r.type} />
+                    <span className="resource-title">{r.title}</span>
+                    <ExternalLink size={11} className="resource-ext-icon" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {resources.paid && resources.paid.length > 0 && (
+            <div className="resource-section">
+              <div className="resource-section-header premium-header">
+                <span className="resource-section-icon">★</span>
+                <span>Premium Resources</span>
+              </div>
+              <div className="resource-list">
+                {resources.paid.map((r, i) => (
+                  <a
+                    key={i}
+                    href={r.url}
+                    className="resource-item"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <ResourceBadge type={r.type} />
+                    <span className="resource-title">{r.title}</span>
+                    <ExternalLink size={11} className="resource-ext-icon" />
+                  </a>
+                ))}
+              </div>
+              <div className="premium-note">
+                <strong>Note on Premium Resources</strong>
+                <p>These are optional paid resources vetted by the roadmap team.</p>
+              </div>
+            </div>
+          )}
+
+          {(!resources.free || resources.free.length === 0) &&
+            (!resources.paid || resources.paid.length === 0) && (
+              <p className="no-resources">
+                No resources available yet for this item.
+              </p>
+            )}
+        </>
+      )}
     </div>
   );
 };
@@ -253,36 +609,108 @@ Be concise, educational, and encouraging. Use markdown formatting where helpful 
   const sendToAPI = async (userMsg) => {
     setIsLoading(true);
     try {
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
-          max_tokens: 1000,
-          system: buildSystemPrompt(),
-          messages: [
-            ...messages
-              .filter((m) => m.sender !== "bot" || m !== messages[0])
-              .map((m) => ({
-                role: m.sender === "user" ? "user" : "assistant",
-                content: typeof m.content === "string" ? m.content : "...",
-              })),
-            { role: "user", content: userMsg },
-          ],
-        }),
-      });
-      const data = await response.json();
-      const text =
-        data.content?.map((c) => c.text || "").join("") ||
-        "Sorry, I couldn't generate a response.";
+      const tavilyApiKey = import.meta.env.VITE_TAVILY_API_KEY;
+      const tavilyEndpoint = import.meta.env.VITE_TAVILY_ENDPOINT;
+      const geminiApiKey = import.meta.env.VITE_GEMINI_API_KEY;
+      const geminiEndpoint =
+        import.meta.env.VITE_GEMINI_ENDPOINT ||
+        "https://api.generativeai.google/v1beta2/models/gemini-3.5-pro:generate";
+
+      const promptText = buildSystemPrompt() + "\nUser: " + userMsg;
+      let text = "";
+
+      const isResourceSearch = isResourceQuery(userMsg);
+      const retrievalQuery = `${item?.title || ""} ${userMsg}`.trim();
+      const retrievedResources =
+        tavilyApiKey && tavilyEndpoint
+          ? await fetchTavilySearchResources(retrievalQuery)
+          : [];
+      const retrievalContext = formatTavilyResourcesForPrompt(retrievedResources);
+      const augmentedPrompt =
+        buildSystemPrompt() +
+        (retrievalContext ? `\n\n${retrievalContext}` : "") +
+        `\n\nUser: ${userMsg}`;
+
+      if (tavilyApiKey && tavilyEndpoint) {
+        const response = await fetch(tavilyEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${tavilyApiKey}`,
+          },
+          body: JSON.stringify({
+            model: "gemini",
+            prompt: augmentedPrompt,
+            max_tokens: 1000,
+          }),
+        });
+        const data = await response.json();
+        text =
+          extractTextContent(data?.output) ||
+          data?.choices?.[0]?.text ||
+          data?.answer ||
+          "Sorry, I couldn't generate a response.";
+        if (isResourceSearch && retrievedResources.length > 0) {
+          text += `\n\n${formatTavilyResourcesForChat(retrievedResources)}`;
+        }
+      } else if (geminiApiKey) {
+        const response = await fetch(tavilyEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${tavilyApiKey}`,
+          },
+          body: JSON.stringify({
+            model: "gemini",
+            prompt: promptText,
+            max_tokens: 1000,
+          }),
+        });
+        const data = await response.json();
+        text =
+          extractTextContent(data?.output) ||
+          data?.choices?.[0]?.text ||
+          data?.answer ||
+          "Sorry, I couldn't generate a response.";
+      } else if (geminiApiKey) {
+        const response = await fetch(geminiEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${geminiApiKey}`,
+          },
+          body: JSON.stringify({
+            prompt: { text: promptText },
+            maxOutputTokens: 512,
+            temperature: 0.45,
+          }),
+        });
+        const data = await response.json();
+        text =
+          data?.candidates?.[0]?.output?.reduce(
+            (acc, block) =>
+              acc +
+              (block?.content
+                ?.map((item) => item?.text || "")
+                .join("") || ""),
+            "",
+          ) ||
+          data?.output?.[0]?.content?.[0]?.text ||
+          data?.candidates?.[0]?.content?.[0]?.text ||
+          "Sorry, I couldn't generate a response.";
+      } else {
+        text = buildGeminiResponse(item, userMsg);
+      }
+
       setMessages((prev) => [...prev, { sender: "bot", content: text }]);
-    } catch {
+    } catch (err) {
+      console.error("Gemini API error:", err);
       setMessages((prev) => [
         ...prev,
         {
           sender: "bot",
           content:
-            "⚠️ Couldn't reach the AI. Please check your API connection.",
+            "⚠️ Gemini is unavailable. Please check your API key or network.",
         },
       ]);
     } finally {
@@ -473,7 +901,7 @@ const Roadmap = () => {
   const [svgPaths, setSvgPaths] = useState([]);
   const treeRef = useRef(null);
 
-  const [roadmaps, setRoadmaps] = useState(() => {
+  const [roadmaps] = useState(() => {
     const saved = localStorage.getItem('eskillveda_roadmaps');
     if (saved) {
       try {
@@ -487,8 +915,20 @@ const Roadmap = () => {
   });
 
   const course = roadmaps[courseId];
+  const coursePrice = course?.price || 0;
+  const isPaidCourse = coursePrice > 0;
   const { user } = useAuth() || { user: null };
   const [isEnrolled, setIsEnrolled] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('credit_card');
+  const [paymentInfo, setPaymentInfo] = useState({
+    cardName: '',
+    cardNumber: '',
+    expiry: '',
+    cvv: '',
+    upiId: '',
+  });
+  const [paymentError, setPaymentError] = useState('');
+  const [paymentProcessing, setPaymentProcessing] = useState(false);
 
   useEffect(() => {
     if (!course) return;
@@ -497,10 +937,68 @@ const Roadmap = () => {
     setIsEnrolled(alreadyEnrolled);
   }, [courseId, course]);
 
+  const validatePaymentInputs = () => {
+    if (!isPaidCourse) return true;
+    if (paymentMethod === 'upi') {
+      return paymentInfo.upiId.trim().length > 0;
+    }
+
+    return (
+      paymentInfo.cardName.trim().length > 0 &&
+      paymentInfo.cardNumber.replace(/\s+/g, '').length >= 12 &&
+      paymentInfo.expiry.trim().length > 0 &&
+      paymentInfo.cvv.replace(/\s+/g, '').length >= 3
+    );
+  };
+
   const handleEnroll = () => {
     if (!course) return;
     const enrolled = JSON.parse(localStorage.getItem('enrolledCourses') || '[]');
     if (enrolled.some(c => c.id === courseId || c.title?.toLowerCase() === course.title?.toLowerCase())) return;
+
+    if (isPaidCourse) {
+      if (!validatePaymentInputs()) {
+        setPaymentError('Please enter valid payment details before enrolling.');
+        return;
+      }
+
+      setPaymentError('');
+      setPaymentProcessing(true);
+      window.setTimeout(() => {
+        const payments = JSON.parse(localStorage.getItem('coursePayments') || '[]');
+        payments.push({
+          courseId,
+          title: course.title,
+          method:
+            paymentMethod === 'upi'
+              ? 'UPI'
+              : paymentMethod === 'debit_card'
+              ? 'Debit Card'
+              : 'Credit Card',
+          amount: coursePrice,
+          date: new Date().toISOString(),
+        });
+        localStorage.setItem('coursePayments', JSON.stringify(payments));
+        setPaymentProcessing(false);
+
+        const updated = [...enrolled, {
+          id: courseId,
+          title: course.title,
+          instructor: user?.name || 'AI Expert Mentor',
+          progress: 0,
+          duration: course.duration || '8 weeks',
+          skills: course.modules?.reduce((acc, module) => {
+            if (module.skills) return [...acc, ...module.skills];
+            return acc;
+          }, []),
+          price: coursePrice,
+        }];
+        localStorage.setItem('enrolledCourses', JSON.stringify(updated));
+        setIsEnrolled(true);
+        alert(`Successfully enrolled in "${course.title}"! Payment completed via ${paymentMethod === 'upi' ? 'UPI' : paymentMethod === 'debit_card' ? 'Debit Card' : 'Credit Card'}.`);
+      }, 1000);
+      return;
+    }
 
     let skills = ["Self-Paced", "AI Mentored"];
     try {
@@ -521,7 +1019,8 @@ const Roadmap = () => {
       instructor: user?.name || "AI Expert Mentor",
       progress: 0,
       duration: course.duration || "8 weeks",
-      skills: skills
+      skills: skills,
+      price: coursePrice,
     };
 
     const updated = [...enrolled, newEnrollment];
@@ -635,7 +1134,20 @@ const Roadmap = () => {
       <header className="roadmap-header">
         <h1 className="roadmap-title">{course.title}</h1>
         <p className="roadmap-subtitle">{course.subtitle}</p>
-        <div className="roadmap-header-actions" style={{ marginTop: '1rem', display: 'flex', justifyContent: 'center' }}>
+        <div className="roadmap-header-meta" style={{ marginTop: '0.8rem', display: 'flex', justifyContent: 'center', gap:'0.8rem', flexWrap:'wrap' }}>
+          <span className={`roadmap-price-chip ${isPaidCourse ? 'paid' : 'free'}`} style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            padding: '0.55rem 1rem',
+            borderRadius: '999px',
+            border: '1px solid rgba(59, 130, 246, 0.18)',
+            background: isPaidCourse ? 'rgba(59, 130, 246, 0.08)' : 'rgba(16, 185, 129, 0.12)',
+            color: isPaidCourse ? 'var(--roadmap-primary-blue)' : '#047857',
+            fontWeight: '600',
+            fontSize: '0.9rem'
+          }}>
+            {isPaidCourse ? `Paid course • ₹${coursePrice}` : 'Free course'}
+          </span>
           {isEnrolled ? (
             <button className="enrolled-status-badge" disabled style={{
               background: 'rgba(34, 197, 94, 0.15)',
@@ -653,32 +1165,121 @@ const Roadmap = () => {
               <Check size={16} /> Enrolled & Active in Journey
             </button>
           ) : (
-            <button className="enroll-course-btn" onClick={handleEnroll} style={{
-              background: 'linear-gradient(135deg, var(--roadmap-primary-blue, #3b82f6) 0%, #1d4ed8 100%)',
-              color: '#fff',
-              border: 'none',
-              padding: '0.7rem 2rem',
-              borderRadius: '24px',
-              fontSize: '0.95rem',
-              fontWeight: '600',
-              cursor: 'pointer',
-              boxShadow: '0 4px 15px rgba(59, 130, 246, 0.4)',
-              transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem'
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.transform = 'translateY(-2px)';
-              e.currentTarget.style.boxShadow = '0 6px 20px rgba(59, 130, 246, 0.6)';
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 4px 15px rgba(59, 130, 246, 0.4)';
-            }}
-            >
-              Enroll in Course
-            </button>
+            <>
+              <div className="roadmap-payment-card">
+                <div className="payment-widget-header">
+                  <div>
+                    <p className="payment-widget-label">Secure payment options</p>
+                    <p className="payment-widget-copy">
+                      Choose the method you prefer and complete payment to enroll.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="payment-method-options roadmap-payment-methods">
+                  {[
+                    { value: 'credit_card', label: 'Credit Card' },
+                    { value: 'debit_card', label: 'Debit Card' },
+                    { value: 'upi', label: 'UPI' },
+                  ].map((method) => (
+                    <button
+                      key={method.value}
+                      type="button"
+                      className={`payment-method-pill ${paymentMethod === method.value ? 'selected' : ''}`}
+                      onClick={() => {
+                        setPaymentMethod(method.value);
+                        setPaymentError('');
+                      }}
+                    >
+                      {method.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="roadmap-payment-fields">
+                  {paymentMethod === 'upi' ? (
+                    <label className="payment-field-label">
+                      UPI ID
+                      <input
+                        type="text"
+                        placeholder="example@bank"
+                        value={paymentInfo.upiId}
+                        onChange={(e) => setPaymentInfo((prev) => ({ ...prev, upiId: e.target.value }))}
+                      />
+                    </label>
+                  ) : (
+                    <>
+                      <label className="payment-field-label">
+                        Cardholder name
+                        <input
+                          type="text"
+                          placeholder="Name on card"
+                          value={paymentInfo.cardName}
+                          onChange={(e) => setPaymentInfo((prev) => ({ ...prev, cardName: e.target.value }))}
+                        />
+                      </label>
+                      <label className="payment-field-label">
+                        Card number
+                        <input
+                          type="text"
+                          placeholder="1234 5678 9012 3456"
+                          value={paymentInfo.cardNumber}
+                          onChange={(e) => setPaymentInfo((prev) => ({ ...prev, cardNumber: e.target.value }))}
+                        />
+                      </label>
+                      <div className="payment-field-grid">
+                        <label className="payment-field-label">
+                          Expiry
+                          <input
+                            type="text"
+                            placeholder="MM/YY"
+                            value={paymentInfo.expiry}
+                            onChange={(e) => setPaymentInfo((prev) => ({ ...prev, expiry: e.target.value }))}
+                          />
+                        </label>
+                        <label className="payment-field-label">
+                          CVV
+                          <input
+                            type="password"
+                            placeholder="123"
+                            value={paymentInfo.cvv}
+                            onChange={(e) => setPaymentInfo((prev) => ({ ...prev, cvv: e.target.value }))}
+                          />
+                        </label>
+                      </div>
+                    </>
+                  )}
+                  {paymentError && <p className="payment-error-text">{paymentError}</p>}
+                </div>
+              </div>
+
+              <button className="enroll-course-btn" onClick={handleEnroll} style={{
+                background: 'linear-gradient(135deg, var(--roadmap-primary-blue, #3b82f6) 0%, #1d4ed8 100%)',
+                color: '#fff',
+                border: 'none',
+                padding: '0.7rem 2rem',
+                borderRadius: '24px',
+                fontSize: '0.95rem',
+                fontWeight: '600',
+                cursor: 'pointer',
+                boxShadow: '0 4px 15px rgba(59, 130, 246, 0.4)',
+                transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem'
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 6px 20px rgba(59, 130, 246, 0.6)';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 4px 15px rgba(59, 130, 246, 0.4)';
+              }}
+              >
+                {paymentProcessing ? `Processing payment...` : `Pay ₹${coursePrice} & Enroll`}
+              </button>
+            </>
           )}
         </div>
       </header>

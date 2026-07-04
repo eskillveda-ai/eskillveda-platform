@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { Sparkles } from "lucide-react";
 import toast from "react-hot-toast";
+import { RESUME_API_BASE } from "../../../../../services/api";
 
 // --- MODIFIED HELPER FUNCTION ---
 // This function now takes an array of strings and converts it into an HTML unordered list.
@@ -52,10 +53,11 @@ const AI_Enhancer_btn = ({
     const toastId = toast.loading("Enhancing content...");
 
     try {
+      const apiBase = RESUME_API_BASE || "http://127.0.0.1:8000";
       const API_URL =
-        type === "experience" ? "http://127.0.0.1:8000/experience" :
-        type === "project" ? "http://127.0.0.1:8000/project" : 
-        "http://127.0.0.1:8000/summary";
+        type === "experience" ? `${apiBase}/experience` :
+        type === "project" ? `${apiBase}/project` :
+        `${apiBase}/summary`;
 
       const requestBody = type === "summary" && formData
         ? { resumeData: formData }

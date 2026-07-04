@@ -10,6 +10,7 @@ import { toast } from 'react-hot-toast';
 import './MockInterview.css';
 
 const BACKEND_URL = import.meta.env.VITE_REEL_API_BASE || 'http://127.0.0.1:8002';
+const MotionDiv = motion.div;
 
 const MockInterview = () => {
   // Navigation & Screen States

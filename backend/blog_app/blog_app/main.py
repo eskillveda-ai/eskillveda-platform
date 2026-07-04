@@ -20,8 +20,11 @@ app.include_router(routes.router)
 
 @app.on_event("startup")
 async def startup():
-    async with database.engine.begin() as conn:
-        await conn.run_sync(models.Base.metadata.create_all)
+    try:
+        async with database.engine.begin() as conn:
+            await conn.run_sync(models.Base.metadata.create_all)
+    except Exception as e:
+        print(f"[WARNING] Database creation check: {e}")
 
 # Add this to run on port 8001 programmatically
 if __name__ == "__main__":

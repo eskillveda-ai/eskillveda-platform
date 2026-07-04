@@ -1,19 +1,36 @@
 body,
 .homepage-container {
-    
+    color: var(--text-primary);
 }
 
 .homepage-container {
   min-height: 100vh;
-  padding-top: 0.6rem;
+  padding-top: 1.5rem;
   display: flex;
   gap: 3rem;
   max-width: 1400px;
   margin: 0 auto;
   padding-left: 2rem;
   padding-right: 2rem;
-  color: var(--text-primary);
-  padding-bottom: 2.3rem; 
+  padding-bottom: 2.5rem;
+}
+
+:root {
+  --resume-card-accent: #eff6ff;
+  --resume-card-accent-dark: rgba(30, 58, 138, 0.15);
+  --upload-card-bg: linear-gradient(180deg, rgba(59, 130, 246, 0.08), rgba(59, 130, 246, 0.02));
+  --upload-card-border: rgba(59, 130, 246, 0.35);
+  --upload-btn-bg: #2563eb;
+  --upload-btn-text: #ffffff;
+}
+
+[data-theme="dark"] {
+  --resume-card-accent: #111827;
+  --resume-card-accent-dark: rgba(99, 102, 241, 0.15);
+  --upload-card-bg: linear-gradient(180deg, rgba(79, 70, 229, 0.12), rgba(79, 70, 229, 0.04));
+  --upload-card-border: rgba(99, 102, 241, 0.4);
+  --upload-btn-bg: #6366f1;
+  --upload-btn-text: #ffffff;
 }
 
 /* Left Column - Header and Controls */
@@ -40,6 +57,104 @@ body,
   color: var(--text-secondary);
   margin-bottom: 0;
   line-height: 1.5;
+}
+
+.homepage-hero-card {
+  background: var(--surface-card-light);
+  border: 1px solid var(--border-color);
+  border-radius: 1.5rem;
+  padding: 1.75rem;
+  box-shadow: var(--card-shadow-light);
+  margin-bottom: 1.75rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.hero-label {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--primary-blue);
+  margin-bottom: 0.75rem;
+}
+
+.hero-title {
+  font-size: 2rem;
+  line-height: 1.1;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.hero-copy {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin: 0;
+  max-width: 36rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.primary-btn,
+.secondary-btn {
+  padding: 0.9rem 1.4rem;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.2s, background 0.2s, border-color 0.2s;
+}
+
+.primary-btn {
+  background: var(--primary-blue);
+  color: #fff;
+}
+
+.primary-btn:hover {
+  transform: translateY(-1px);
+  background: var(--primary-blue-dark);
+}
+
+.secondary-btn {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.secondary-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--primary-blue);
+  color: var(--primary-blue);
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.stat-pill {
+  padding: 1rem 1.15rem;
+  border-radius: 1.15rem;
+  background: var(--surface-input);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-value {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.stat-label {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
 }
 
 .resumes-controls {
@@ -137,6 +252,157 @@ body,
 .resumes-right-column {
   flex: 1;
   padding-top: 2rem;
+}
+
+.resumes-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.upload-card,
+.create-card {
+  min-height: 260px;
+}
+
+.upload-card {
+  background: var(--upload-card-bg);
+  border: 1px dashed var(--upload-card-border);
+  border-radius: 1.2rem;
+  box-shadow: 0 18px 50px rgba(59,130,246,0.08);
+  transition: transform 0.2s, box-shadow 0.3s, border-color 0.2s, background 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.upload-card:hover,
+.create-card:hover {
+  transform: translateY(-3px);
+}
+
+.upload-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.75rem;
+  width: 100%;
+}
+
+.upload-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: rgba(59,130,246,0.16);
+  color: var(--primary-blue);
+}
+
+.upload-card h3 {
+  font-size: 1.12rem;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.upload-card p {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0;
+  font-size: 0.97rem;
+}
+
+.upload-btn {
+  padding: 0.85rem 1.2rem;
+  border-radius: 999px;
+  background: var(--upload-btn-bg);
+  color: var(--upload-btn-text);
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.upload-btn:hover {
+  transform: translateY(-1px);
+  background: #1d4ed8;
+}
+
+.upload-status-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.35rem 1.5rem;
+  background: var(--surface-card-light);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--card-shadow-light);
+}
+
+.upload-status-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.35rem;
+}
+
+.upload-status-copy {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.upload-status-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.upload-error-banner {
+  padding: 0.95rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 0.95rem;
+  background: rgba(239, 68, 68, 0.08);
+  color: #b91c1c;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  font-size: 0.95rem;
+}
+
+.clear-upload-btn,
+.continue-upload-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 0.85rem 1.2rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.clear-upload-btn {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.clear-upload-btn:hover,
+.continue-upload-btn:hover {
+  transform: translateY(-1px);
+}
+
+.continue-upload-btn {
+  background: var(--primary-blue);
+  color: #fff;
+}
+
+.continue-upload-btn:hover {
+  background: var(--primary-blue-dark);
 }
 
 .resumes-grid {
@@ -258,6 +524,15 @@ body,
   gap: 0.4rem;
 }
 
+.resume-meta {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
 .resume-tags {
   display: flex;
   gap: 0.4rem;
@@ -350,6 +625,10 @@ body,
   
   .resumes-left-column {
   flex: 0 0 350px;
+  }
+
+  .hero-stats {
+    grid-template-columns: 1fr;
   }
   
   .homepage-header {

@@ -68,6 +68,46 @@
   word-break: break-all; /* Prevents long emails from overflowing */
 }
 
+.profile-metric-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.profile-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--primary-blue);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.user-role-badge {
+  display: inline-flex;
+  margin-top: 0.75rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--primary-blue);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.user-role-badge.mentor {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.user-role-badge.student {
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--primary-blue);
+}
+
 
 /* =================================== */
 /* STATS CARD                         */
@@ -408,15 +448,9 @@
 
 /* Edit & Logout side by side */
 .action-buttons-row {
-padding: auto;
+  padding: auto;
   display: flex;
   gap: 0.75rem;
-}
-
-.action-btn-sm edit-btn {
-color: #ffffff;
-  text-align: center;
-  background-color: #ffffff;
 }
 
 /* =================================== */
