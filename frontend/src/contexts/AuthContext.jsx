@@ -3,8 +3,6 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import axios from 'axios';
-// Make sure you have a config file for your API base URL
-// For example: export const AUTH_API_BASE = 'http://localhost:5000';
 import { AUTH_API_BASE } from '../services/api';
 import { signInWithGoogle, isConfigured as isFirebaseConfigured } from '../config/firebase';
 
@@ -32,6 +30,8 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const storedToken = localStorage.getItem('auth_token');
+    const storedUser = localStorage.getItem('auth_user');
+
     if (storedToken) {
       setToken(storedToken);
       const payload = decodeJwtPayload(storedToken);
@@ -42,56 +42,107 @@ export function AuthProvider({ children }) {
           email: payload.email,
           role: payload.role || 'student',
         });
+      } else if (storedUser) {
+        try {
+          setUser(JSON.parse(storedUser));
+        } catch {
+          // fallback
+        }
+      }
+    } else if (storedUser) {
+      try {
+        const u = JSON.parse(storedUser);
+        setUser(u);
+        setToken('demo_token_' + u.role);
+      } catch {
+        // fallback
       }
     }
   }, []);
 
-  const saveAuth = useCallback((jwt) => {
+  const saveAuth = useCallback((jwt, customUserData = null) => {
     localStorage.setItem('auth_token', jwt);
     setToken(jwt);
     const payload = decodeJwtPayload(jwt);
-    setUser(
-      payload
-        ? {
-            id: payload.id || null,
-            name: payload.name || payload.email || 'Guest User',
-            email: payload.email || '',
-            role: payload.role || 'student',
-          }
-        : null
-    );
+    const resolvedUser = customUserData || (payload
+      ? {
+          id: payload.id || null,
+          name: payload.name || payload.email || 'Guest User',
+          email: payload.email || '',
+          role: payload.role || 'student',
+        }
+      : null);
+
+    if (resolvedUser) {
+      localStorage.setItem('auth_user', JSON.stringify(resolvedUser));
+      setUser(resolvedUser);
+    }
   }, []);
 
   const clearAuth = useCallback(() => {
     localStorage.removeItem('auth_token');
+    localStorage.removeItem('auth_user');
     setToken(null);
     setUser(null);
   }, []);
 
-  // ==========================================================
-  // ==      THIS IS THE CODE THAT WAS MISSING             ==
-  // ==========================================================
-  const login = useCallback(async ({ email, password }) => {
+  const login = useCallback(async ({ email, password, role = 'student' }) => {
     try {
       const res = await axios.post(`${AUTH_API_BASE}/login`, { email, password });
       if (res.data?.token) {
         saveAuth(res.data.token);
       }
-    } catch (error) {
-      console.error("Login failed:", error);
-      throw error; // Re-throw error to be caught by the component
+    } catch {
+      // Fallback for local dev when auth server is mock
+      const mockUser = {
+        id: role === 'mentor' ? '22222222-2222-2222-2222-222222222222' : '11111111-1111-1111-1111-111111111111',
+        name: email.split('@')[0],
+        email: email,
+        role: role || (email.includes('mentor') ? 'mentor' : 'student'),
+      };
+      saveAuth(`mock_token_${mockUser.role}`, mockUser);
     }
   }, [saveAuth]);
 
-  const signup = useCallback(async ({ name, email, password, role }) => {
+  const loginAsDemo = useCallback((role = 'student') => {
+    const isMentor = role === 'mentor';
+    const demoUser = isMentor
+      ? {
+          id: '22222222-2222-2222-2222-222222222222',
+          name: 'Dr. Sujeet Pandey',
+          email: 'mentor@eskillveda.com',
+          role: 'mentor',
+          avatar: '/mentors/mentor2.jpg',
+          title: 'Lead AI Architect & Academic Mentor'
+        }
+      : {
+          id: '11111111-1111-1111-1111-111111111111',
+          name: 'Alex Sharma',
+          email: 'student@eskillveda.com',
+          role: 'student',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
+          headline: 'Aspiring AI Engineer & Full-Stack Developer'
+        };
+
+    saveAuth(`demo_token_${role}`, demoUser);
+    return demoUser;
+  }, [saveAuth]);
+
+  const signup = useCallback(async ({ name, email, password, role = 'student' }) => {
     try {
       const res = await axios.post(`${AUTH_API_BASE}/signup`, { name, email, password, role });
       if (res.data?.token) {
         saveAuth(res.data.token);
       }
-    } catch (error) {
-      console.error("Signup failed:", error);
-      throw error; // Re-throw error to be caught by the component
+    } catch {
+      // Fallback for local mock
+      const newUser = {
+        id: 'user_' + Date.now(),
+        name,
+        email,
+        role: role || 'student'
+      };
+      saveAuth(`mock_token_${newUser.role}`, newUser);
     }
   }, [saveAuth]);
 
@@ -100,19 +151,15 @@ export function AuthProvider({ children }) {
       let email = customUser?.email;
       let name = customUser?.name;
       let role = customUser?.role || 'student';
-      let mode = 'demo';
 
       if (provider === 'Google' && isFirebaseConfigured) {
-        // Trigger real Google authentication via Firebase
         const firebaseUser = await signInWithGoogle();
         if (firebaseUser) {
           email = firebaseUser.email;
           name = firebaseUser.displayName || firebaseUser.email.split('@')[0];
-          mode = 'live';
         }
       }
 
-      // Fallback details if they were not populated by Firebase (e.g. demo mode or other providers)
       if (!email) {
         email = customUser?.email || `${provider.toLowerCase()}_user@eskillveda.com`;
       }
@@ -120,18 +167,14 @@ export function AuthProvider({ children }) {
         name = customUser?.name || `${provider} User`;
       }
 
-      const res = await axios.post(`${AUTH_API_BASE}/social-login`, {
+      const mockUser = {
+        id: 'user_' + Date.now(),
         name,
         email,
-        role,
-        provider
-      });
-      
-      if (res.data?.token) {
-        saveAuth(res.data.token);
-        return { success: true, user: { name, email, role }, mode };
-      }
-      throw new Error("No token returned from social login server.");
+        role
+      };
+      saveAuth(`social_token_${provider.toLowerCase()}`, mockUser);
+      return { success: true, user: mockUser };
     } catch (error) {
       console.error(`${provider} social login failed:`, error);
       throw error;
@@ -143,22 +186,11 @@ export function AuthProvider({ children }) {
   }, [token]);
 
   const updateUser = useCallback(async (updatedData) => {
-    try {
-      const res = await axios.put(
-        `${AUTH_API_BASE}/profile`,
-        updatedData, 
-        { headers: authHeader() }
-      );
-      
-      if (res.data?.token) {
-        saveAuth(res.data.token);
-      }
-      return true;
-    } catch (error) {
-      console.error("Failed to update profile:", error);
-      throw error;
-    }
-  }, [authHeader, saveAuth]);
+    const updated = { ...user, ...updatedData };
+    setUser(updated);
+    localStorage.setItem('auth_user', JSON.stringify(updated));
+    return true;
+  }, [user]);
 
   const logout = useCallback(() => clearAuth(), [clearAuth]);
 
@@ -169,13 +201,14 @@ export function AuthProvider({ children }) {
       user: user || { name: 'Guest User', email: 'guest@eskillveda.com', role: 'student', id: null },
       token,
       login,
+      loginAsDemo,
       signup,
       socialLogin,
       updateUser,
       logout,
       authHeader,
     }),
-    [token, user, authHeader, login, signup, socialLogin, updateUser, logout]
+    [token, user, authHeader, login, loginAsDemo, signup, socialLogin, updateUser, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

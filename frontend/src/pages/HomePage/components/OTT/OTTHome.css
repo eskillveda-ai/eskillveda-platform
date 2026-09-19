@@ -1,0 +1,988 @@
+/* ==========================================================================
+   eSkillVeda OTT Learning Platform - Cinema & Streaming Design System
+   ========================================================================== */
+
+:root {
+  --ott-bg-dark: #080b12;
+  --ott-surface-1: #0f1624;
+  --ott-surface-2: #162033;
+  --ott-surface-3: #1f2c44;
+  --ott-card-bg: rgba(22, 32, 51, 0.75);
+  --ott-card-border: rgba(59, 130, 246, 0.18);
+  --ott-card-hover-border: rgba(251, 176, 59, 0.6);
+  --ott-blue-primary: #0c53a0;
+  --ott-blue-light: #3b82f6;
+  --ott-yellow: #fbb03b;
+  --ott-yellow-glow: rgba(251, 176, 59, 0.4);
+  --ott-text-primary: #ffffff;
+  --ott-text-secondary: #94a3b8;
+  --ott-text-muted: #64748b;
+  --ott-gradient-hero: linear-gradient(180deg, rgba(8, 11, 18, 0) 0%, rgba(8, 11, 18, 0.8) 65%, #080b12 100%);
+  --ott-gradient-card: linear-gradient(180deg, rgba(15, 22, 36, 0.2) 0%, rgba(8, 11, 18, 0.95) 100%);
+}
+
+/* --- OTT Container Wrapper --- */
+.ott-platform-container {
+  position: relative;
+  width: 100%;
+  background: var(--ott-bg-dark);
+  color: var(--ott-text-primary);
+  font-family: inherit;
+  overflow-x: hidden;
+  padding-bottom: 4rem;
+}
+
+/* Ambient glow backdrop elements */
+.ott-ambient-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  opacity: 0.25;
+  z-index: 0;
+}
+
+.ott-glow-1 {
+  top: 5%;
+  left: -10%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, #0c53a0, transparent 70%);
+}
+
+.ott-glow-2 {
+  top: 35%;
+  right: -10%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, #fbb03b, transparent 70%);
+}
+
+.ott-glow-3 {
+  bottom: 10%;
+  left: 15%;
+  width: 550px;
+  height: 550px;
+  background: radial-gradient(circle, #3b82f6, transparent 70%);
+}
+
+/* ==========================================================================
+   1. OTT HERO BILLBOARD
+   ========================================================================== */
+.ott-hero-billboard {
+  position: relative;
+  width: 100%;
+  min-height: 85vh;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 4% 5rem 4%;
+  background-size: cover;
+  background-position: center 25%;
+  background-repeat: no-repeat;
+  transition: background-image 0.8s ease-in-out;
+}
+
+.ott-hero-backdrop-overlay {
+  position: absolute;
+  inset: 0;
+  background: 
+    linear-gradient(to right, rgba(8, 11, 18, 0.95) 0%, rgba(8, 11, 18, 0.75) 45%, rgba(8, 11, 18, 0.3) 100%),
+    linear-gradient(to top, #080b12 0%, rgba(8, 11, 18, 0.4) 60%, rgba(8, 11, 18, 0.7) 100%);
+  z-index: 1;
+}
+
+.ott-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 780px;
+}
+
+.ott-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 1rem;
+  background: rgba(12, 83, 160, 0.35);
+  border: 1px solid rgba(251, 176, 59, 0.4);
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ott-yellow);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.25rem;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 20px rgba(251, 176, 59, 0.2);
+}
+
+.ott-brand-logo-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.ott-hero-title {
+  font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+  font-weight: 900;
+  line-height: 1.12;
+  margin-bottom: 1rem;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 70%, #93c5fd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.ott-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin-bottom: 1.25rem;
+}
+
+.ott-match-badge {
+  color: #4ade80;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ott-rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.ott-quality-badge {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.ott-hero-description {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: #cbd5e1;
+  margin-bottom: 2rem;
+  max-width: 680px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+
+.ott-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.ott-btn-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 2rem;
+  background: #ffffff;
+  color: #080b12;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 20px rgba(255, 255, 255, 0.25);
+}
+
+.ott-btn-play:hover {
+  background: var(--ott-yellow);
+  color: #080b12;
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 6px 25px var(--ott-yellow-glow);
+}
+
+.ott-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.8rem;
+  background: rgba(30, 41, 59, 0.75);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: all 0.25s ease;
+}
+
+.ott-btn-secondary:hover {
+  background: rgba(51, 65, 85, 0.9);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-2px);
+}
+
+.ott-btn-icon-round {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ott-btn-icon-round:hover {
+  background: rgba(251, 176, 59, 0.2);
+  border-color: var(--ott-yellow);
+  color: var(--ott-yellow);
+  transform: scale(1.08);
+}
+
+/* Featured Indicators Dots */
+.ott-hero-pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ott-hero-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.ott-hero-dot.active {
+  width: 32px;
+  border-radius: 9999px;
+  background: var(--ott-yellow);
+  box-shadow: 0 0 12px var(--ott-yellow-glow);
+}
+
+/* ==========================================================================
+   2. GENRE FILTER NAVIGATION STRIP
+   ========================================================================== */
+.ott-genre-nav {
+  position: sticky;
+  top: 70px;
+  z-index: 20;
+  background: rgba(8, 11, 18, 0.88);
+  backdrop-filter: blur(16px);
+  padding: 0.9rem 4%;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 2rem;
+}
+
+.ott-genre-list {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ott-genre-list::-webkit-scrollbar {
+  display: none;
+}
+
+.ott-genre-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.25rem;
+  background: rgba(22, 32, 51, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  color: var(--ott-text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.ott-genre-pill:hover {
+  background: rgba(30, 41, 59, 0.9);
+  color: #ffffff;
+  border-color: rgba(251, 176, 59, 0.4);
+}
+
+.ott-genre-pill.active {
+  background: linear-gradient(135deg, var(--ott-blue-primary), #1e40af);
+  color: #ffffff;
+  border-color: var(--ott-yellow);
+  box-shadow: 0 0 15px rgba(12, 83, 160, 0.5);
+}
+
+/* ==========================================================================
+   3. OTT COURSE ROWS & SLIDERS
+   ========================================================================== */
+.ott-course-section {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 3.5rem;
+  padding: 0 4%;
+}
+
+.ott-section-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.ott-section-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ott-section-subtitle {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ott-yellow);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ott-section-title {
+  font-size: clamp(1.4rem, 2.5vw, 1.85rem);
+  font-weight: 800;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ott-row-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ott-arrow-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(22, 32, 51, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(8px);
+}
+
+.ott-arrow-btn:hover:not(:disabled) {
+  background: var(--ott-yellow);
+  color: #080b12;
+  border-color: var(--ott-yellow);
+  transform: scale(1.1);
+  box-shadow: 0 0 14px var(--ott-yellow-glow);
+}
+
+.ott-arrow-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Slider Track */
+.ott-slider-container {
+  position: relative;
+  width: 100%;
+}
+
+.ott-slider-track {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding: 1rem 0.25rem 1.5rem 0.25rem;
+  scrollbar-width: none;
+}
+
+.ott-slider-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   4. OTT COURSE CARD (16:9 Cinematic Style)
+   ========================================================================== */
+.ott-card-wrapper {
+  flex: 0 0 auto;
+  width: 320px;
+  position: relative;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), z-index 0.3s;
+}
+
+@media (max-width: 640px) {
+  .ott-card-wrapper {
+    width: 270px;
+  }
+}
+
+.ott-card-wrapper.with-rank {
+  display: flex;
+  align-items: center;
+  width: 380px;
+}
+
+@media (max-width: 640px) {
+  .ott-card-wrapper.with-rank {
+    width: 320px;
+  }
+}
+
+/* Big Top 10 Rank Number */
+.ott-rank-number {
+  font-size: 7.5rem;
+  font-weight: 900;
+  line-height: 0.8;
+  margin-right: -1.2rem;
+  z-index: 1;
+  color: #080b12;
+  -webkit-text-stroke: 4px rgba(251, 176, 59, 0.85);
+  text-shadow: 0 0 25px rgba(251, 176, 59, 0.4);
+  user-select: none;
+  font-family: monospace, sans-serif;
+}
+
+.ott-course-card {
+  position: relative;
+  width: 100%;
+  border-radius: 12px;
+  background: var(--ott-surface-1);
+  border: 1px solid var(--ott-card-border);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+.ott-course-card:hover {
+  transform: translateY(-8px) scale(1.03);
+  border-color: var(--ott-card-hover-border);
+  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.7), 0 0 20px rgba(251, 176, 59, 0.25);
+  z-index: 10;
+}
+
+/* Card Thumbnail 16:9 */
+.ott-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #020617;
+}
+
+.ott-card-thumbnail {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.ott-course-card:hover .ott-card-media .ott-card-thumbnail {
+  transform: scale(1.08);
+}
+
+.ott-card-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 11, 18, 0.1) 0%, rgba(8, 11, 18, 0.9) 100%);
+}
+
+.ott-play-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  background: rgba(8, 11, 18, 0.4);
+  transition: opacity 0.25s ease;
+}
+
+.ott-course-card:hover .ott-play-overlay {
+  opacity: 1;
+}
+
+.ott-play-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ott-yellow);
+  color: #080b12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px var(--ott-yellow-glow);
+  transform: scale(0.85);
+  transition: transform 0.2s ease;
+}
+
+.ott-course-card:hover .ott-play-circle {
+  transform: scale(1);
+}
+
+/* Badges on Card Media */
+.ott-card-top-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 2;
+}
+
+.ott-card-brand-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  background: rgba(12, 83, 160, 0.85);
+  border: 1px solid rgba(251, 176, 59, 0.5);
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--ott-yellow);
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+}
+
+.ott-price-pill {
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.ott-price-pill.free {
+  background: rgba(34, 197, 94, 0.9);
+  color: #ffffff;
+}
+
+.ott-price-pill.paid {
+  background: rgba(251, 176, 59, 0.9);
+  color: #080b12;
+}
+
+/* Card Body Content */
+.ott-card-content {
+  padding: 1rem;
+}
+
+.ott-card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.5rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ott-card-meta-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--ott-text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.ott-card-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.ott-card-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.ott-skill-tag {
+  padding: 0.15rem 0.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+
+/* Card Footer / Action Buttons */
+.ott-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.75rem;
+}
+
+.ott-card-btn-action {
+  flex: 1;
+  padding: 0.55rem 0.8rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.ott-card-btn-action.primary {
+  background: linear-gradient(135deg, var(--ott-blue-primary), #1d4ed8);
+  color: #ffffff;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+.ott-card-btn-action.primary:hover {
+  background: var(--ott-yellow);
+  color: #080b12;
+  border-color: var(--ott-yellow);
+}
+
+.ott-card-btn-action.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+}
+
+.ott-card-btn-action.secondary:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   5. OTT MENTOR PROFILE SLIDER
+   ========================================================================== */
+.ott-mentors-section {
+  position: relative;
+  z-index: 2;
+  padding: 3rem 4%;
+  background: linear-gradient(180deg, transparent 0%, rgba(12, 83, 160, 0.08) 50%, transparent 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  margin-bottom: 3rem;
+}
+
+.ott-mentor-card {
+  flex: 0 0 auto;
+  width: 290px;
+  background: rgba(15, 22, 36, 0.85);
+  border: 1px solid var(--ott-card-border);
+  border-radius: 16px;
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  backdrop-filter: blur(12px);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ott-mentor-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--ott-yellow);
+  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(251, 176, 59, 0.25);
+}
+
+/* Avatar Ring */
+.ott-mentor-avatar-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 1.1rem auto;
+}
+
+.ott-mentor-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--ott-yellow);
+  box-shadow: 0 0 20px rgba(251, 176, 59, 0.35);
+}
+
+.ott-mentor-online-badge {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid #080b12;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.ott-mentor-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 0.3rem;
+}
+
+.ott-mentor-role {
+  font-size: 0.82rem;
+  color: var(--ott-yellow);
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  line-height: 1.3;
+}
+
+.ott-mentor-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.6rem 0;
+  margin-bottom: 1rem;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+.ott-mentor-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ott-mentor-socials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.ott-mentor-social-link {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.ott-mentor-social-link:hover {
+  background: var(--ott-yellow);
+  color: #080b12;
+  transform: translateY(-2px);
+}
+
+.ott-mentor-btn-book {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  background: linear-gradient(135deg, var(--ott-blue-primary), #1e40af);
+  color: #ffffff;
+  border: 1px solid rgba(251, 176, 59, 0.35);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  transition: all 0.25s ease;
+}
+
+.ott-mentor-btn-book:hover {
+  background: var(--ott-yellow);
+  color: #080b12;
+  border-color: var(--ott-yellow);
+  box-shadow: 0 0 15px var(--ott-yellow-glow);
+}
+
+/* ==========================================================================
+   6. COURSE PREVIEW MODAL
+   ========================================================================== */
+.ott-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.85);
+  backdrop-filter: blur(12px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  animation: ottFadeIn 0.25s ease-out;
+}
+
+.ott-modal-container {
+  position: relative;
+  width: 100%;
+  max-width: 860px;
+  max-height: 90vh;
+  background: #0b1120;
+  border: 1px solid rgba(251, 176, 59, 0.4);
+  border-radius: 16px;
+  overflow-y: auto;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(12, 83, 160, 0.3);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ott-yellow) #0b1120;
+}
+
+.ott-modal-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s ease;
+}
+
+.ott-modal-close-btn:hover {
+  background: var(--ott-yellow);
+  color: #080b12;
+  transform: scale(1.1);
+}
+
+/* Modal Hero Preview */
+.ott-modal-hero {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: flex-end;
+  padding: 2rem;
+}
+
+.ott-modal-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 17, 32, 0.2) 0%, rgba(11, 17, 32, 0.8) 70%, #0b1120 100%);
+}
+
+.ott-modal-hero-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.ott-modal-title {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 900;
+  color: #ffffff;
+  margin-bottom: 0.6rem;
+}
+
+.ott-modal-body {
+  padding: 1.5rem 2rem 2.5rem 2rem;
+}
+
+.ott-modal-description {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #cbd5e1;
+  margin-bottom: 1.5rem;
+}
+
+.ott-modal-modules-section {
+  margin-top: 2rem;
+}
+
+.ott-modal-modules-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ott-module-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.25rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  margin-bottom: 0.6rem;
+  transition: background 0.2s ease;
+}
+
+.ott-module-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(251, 176, 59, 0.3);
+}
+
+.ott-module-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ott-module-index {
+  font-weight: 800;
+  color: var(--ott-yellow);
+  font-size: 0.95rem;
+}
+
+.ott-module-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.ott-module-duration {
+  font-size: 0.85rem;
+  color: var(--ott-text-secondary);
+}
+
+@keyframes ottFadeIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}

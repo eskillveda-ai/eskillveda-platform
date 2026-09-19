@@ -17,6 +17,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import "./roadmap.css";
 import { roadmapData } from "./data";
 import { useAuth } from "../../../contexts/AuthContext.jsx";
+import UdemyCoursePlayer from "../components/UdemyCoursePlayer";
 
 // ─── Status config ────────────────────────────────────────────────────────────
 const STATUS_OPTIONS = [
@@ -929,6 +930,7 @@ const Roadmap = () => {
   });
   const [paymentError, setPaymentError] = useState('');
   const [paymentProcessing, setPaymentProcessing] = useState(false);
+  const [viewMode, setViewMode] = useState('player');
 
   useEffect(() => {
     if (!course) return;
@@ -1123,11 +1125,44 @@ const Roadmap = () => {
     resources: { free: [], paid: [] },
   };
 
+  if (viewMode === 'player') {
+    return (
+      <div style={{ background: '#080b12', minHeight: '100vh' }}>
+        <div style={{ padding: '0.75rem 2rem', background: '#0f1624', borderBottom: '1px solid rgba(255,255,255,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <button onClick={() => navigate("/courses")} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#fff', background: 'none', border: 'none', cursor: 'pointer', fontWeight: '700', fontSize: '0.9rem' }}>
+            <ArrowLeft size={16} /> All Courses
+          </button>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <button 
+              onClick={() => setViewMode('player')}
+              style={{ padding: '0.45rem 1.1rem', background: '#fbb03b', color: '#080b12', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}
+            >
+              📺 Udemy Video Player
+            </button>
+            <button 
+              onClick={() => setViewMode('mindmap')}
+              style={{ padding: '0.45rem 1.1rem', background: 'rgba(255,255,255,0.08)', color: '#cbd5e1', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', fontSize: '0.85rem' }}
+            >
+              🗺️ Mindmap Roadmap View
+            </button>
+          </div>
+        </div>
+        <UdemyCoursePlayer course={course} onBack={() => navigate('/courses')} />
+      </div>
+    );
+  }
+
   return (
     <div className="roadmap-container">
-      <nav className="roadmap-nav">
+      <nav className="roadmap-nav" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <button className="back-btn" onClick={() => navigate("/courses")}>
           <ArrowLeft size={18} aria-hidden="true" /> All Roadmaps
+        </button>
+        <button 
+          onClick={() => setViewMode('player')}
+          style={{ padding: '0.45rem 1.1rem', background: '#fbb03b', color: '#080b12', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}
+        >
+          📺 Switch to Video Player
         </button>
       </nav>
 
