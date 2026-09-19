@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import UserForm from './components/UserForm/UserForm.jsx';
+import { studentService } from '../../services/studentService.js';
+import { mentorService } from '../../services/mentorService.js';
 import './Dashboard.css';
 
 // User Profile Card Component
@@ -173,7 +175,27 @@ const Dashboard = () => {
       tools: purchasedTools.length,
       blogs: userBlogs.length
     });
-  }, [myEnrolledCourses.length]);
+
+    // REST API Integration: Fetch microservice profile & stats dynamically
+    if (user?.role === 'mentor') {
+      mentorService.getOverview().then(res => {
+        if (res?.data?.stats) {
+          setMentorStats(res.data.stats);
+        }
+      }).catch(err => console.log('Mentor Microservice offline, using cached state:', err.message));
+    } else {
+      studentService.getProfile().then(res => {
+        if (res?.data?.stats) {
+          setStats(prev => ({
+            ...prev,
+            courses: res.data.stats.courses || prev.courses,
+            resumes: res.data.stats.resumes || prev.resumes,
+            blogs: res.data.stats.blogs || prev.blogs
+          }));
+        }
+      }).catch(err => console.log('Student Microservice offline, using cached state:', err.message));
+    }
+  }, [myEnrolledCourses.length, user?.role]);
 
   // Notification system
   const showNotification = (message, type = 'success') => {
