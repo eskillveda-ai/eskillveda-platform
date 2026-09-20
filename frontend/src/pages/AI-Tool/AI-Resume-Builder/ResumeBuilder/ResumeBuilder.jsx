@@ -20,6 +20,7 @@ import EducationForm from "../components/Editor/EducationForm";
 import EditorPanel from "../components/Editor/EditorPanel";
 import LeftColumn from "../components/Editor/LeftColumn";
 import ResumePreview from "../components/Preview/ResumePreview"; 
+import AIStudioDrawer from "../components/AIStudio/AIStudioDrawer";
 
 // API Imports
 import { fetchTemplates, generateResumePDF, downloadBlob, saveResume, getResumeById, deleteResumeById } from "../../../../services/resumeAPI";
@@ -45,6 +46,8 @@ const ResumeBuilder = () => {
     const [resumeId, setResumeId] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
     const [uploadedResume, setUploadedResume] = useState(null);
+    const [isAiStudioOpen, setIsAiStudioOpen] = useState(false);
+    const [customCss, setCustomCss] = useState("");
 
     const location = useLocation();
     const navigate = useNavigate();
@@ -290,6 +293,7 @@ const ResumeBuilder = () => {
                 onDelete={handleDelete}
                 showPreview={showPreview}
                 onTogglePreview={() => setShowPreview(!showPreview)}
+                onOpenAIStudio={() => setIsAiStudioOpen(true)}
             />
             
             <EditorPanel
@@ -303,7 +307,25 @@ const ResumeBuilder = () => {
                 isSaving={isSaving}
                 resumeId={resumeId}
                 resumeData={resumeData}
+                customCss={customCss}
                 PreviewComponent={ResumePreview} 
+            />
+
+            {/* Gemini 3.6 & Cohere AI Resume Agent Studio Drawer */}
+            <AIStudioDrawer
+                isOpen={isAiStudioOpen}
+                onClose={() => setIsAiStudioOpen(false)}
+                resumeData={resumeData}
+                setResumeData={setResumeData}
+                currentTemplate={template}
+                onSelectTemplate={(newTpl) => {
+                    setTemplate(newTpl);
+                    setShowPreview(true); // switch to live preview so user immediately sees their chosen template
+                }}
+                onApplyCustomCss={(css) => {
+                    setCustomCss(css);
+                    setShowPreview(true);
+                }}
             />
         </div>
     );

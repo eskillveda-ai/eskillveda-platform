@@ -1,791 +1,1001 @@
+// Course Roadmaps Data (Structured week-wise in roadmap.sh visual mindmap format)
+
 export const roadmapData = {
+  // ==========================================
+  // 1. RAG FOR BEGINNERS (8 WEEKS)
+  // ==========================================
   "rag-for-beginners": {
+    id: "rag-for-beginners",
     title: "RAG for Beginners",
-    subtitle:
-      "A comprehensive learning roadmap for Retrieval-Augmented Generation",
+    subtitle: "A comprehensive 8-week learning roadmap for Retrieval-Augmented Generation & Vector Search",
+    duration: "8 weeks • 32 hours",
+    level: "Beginner to Intermediate",
     modules: [
       {
-        id: "m1",
-        title: "Phase 1: Foundations",
+        id: "w1",
+        title: "Week 1: Core Foundations & RAG Mental Model",
         isLabelOnly: true,
       },
       {
-        id: "m2",
+        id: "m1",
         title: "Introduction to RAG",
         status: "current",
         branchDirection: "right",
+        week: "Week 1",
         description:
-          "Retrieval-Augmented Generation (RAG) is a framework that enhances LLM outputs by dynamically fetching relevant external knowledge at inference time. Instead of relying solely on trained weights, RAG systems retrieve grounded facts from a knowledge base, dramatically reducing hallucinations and keeping responses current.",
+          "Retrieval-Augmented Generation (RAG) is an AI framework that enhances LLM outputs by dynamically fetching relevant external knowledge at inference time. Instead of relying solely on parametric memory (weights), RAG systems retrieve grounded facts from external knowledge bases, drastically reducing hallucinations.",
         resources: {
           free: [
             {
               type: "Article",
-              title: "What is RAG? A Beginner's Guide",
-              url: "#",
+              title: "What is RAG? A Complete Beginner's Guide",
+              url: "https://aws.amazon.com/what-is/retrieval-augmented-generation/",
             },
             {
               type: "Video",
-              title: "RAG Explained in 10 Minutes – Andrej Karpathy",
-              url: "#",
+              title: "RAG Explained in 10 Minutes – Visual Breakdown",
+              url: "https://www.youtube.com/watch?v=T-D1OfcDW1M",
             },
             {
               type: "Paper",
-              title:
-                "Retrieval-Augmented Generation for NLP (Lewis et al., 2020)",
-              url: "#",
+              title: "Retrieval-Augmented Generation for NLP (Lewis et al., 2020)",
+              url: "https://arxiv.org/abs/2005.11401",
             },
           ],
           paid: [
             {
               type: "Course",
-              title: "LangChain & Vector Databases in Production – Activeloop",
-              url: "#",
-            },
-            {
-              type: "Course",
-              title: "Building RAG Applications – DeepLearning.AI",
-              url: "#",
+              title: "LangChain & Vector Databases in Production – DeepLearning.AI",
+              url: "https://www.deeplearning.ai/short-courses/langchain-chat-with-your-data/",
             },
           ],
         },
         topics: [
           {
             title: "Parametric vs External Memory",
-            description:
-              "Understanding the difference between an LLM's internal trained weights (parametric) and external knowledge bases.",
+            description: "Understanding LLM internal weights vs dynamic external knowledge storage.",
             subtopics: [
-              "LLM parametric knowledge",
-              "External knowledge base advantages",
-              "Hybrid combination approaches",
+              "LLM Parametric Knowledge Limits & Hallucinations",
+              "External Knowledge Base Advantages",
+              "Knowledge Staleness & Real-Time Sync",
             ],
             resources: {
               free: [
-                {
-                  type: "Article",
-                  title: "Parametric vs Non-Parametric Memory in LLMs",
-                  url: "#",
-                },
-                {
-                  type: "Video",
-                  title: "How LLMs Store Knowledge – Explained Visually",
-                  url: "#",
-                },
+                { type: "Article", title: "Parametric vs Non-Parametric Memory in AI", url: "https://arxiv.org/abs/2005.11401" },
+                { type: "Video", title: "How LLMs Store and Retrieve Information", url: "https://www.youtube.com" }
               ],
-              paid: [
-                {
-                  type: "Course",
-                  title: "LLM Foundations – Fast.AI",
-                  url: "#",
-                },
-              ],
-            },
+              paid: []
+            }
           },
           {
-            title: "Accuracy & Grounding",
-            description:
-              "Techniques to reduce AI hallucinations by grounding responses in factual, retrieved data.",
+            title: "Grounding & Hallucination Mitigation",
+            description: "Techniques to anchor LLM responses to factual retrieved context and verify source citations.",
             subtopics: [
-              "Reducing hallucinations",
-              "Grounding factual data",
-              "Relevance Enhancement (Precision/Coherence)",
+              "Factual Grounding Architectures",
+              "Measuring Hallucination Rates (TruthfulQA)",
+              "Context Attribution & Citations",
             ],
             resources: {
               free: [
-                {
-                  type: "Article",
-                  title: "Hallucination in LLMs: Causes and Mitigations",
-                  url: "#",
-                },
-                {
-                  type: "Paper",
-                  title: "TruthfulQA: Measuring How Models Mimic Falsehoods",
-                  url: "#",
-                },
+                { type: "Article", title: "Techniques for Grounding LLMs with Search", url: "https://openai.com/research" }
               ],
-              paid: [
-                {
-                  type: "Course",
-                  title: "Reliable AI Systems – Coursera",
-                  url: "#",
-                },
-              ],
-            },
-          },
-        ],
+              paid: []
+            }
+          }
+        ]
       },
       {
-        id: "m3",
-        title: "High-Level Architecture",
-        status: "locked",
+        id: "m2",
+        title: "High-Level RAG Architecture",
+        status: "pending",
         branchDirection: "left",
-        description:
-          "The RAG architecture consists of two distinct phases: an offline ingestion pipeline that processes and indexes your knowledge corpus, and an online query-time execution layer that retrieves and synthesizes answers in real time. Understanding these phases is key to designing scalable, production-ready systems.",
+        week: "Week 1",
+        description: "The RAG pipeline consists of an offline ingestion phase (document loading, chunking, embedding, vector DB indexing) and an online query-time execution phase (query encoding, retrieval, reranking, synthesis).",
         resources: {
           free: [
-            {
-              type: "Article",
-              title: "RAG Architecture Patterns – LlamaIndex Docs",
-              url: "#",
-            },
-            {
-              type: "Video",
-              title: "End-to-End RAG Pipeline Walkthrough",
-              url: "#",
-            },
-            {
-              type: "Article",
-              title: "Naive vs Advanced RAG vs Modular RAG",
-              url: "#",
-            },
+            { type: "Article", title: "RAG Architecture Patterns – LlamaIndex Docs", url: "https://docs.llamaindex.ai" },
+            { type: "Video", title: "End-to-End RAG Architecture Deep Dive", url: "https://youtube.com" }
           ],
-          paid: [
-            { type: "Course", title: "RAG with LangChain – Udemy", url: "#" },
-            {
-              type: "Course",
-              title: "Vector Database Fundamentals – Pinecone Academy",
-              url: "#",
-            },
-          ],
+          paid: []
         },
         topics: [
           {
-            title: "Ingestion Phase (Offline)",
-            description:
-              "The background process of acquiring, parsing, chunking, and indexing documents into a database.",
-            subtopics: [
-              "Document preprocessing",
-              "Chunking and embedding",
-              "Vector/Hybrid indexing",
-            ],
-            resources: {
-              free: [
-                {
-                  type: "Article",
-                  title: "Document Ingestion Pipelines for RAG",
-                  url: "#",
-                },
-                {
-                  type: "Video",
-                  title: "Building a Document Loader from Scratch",
-                  url: "#",
-                },
-              ],
-              paid: [
-                {
-                  type: "Course",
-                  title: "Data Engineering for LLMs – DataCamp",
-                  url: "#",
-                },
-              ],
-            },
+            title: "Ingestion Pipeline (Offline)",
+            description: "Data extraction, parsing, text splitting, and vector indexing.",
+            subtopics: ["Document Loaders (PDF, DOCX, Web)", "Metadata Enrichment", "Batch Indexing"],
+            resources: { free: [{ type: "Article", title: "Building Ingestion Pipelines", url: "#" }], paid: [] }
           },
           {
             title: "Query-Time Execution (Online)",
-            description:
-              "The active process where a user's query is interpreted, relevant context is retrieved, and the LLM synthesizes an answer.",
-            subtopics: [
-              "Query routing",
-              "Context retrieval & reranking",
-              "LLM response synthesis",
-            ],
-            resources: {
-              free: [
-                {
-                  type: "Article",
-                  title: "Query Processing in RAG Systems",
-                  url: "#",
-                },
-                {
-                  type: "Paper",
-                  title:
-                    "Self-RAG: Learning to Retrieve, Generate, and Critique",
-                  url: "#",
-                },
-              ],
-              paid: [
-                {
-                  type: "Course",
-                  title: "Production LLM Systems – O'Reilly",
-                  url: "#",
-                },
-              ],
-            },
-          },
-        ],
+            description: "User prompt routing, similarity search, top-k ranking, and LLM context injection.",
+            subtopics: ["Semantic Search", "Prompt Templating with Context", "Streaming Generation"],
+            resources: { free: [{ type: "Article", title: "Online Query Processing in RAG", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w2",
+        title: "Week 2-3: Data Ingestion & Chunking Strategies",
+        isLabelOnly: true,
+      },
+      {
+        id: "m3",
+        title: "Document Parsing & Text Extraction",
+        status: "pending",
+        branchDirection: "right",
+        week: "Week 2",
+        description: "Master parsing complex enterprise files: tables in PDFs, multi-column articles, markdown codeblocks, and audio transcriptions.",
+        resources: {
+          free: [
+            { type: "Article", title: "PyMuPDF vs PDFPlumber vs Unstructured.io", url: "https://unstructured.io" },
+            { type: "Video", title: "OCR and Layout-Aware Document Parsing", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Layout-Aware Parsing",
+            description: "Retaining structural hierarchy (headers, subheaders, lists, tables).",
+            subtopics: ["LlamaParse for Complex PDFs", "Extracting Markdown Tables", "OCR with Tesseract & Vision Models"],
+            resources: { free: [{ type: "Article", title: "LlamaParse Guide", url: "#" }], paid: [] }
+          }
+        ]
       },
       {
         id: "m4",
-        title: "Phase 2: Ingestion Pipeline",
+        title: "Advanced Chunking Algorithms",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 3",
+        description: "Chunking determines retrieval granularity. Learn fixed-window, recursive character, semantic breakpoint, and parent-child hierarchical chunking.",
+        resources: {
+          free: [
+            { type: "Article", title: "5 Chunking Strategies for RAG – Pinecone", url: "https://www.pinecone.io/learn/chunking-strategies/" },
+            { type: "Video", title: "Semantic Chunking in Python", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Recursive Character vs Semantic Chunking",
+            description: "Splitting on natural language boundaries versus embedding distance shifts.",
+            subtopics: ["Recursive Character Text Splitter", "Semantic Chunking with Cosine Distance", "Chunk Overlap Tuning"],
+            resources: { free: [{ type: "Article", title: "Semantic Chunking Explained", url: "#" }], paid: [] }
+          },
+          {
+            title: "Hierarchical & Parent-Child Retrieval",
+            description: "Indexing small chunks for precision search, but retrieving parent documents for LLM context.",
+            subtopics: ["ParentDocumentRetriever in LangChain", "Sentence-Window Retrieval", "Auto-Merging Retriever"],
+            resources: { free: [{ type: "Article", title: "Small-to-Big Retrieval", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w4",
+        title: "Week 4-5: Embeddings & Vector Databases",
         isLabelOnly: true,
       },
       {
         id: "m5",
-        title: "Document Processing",
-        status: "locked",
+        title: "Vector Embeddings & Similarity Metrics",
+        status: "pending",
         branchDirection: "right",
-        description:
-          "Document processing is the foundation of any RAG system. It involves extracting clean, structured text from diverse file formats, then splitting that text into optimal chunks that preserve semantic coherence while fitting within embedding model constraints.",
+        week: "Week 4",
+        description: "Convert textual chunks into high-dimensional semantic vectors using OpenAI, Cohere, BGE, and HuggingFace models.",
         resources: {
           free: [
-            {
-              type: "Article",
-              title: "Text Chunking Strategies for RAG – Pinecone",
-              url: "#",
-            },
-            {
-              type: "Video",
-              title: "Advanced Document Parsing with LlamaParse",
-              url: "#",
-            },
-            {
-              type: "Article",
-              title: "How to Handle PDFs, HTML, and Markdown in RAG",
-              url: "#",
-            },
+            { type: "Article", title: "Massive Text Embedding Benchmark (MTEB) Leaderboard", url: "https://huggingface.co/spaces/mteb/leaderboard" },
+            { type: "Video", title: "Cosine Similarity vs Dot Product vs Euclidean Distance", url: "#" }
           ],
-          paid: [
-            {
-              type: "Course",
-              title: "Document AI & Intelligent Parsing – Google Cloud",
-              url: "#",
-            },
-            {
-              type: "Course",
-              title: "LlamaIndex: Data Framework for LLM Apps – Udemy",
-              url: "#",
-            },
-          ],
+          paid: []
         },
         topics: [
           {
-            title: "Parsing & Cleaning",
-            description:
-              "Extracting text from various formats while preserving structure and removing noise.",
-            subtopics: [
-              "Format Support (PDF, HTML, MD, Wiki, Confluence)",
-              "Structural Fidelity (Tables, Headers, Code Blocks)",
-              "Noise removal & Log cleaning",
-            ],
-            resources: {
-              free: [
-                {
-                  type: "Article",
-                  title:
-                    "PDF Parsing Libraries Compared: PyMuPDF vs pdfplumber",
-                  url: "#",
-                },
-                {
-                  type: "Video",
-                  title: "Cleaning & Preprocessing Text for LLMs",
-                  url: "#",
-                },
-              ],
-              paid: [
-                {
-                  type: "Course",
-                  title: "NLP Preprocessing Masterclass – Udemy",
-                  url: "#",
-                },
-              ],
-            },
-          },
-          {
-            title: "Chunking Strategies",
-            description:
-              "Breaking large documents into semantic units that fit into an LLM's context window.",
-            subtopics: [
-              "Recursive Character Chunking",
-              "Fixed-Token Windowing",
-              "Semantic Chunking",
-              "Structure-Aware Chunking (Markdown/HTML tags)",
-            ],
-            resources: {
-              free: [
-                {
-                  type: "Article",
-                  title:
-                    "5 Chunking Strategies Every RAG Developer Should Know",
-                  url: "#",
-                },
-                {
-                  type: "Video",
-                  title: "Semantic Chunking with Sentence Transformers",
-                  url: "#",
-                },
-              ],
-              paid: [
-                {
-                  type: "Course",
-                  title: "Advanced RAG Techniques – DeepLearning.AI",
-                  url: "#",
-                },
-              ],
-            },
-          },
-        ],
+            title: "Dense vs Sparse Vectors",
+            description: "Semantic dense embeddings vs lexical sparse vectors (BM25 / SPLADE).",
+            subtopics: ["Dense Embeddings (OpenAI text-embedding-3-small)", "Sparse Embeddings (BM25 & SPLADE)", "Hybrid Vector Search"],
+            resources: { free: [{ type: "Article", title: "Hybrid Search Explained", url: "#" }], paid: [] }
+          }
+        ]
       },
       {
         id: "m6",
-        title: "Embeddings & Indexing",
-        status: "locked",
+        title: "Vector Database Engines",
+        status: "pending",
         branchDirection: "left",
-        description:
-          "Embeddings convert text into high-dimensional numerical vectors that encode semantic meaning. These vectors are then stored in specialized vector databases that enable lightning-fast similarity searches across millions of documents, forming the retrieval backbone of any RAG system.",
+        week: "Week 5",
+        description: "Deploy and configure enterprise vector databases: Pinecone, ChromaDB, Qdrant, Milvus, and PostgreSQL with pgvector.",
         resources: {
           free: [
-            {
-              type: "Article",
-              title: "What are Text Embeddings? – OpenAI Blog",
-              url: "#",
-            },
-            {
-              type: "Video",
-              title: "FAISS: Billion-Scale Similarity Search – Meta AI",
-              url: "#",
-            },
-            {
-              type: "Article",
-              title: "Choosing the Right Vector Database in 2025",
-              url: "#",
-            },
+            { type: "Article", title: "Vector DB Comparison: Pinecone vs Chroma vs pgvector vs Qdrant", url: "#" },
+            { type: "Video", title: "pgvector in PostgreSQL from Scratch", url: "#" }
           ],
-          paid: [
-            {
-              type: "Course",
-              title:
-                "Vector Databases: From Embeddings to Applications – Pinecone",
-              url: "#",
-            },
-            {
-              type: "Course",
-              title: "Embedding Models Deep Dive – Hugging Face",
-              url: "#",
-            },
-          ],
+          paid: []
         },
         topics: [
           {
-            title: "Vector Conversion",
-            description:
-              "Transforming text chunks into numerical vectors (embeddings) that represent semantic meaning.",
-            subtopics: ["Embedding models", "Dimensionality", "Normalization"],
-            resources: {
-              free: [
-                {
-                  type: "Article",
-                  title:
-                    "Sentence Transformers: Sentence Embeddings using BERT",
-                  url: "#",
-                },
-                {
-                  type: "Video",
-                  title: "How Embeddings Capture Meaning – 3Blue1Brown Style",
-                  url: "#",
-                },
-              ],
-              paid: [
-                {
-                  type: "Course",
-                  title: "Applied Machine Learning – fast.ai",
-                  url: "#",
-                },
-              ],
-            },
-          },
-          {
-            title: "Databases & Indexing Strategy",
-            description:
-              "Storing vectors efficiently for fast similarity search, enriched with metadata.",
-            subtopics: [
-              "Vector DBs (Pinecone, Milvus, pgvector, FAISS, Weaviate)",
-              "Metadata enrichment (Timestamps, Tags, ACLs)",
-              "Dense, Sparse, and Hybrid indexing",
-            ],
-            resources: {
-              free: [
-                {
-                  type: "Article",
-                  title:
-                    "pgvector vs Pinecone vs Weaviate: A Practical Comparison",
-                  url: "#",
-                },
-                {
-                  type: "Video",
-                  title: "Building a Vector DB from Scratch in Python",
-                  url: "#",
-                },
-              ],
-              paid: [
-                {
-                  type: "Course",
-                  title: "Weaviate Vector Database Course – Weaviate Academy",
-                  url: "#",
-                },
-              ],
-            },
-          },
-        ],
+            title: "HNSW & IVF Indexing",
+            description: "Approximate Nearest Neighbor (ANN) index algorithms and performance trade-offs.",
+            subtopics: ["Hierarchical Navigable Small World (HNSW)", "Inverted File Index (IVFFlat)", "Metadata Filtering & Payload Indexing"],
+            resources: { free: [{ type: "Article", title: "How HNSW Works Visually", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w6",
+        title: "Week 6-7: Advanced Retrieval & Reranking",
+        isLabelOnly: true,
       },
       {
         id: "m7",
-        title: "Phase 3: Query-Time Execution",
-        isLabelOnly: true,
+        title: "Query Optimization & Routing",
+        status: "pending",
+        branchDirection: "right",
+        week: "Week 6",
+        description: "Improve retrieval accuracy using Multi-Query Expansion, Hypothetical Document Embeddings (HyDE), and Query Decomposition.",
+        resources: {
+          free: [
+            { type: "Article", title: "HyDE: Precise Zero-Shot Dense Retrieval", url: "https://arxiv.org/abs/2212.10496" },
+            { type: "Video", title: "Multi-Query Retriever Implementation", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "HyDE & Query Expansion",
+            description: "Generating hypothetical answers to improve semantic match with document chunks.",
+            subtopics: ["Hypothetical Document Embeddings", "Step-Back Prompting", "Sub-Question Query Decomposition"],
+            resources: { free: [{ type: "Article", title: "Query Transformation Strategies", url: "#" }], paid: [] }
+          }
+        ]
       },
       {
         id: "m8",
-        title: "Retrieval & Reranking",
-        status: "locked",
-        branchDirection: "right",
-        description:
-          "Retrieval is the core of RAG — finding the most relevant chunks from potentially millions of documents. Modern retrieval combines dense vector search with sparse keyword search (BM25) in a hybrid approach. Reranking then acts as a second pass, using heavier cross-encoder models to promote the absolute best context to the top.",
-        resources: {
-          free: [
-            {
-              type: "Article",
-              title: "Dense vs Sparse Retrieval: A Practical Guide",
-              url: "#",
-            },
-            {
-              type: "Paper",
-              title:
-                "ColBERT: Efficient and Effective Passage Search (Omar Khattab)",
-              url: "#",
-            },
-            {
-              type: "Video",
-              title: "Hybrid Search Explained – Weaviate",
-              url: "#",
-            },
-          ],
-          paid: [
-            {
-              type: "Course",
-              title: "Information Retrieval & Search Engines – Coursera",
-              url: "#",
-            },
-            {
-              type: "Course",
-              title: "Reranking with Cross-Encoders – Hugging Face",
-              url: "#",
-            },
-          ],
-        },
-        topics: [
-          {
-            title: "Retrieval Techniques",
-            description:
-              "Finding the most relevant chunks from the database using diverse search strategies.",
-            subtopics: [
-              "Dense & Sparse Retrieval (Embeddings vs BM25)",
-              "Hybrid & Late-Interaction Retrieval (ColBERT)",
-              "Query Expansion (Synonyms, Paraphrasing)",
-            ],
-            resources: {
-              free: [
-                {
-                  type: "Article",
-                  title: "BM25: The Baseline You Should Always Try First",
-                  url: "#",
-                },
-                {
-                  type: "Video",
-                  title: "Query Expansion Techniques for Better RAG",
-                  url: "#",
-                },
-              ],
-              paid: [
-                {
-                  type: "Course",
-                  title: "Applied NLP with Transformers – O'Reilly",
-                  url: "#",
-                },
-              ],
-            },
-          },
-          {
-            title: "Reranking Layer",
-            description:
-              "Refining and re-ordering initial retrieval results to prioritize the absolute best context.",
-            subtopics: [
-              "Cross-Encoders & LLM-Based Reranking",
-              "Maximal Marginal Relevance (MMR)",
-              "Filtering & Deduplication",
-            ],
-            resources: {
-              free: [
-                {
-                  type: "Article",
-                  title: "Reranking with Cross-Encoders: A Complete Guide",
-                  url: "#",
-                },
-                {
-                  type: "Paper",
-                  title:
-                    "MMR: Maximal Marginal Relevance for Diverse Retrieval",
-                  url: "#",
-                },
-              ],
-              paid: [
-                {
-                  type: "Course",
-                  title: "Advanced RAG & Reranking – LlamaIndex",
-                  url: "#",
-                },
-              ],
-            },
-          },
-        ],
-      },
-      {
-        id: "m9",
-        title: "Routing Layer",
-        status: "locked",
+        title: "Cross-Encoder Reranking & Context Compression",
+        status: "pending",
         branchDirection: "left",
-        description:
-          "Intelligent routing determines the optimal processing path for every incoming query before retrieval begins. This prevents unnecessary computation by directing simple queries to lightweight handlers and complex agentic tasks to specialized pipelines, dramatically improving both latency and accuracy.",
+        week: "Week 7",
+        description: "Filter out irrelevant results using Cohere Rerank, BGE-Reranker, and LLMLingua prompt compression.",
         resources: {
           free: [
-            {
-              type: "Article",
-              title: "Query Routing in RAG Pipelines – LlamaIndex Blog",
-              url: "#",
-            },
-            {
-              type: "Video",
-              title: "Building a Multi-Index Router with LangChain",
-              url: "#",
-            },
+            { type: "Article", title: "Why Reranking is Essential for RAG Quality", url: "https://cohere.com/rerank" },
+            { type: "Video", title: "Cohere Rerank + LangChain Tutorial", url: "#" }
           ],
-          paid: [
-            {
-              type: "Course",
-              title: "Agentic RAG Systems – DeepLearning.AI",
-              url: "#",
-            },
-            {
-              type: "Course",
-              title: "LangGraph: Building Stateful AI Agents",
-              url: "#",
-            },
-          ],
+          paid: []
         },
         topics: [
           {
-            title: "Intelligent Routing",
-            description:
-              "Determining the best processing path for a query before retrieval begins.",
-            subtopics: [
-              "Domain Routers (Multi-index)",
-              "Intent Routers (Retrieve vs Generate)",
-              "Tool/Agentic Routers",
-            ],
-            resources: {
-              free: [
-                {
-                  type: "Article",
-                  title: "Intent Classification for RAG Routing",
-                  url: "#",
-                },
-                {
-                  type: "Video",
-                  title: "Multi-Agent RAG with Tool Routing – Andrew Ng",
-                  url: "#",
-                },
-              ],
-              paid: [
-                {
-                  type: "Course",
-                  title: "LangChain: Agents & Tools – Udemy",
-                  url: "#",
-                },
-              ],
-            },
-          },
-        ],
+            title: "Two-Stage Retrieval Pipeline",
+            description: "Stage 1 fast candidate retrieval (top 50) + Stage 2 precision cross-encoder rerank (top 5).",
+            subtopics: ["Bi-Encoder vs Cross-Encoder", "Cohere Rerank API", "LLMLingua Token Compression"],
+            resources: { free: [{ type: "Article", title: "Two-Stage Retrieval Architecture", url: "#" }], paid: [] }
+          }
+        ]
       },
       {
-        id: "m10",
-        title: "Phase 4: Enterprise & Production",
+        id: "w8",
+        title: "Week 8: Production Deployment & Evaluation (RAGAS)",
         isLabelOnly: true,
       },
       {
-        id: "m11",
-        title: "Middleware & Security",
-        status: "locked",
+        id: "m9",
+        title: "RAG Evaluation & Production CI/CD",
+        status: "pending",
         branchDirection: "right",
-        description:
-          "Production RAG systems require robust middleware layers for observability, caching, and rate limiting, alongside enterprise-grade security controls. This phase covers the operational concerns that separate a proof-of-concept from a system trusted by thousands of users with sensitive data.",
+        week: "Week 8",
+        description: "Benchmark your RAG system using RAGAS, TruLens, and LangSmith. Measure Faithfulness, Answer Relevance, and Context Precision.",
         resources: {
           free: [
-            {
-              type: "Article",
-              title: "Observability for LLM Apps: Tracing with LangSmith",
-              url: "#",
-            },
-            {
-              type: "Article",
-              title: "PII Detection and Data Masking in AI Pipelines",
-              url: "#",
-            },
-            {
-              type: "Video",
-              title: "Rate Limiting and Caching for Production LLM Apps",
-              url: "#",
-            },
+            { type: "Article", title: "RAGAS: Automated Evaluation Framework", url: "https://docs.ragas.io" },
+            { type: "Video", title: "Evaluating RAG with LangSmith & TruLens", url: "#" }
           ],
-          paid: [
-            {
-              type: "Course",
-              title: "LLMOps: Deploying LLMs to Production – DataCamp",
-              url: "#",
-            },
-            {
-              type: "Course",
-              title: "Enterprise AI Security – SANS Institute",
-              url: "#",
-            },
-          ],
+          paid: []
         },
         topics: [
           {
-            title: "Middleware & Observability",
-            description:
-              "Ensuring system reliability, monitoring performance, caching, and content safety.",
-            subtopics: [
-              "Event logging & Tracing",
-              "Caching & Rate limiting",
-              "Content Safety & PII Detection",
-            ],
-            resources: {
-              free: [
-                {
-                  type: "Article",
-                  title:
-                    "Building an LLM Observability Stack with OpenTelemetry",
-                  url: "#",
-                },
-                {
-                  type: "Video",
-                  title: "Semantic Caching for RAG – Reduce Costs by 60%",
-                  url: "#",
-                },
-              ],
-              paid: [
-                {
-                  type: "Course",
-                  title: "MLOps Fundamentals – Google Cloud",
-                  url: "#",
-                },
-              ],
-            },
-          },
-          {
-            title: "Security & Governance",
-            description:
-              "Protecting sensitive data, enforcing access controls, and complying with regulations.",
-            subtopics: [
-              "ACL-Based Filtering & Tenant Boundaries",
-              "Compliance (GDPR, HIPAA, SOC 2)",
-              "Data Encryption & Authentication",
-            ],
-            resources: {
-              free: [
-                {
-                  type: "Article",
-                  title:
-                    "GDPR Compliance for AI Applications: A Developer's Guide",
-                  url: "#",
-                },
-                {
-                  type: "Video",
-                  title: "Multi-Tenant RAG: Isolating Data Between Users",
-                  url: "#",
-                },
-              ],
-              paid: [
-                {
-                  type: "Course",
-                  title: "AI Governance & Compliance – Coursera",
-                  url: "#",
-                },
-              ],
-            },
-          },
-        ],
+            title: "Evaluation Metrics & Golden Datasets",
+            description: "Quantifying precision, recall, and hallucination scores with automated LLM-as-a-judge.",
+            subtopics: ["Faithfulness & Hallucination Rate", "Answer Relevance Score", "Context Recall & Precision", "Production Monitoring with Arize/LangSmith"],
+            resources: { free: [{ type: "Article", title: "RAG Evaluation Metrics", url: "#" }], paid: [] }
+          }
+        ]
+      }
+    ]
+  },
+
+  // ==========================================
+  // 2. GENERATIVE AI & LLM ENGINEERING (10 WEEKS)
+  // ==========================================
+  "gen-ai-mastery": {
+    id: "gen-ai-mastery",
+    title: "Generative AI & LLM Engineering Masterclass",
+    subtitle: "A 10-week industry roadmap covering Transformers, Fine-Tuning, LangChain, Autonomous Agents & Production Deployment",
+    duration: "10 weeks • 48 hours",
+    level: "Intermediate to Advanced",
+    modules: [
+      {
+        id: "w1",
+        title: "Week 1-2: Transformer Architecture & Attention Mechanism",
+        isLabelOnly: true,
       },
       {
-        id: "m12",
-        title: "End-to-End Flow",
-        status: "locked",
-        branchDirection: "left",
-        description:
-          "The final phase ties everything together: running the complete RAG loop, evaluating system quality with metrics like RAGAS and faithfulness scores, and establishing continuous improvement cycles. This is where engineering discipline, experimentation, and product thinking converge.",
+        id: "m1",
+        title: "Transformer Internals from Scratch",
+        status: "current",
+        branchDirection: "right",
+        week: "Week 1",
+        description: "Understand the core building blocks of modern LLMs: Self-Attention, Multi-Head Attention, Positional Encodings, Feed-Forward Networks, and Tokenization (BPE, WordPiece).",
         resources: {
           free: [
-            {
-              type: "Article",
-              title: "RAGAS: Automated Evaluation of RAG Pipelines",
-              url: "#",
-            },
-            {
-              type: "Paper",
-              title: "Benchmarking RAG Systems: A Framework (2024)",
-              url: "#",
-            },
-            {
-              type: "Video",
-              title:
-                "The Full RAG Production Loop – From Indexing to Monitoring",
-              url: "#",
-            },
+            { type: "Article", title: "The Illustrated Transformer – Jay Alammar", url: "https://jalammar.github.io/illustrated-transformer/" },
+            { type: "Video", title: "Let's build GPT from scratch – Andrej Karpathy", url: "https://www.youtube.com/watch?v=kCc8FmEb1nY" }
           ],
-          paid: [
-            {
-              type: "Course",
-              title: "Building Production-Ready RAG – Maven",
-              url: "#",
-            },
-            {
-              type: "Course",
-              title: "LLM Evaluation Masterclass – Weights & Biases",
-              url: "#",
-            },
-          ],
+          paid: []
         },
         topics: [
           {
-            title: "Production Best Practices",
-            description:
-              "The complete lifecycle of evaluating, monitoring, and continuously improving the RAG system.",
-            subtopics: [
-              "The 5-Step RAG Loop",
-              "Evaluation metrics & Golden Datasets",
-              "A/B Testing & Continuous monitoring",
-            ],
-            resources: {
-              free: [
-                {
-                  type: "Article",
-                  title: "Golden Dataset Creation for RAG Evaluation",
-                  url: "#",
-                },
-                {
-                  type: "Video",
-                  title: "A/B Testing LLM Pipelines in Production",
-                  url: "#",
-                },
-              ],
-              paid: [
-                {
-                  type: "Course",
-                  title: "LLMOps with Vertex AI – Google Cloud Skills Boost",
-                  url: "#",
-                },
-              ],
-            },
+            title: "Self-Attention Mathematics",
+            description: "Scaled Dot-Product Attention: Query, Key, and Value matrices calculation.",
+            subtopics: ["Query, Key, Value Projections", "Attention Weight Normalization (Softmax)", "Multi-Head Attention Parallelism"],
+            resources: { free: [{ type: "Article", title: "Attention is All You Need", url: "https://arxiv.org/abs/1706.03762" }], paid: [] }
           },
-        ],
+          {
+            title: "Tokenization & Byte-Pair Encoding (BPE)",
+            description: "How raw text is tokenized into vocabulary tokens with tiktoken and HuggingFace tokenizers.",
+            subtopics: ["Byte-Pair Encoding Algorithm", "Vocabulary Size & Context Window Tradeoffs", "Handling Unicode & Special Tokens"],
+            resources: { free: [{ type: "Article", title: "Hugging Face Tokenizers Deep Dive", url: "#" }], paid: [] }
+          }
+        ]
       },
-    ],
+      {
+        id: "m2",
+        title: "Modern LLM Family (Llama-3, Mistral, Gemini, Claude)",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 2",
+        description: "Comparative study of dense vs Mixture of Experts (MoE) architectures, RoPE embeddings, Grouped-Query Attention (GQA), and KV-Caching.",
+        resources: {
+          free: [
+            { type: "Article", title: "Llama-3 Architecture Architecture Deep Dive", url: "#" },
+            { type: "Video", title: "Mixture of Experts (MoE) Explained Visually", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Rotary Positional Embeddings (RoPE) & GQA",
+            description: "Scaling context lengths from 4k to 128k+ tokens with RoPE and Grouped-Query Attention.",
+            subtopics: ["Rotary Embeddings (RoPE)", "Grouped Query Attention (GQA)", "KV-Cache Memory Optimization"],
+            resources: { free: [{ type: "Article", title: "RoPE Explained", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w3",
+        title: "Week 3-4: Advanced Prompt Engineering & Structured Outputs",
+        isLabelOnly: true,
+      },
+      {
+        id: "m3",
+        title: "Prompt Design Patterns & Few-Shot In-Context Learning",
+        status: "pending",
+        branchDirection: "right",
+        week: "Week 3",
+        description: "Master Chain-of-Thought (CoT), Tree-of-Thoughts (ToT), Directional Stimulus Prompting, and ReAct paradigms.",
+        resources: {
+          free: [
+            { type: "Article", title: "Prompt Engineering Guide by DAIR.AI", url: "https://www.promptingguide.ai" },
+            { type: "Video", title: "Advanced Prompting Patterns in 2026", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Chain-of-Thought & ReAct Framework",
+            description: "Combining reasoning traces and external action execution.",
+            subtopics: ["Zero-Shot vs Few-Shot CoT", "ReAct: Synergizing Reasoning and Acting", "Self-Consistency Sampling"],
+            resources: { free: [{ type: "Article", title: "ReAct Paper Explained", url: "https://arxiv.org/abs/2210.03629" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "m4",
+        title: "Structured Output Extraction with Pydantic & Instructor",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 4",
+        description: "Guarantee deterministic JSON schema validation, tool call parsing, and type-safe responses from OpenAI, Gemini, and local LLMs.",
+        resources: {
+          free: [
+            { type: "Article", title: "Instructor Library Guide for Python", url: "https://python.useinstructor.com" },
+            { type: "Video", title: "JSON Schema Enforcement in LLMs", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Pydantic Schema Validation & Outlines",
+            description: "Forcing strict grammar and regex constraints on LLM logits.",
+            subtopics: ["OpenAI Structured Outputs API", "Pydantic Data Models", "Outlines & Guided Generation"],
+            resources: { free: [{ type: "Article", title: "Grammar-Guided Decoding", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w5",
+        title: "Week 5-6: LangChain, LlamaIndex & RAG Architectures",
+        isLabelOnly: true,
+      },
+      {
+        id: "m5",
+        title: "LangChain Ecosystem & LCEL",
+        status: "pending",
+        branchDirection: "right",
+        week: "Week 5",
+        description: "Build asynchronous, streamable AI pipelines with LangChain Expression Language (LCEL), Runnables, and Memory components.",
+        resources: {
+          free: [
+            { type: "Article", title: "LangChain Expression Language (LCEL) Documentation", url: "https://python.langchain.com/docs/concepts/lcel/" },
+            { type: "Video", title: "Mastering LCEL in Python", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "LCEL Runnables & Streaming",
+            description: "Chaining prompt templates, models, and output parsers with parallel execution.",
+            subtopics: ["RunnableSequence & RunnableParallel", "Asynchronous Streaming (astream)", "LangChain Callback Handlers"],
+            resources: { free: [{ type: "Article", title: "LCEL Best Practices", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w7",
+        title: "Week 7-8: Autonomous Multi-Agent Workflows",
+        isLabelOnly: true,
+      },
+      {
+        id: "m6",
+        title: "Agentic Systems with LangGraph & CrewAI",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 7",
+        description: "Build stateful multi-agent systems with branching cycles, human-in-the-loop validation, and persistent checkpointing.",
+        resources: {
+          free: [
+            { type: "Article", title: "LangGraph Multi-Agent Architecture Guide", url: "https://langchain-ai.github.io/langgraph/" },
+            { type: "Video", title: "Building an Autonomous Coding Agent with CrewAI", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "LangGraph State Machines & Cycles",
+            description: "Defining state schemas, nodes, conditional routing edges, and checkpoints.",
+            subtopics: ["StateGraph & Message Graph", "Human-in-the-loop Breakpoints", "Time-Travel & State History Replay"],
+            resources: { free: [{ type: "Article", title: "LangGraph Tutorial", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w9",
+        title: "Week 9-10: Fine-Tuning (LoRA/QLoRA) & Production LLMOps",
+        isLabelOnly: true,
+      },
+      {
+        id: "m7",
+        title: "PEFT, LoRA & QLoRA Fine-Tuning",
+        status: "pending",
+        branchDirection: "right",
+        week: "Week 9",
+        description: "Fine-tune open-source models (Llama-3, Mistral 7B) on consumer GPUs using Unsloth, HuggingFace TRL, and bitsandbytes.",
+        resources: {
+          free: [
+            { type: "Article", title: "LoRA: Low-Rank Adaptation of Large Language Models", url: "https://arxiv.org/abs/2106.09685" },
+            { type: "Video", title: "Fast Llama-3 Fine-Tuning with Unsloth", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Quantization & Low-Rank Adaptation",
+            description: "4-bit NormalFloat (NF4) quantization and rank decomposition matrices.",
+            subtopics: ["Rank (r) and Alpha Hyperparameter Tuning", "Dataset Formatting (ShareGPT / Alpaca)", "DPO (Direct Preference Optimization)"],
+            resources: { free: [{ type: "Article", title: "Fine-Tuning Guide with TRL", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "m8",
+        title: "High-Throughput Inference with vLLM & Ollama",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 10",
+        description: "Deploy models with PagedAttention, Continuous Batching, Tensor Parallelism, and FastAPI microservice endpoints.",
+        resources: {
+          free: [
+            { type: "Article", title: "vLLM: Easy, Fast, and Cheap LLM Serving", url: "https://vllm.ai" },
+            { type: "Video", title: "Deploying Local LLMs to Production with Docker & vLLM", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "PagedAttention & Continuous Batching",
+            description: "Managing KV-cache memory fragmentation for 10x higher serving throughput.",
+            subtopics: ["PagedAttention Internals", "Dockerizing vLLM Endpoints", "API Gateway Integration & Rate Limiting"],
+            resources: { free: [{ type: "Article", title: "vLLM Benchmark Analysis", url: "#" }], paid: [] }
+          }
+        ]
+      }
+    ]
   },
+
+  // ==========================================
+  // 3. REACT 19 & NEXT.JS 15 (10 WEEKS)
+  // ==========================================
+  "react-development": {
+    id: "react-development",
+    title: "Full-Stack React 19 & Next.js 15 Masterclass",
+    subtitle: "A 10-week roadmap mastering React 19 compiler, Server Actions, App Router, Zustand & Microservices",
+    duration: "10 weeks • 45 hours",
+    level: "Intermediate",
+    modules: [
+      {
+        id: "w1",
+        title: "Week 1-2: React 19 Core & The React Compiler",
+        isLabelOnly: true,
+      },
+      {
+        id: "m1",
+        title: "React 19 Hooks & Async Transitions",
+        status: "current",
+        branchDirection: "right",
+        week: "Week 1",
+        description: "Learn useActionState, useFormStatus, useOptimistic, the new 'use' API for promises/context, and automatic memoization with the React Compiler.",
+        resources: {
+          free: [
+            { type: "Article", title: "React 19 Release Notes & API Reference", url: "https://react.dev/blog/2024/04/25/react-19" },
+            { type: "Video", title: "Everything New in React 19 – Complete Walkthrough", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Async Transitions & useActionState",
+            description: "Handling asynchronous form states, pending indicators, and auto-resetting forms.",
+            subtopics: ["useActionState for Form Submissions", "useFormStatus for Child Buttons", "useOptimistic for Instant UI Updates"],
+            resources: { free: [{ type: "Article", title: "React 19 Actions Deep Dive", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w3",
+        title: "Week 3-4: Next.js 15 App Router & Server Components",
+        isLabelOnly: true,
+      },
+      {
+        id: "m2",
+        title: "React Server Components (RSC) & Server Actions",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 3",
+        description: "Architect applications with zero-bundle-size Server Components, streaming SSR with Suspense, and secure Server Actions.",
+        resources: {
+          free: [
+            { type: "Article", title: "Next.js 15 App Router Documentation", url: "https://nextjs.org/docs" },
+            { type: "Video", title: "Server Actions vs API Routes Benchmark", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Server Components vs Client Boundary",
+            description: "Composing Server Components with 'use client' boundaries without prop-drilling.",
+            subtopics: ["RSC Data Fetching without useEffect", "Streaming with Suspense & loading.tsx", "Revalidation (revalidatePath / revalidateTag)"],
+            resources: { free: [{ type: "Article", title: "Next.js Caching Architecture", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w5",
+        title: "Week 5-6: State Management & Data Fetching",
+        isLabelOnly: true,
+      },
+      {
+        id: "m3",
+        title: "Zustand & TanStack Query (React Query)",
+        status: "pending",
+        branchDirection: "right",
+        week: "Week 5",
+        description: "Modern state architecture: separating server-cache (React Query) from client-side interactive state (Zustand).",
+        resources: {
+          free: [
+            { type: "Article", title: "Zustand State Management Guide", url: "https://zustand-demo.pmnd.rs/" },
+            { type: "Video", title: "TanStack React Query v5 in 2026", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Zustand Store Slices & Middleware",
+            description: "Lightweight state stores with Immer, devtools, and localStorage persistence.",
+            subtopics: ["Store Slicing Pattern", "Persist Middleware", "Selective Subscriptions (useShallow)"],
+            resources: { free: [{ type: "Article", title: "Scalable Zustand Architecture", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w7",
+        title: "Week 7-8: Styling, Animations & UI Systems",
+        isLabelOnly: true,
+      },
+      {
+        id: "m4",
+        title: "Tailwind CSS v4 & Framer Motion",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 7",
+        description: "Build responsive, accessible, dark-mode ready interfaces with Radix UI / shadcn/ui and fluid Framer Motion animations.",
+        resources: {
+          free: [
+            { type: "Article", title: "Tailwind CSS v4 Engine Deep Dive", url: "https://tailwindcss.com" },
+            { type: "Video", title: "Framer Motion 3D Layout Animations", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Micro-Interactions & Layout Animations",
+            description: "Building seamless page transitions, layout morphing, and gesture animations.",
+            subtopics: ["AnimatePresence & layoutId", "Gesture Controls (drag, hover, tap)", "Accessible Dialogs & Dropdowns with Radix"],
+            resources: { free: [{ type: "Article", title: "Framer Motion Recipes", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w9",
+        title: "Week 9-10: Production Full-Stack AI Project & Deployment",
+        isLabelOnly: true,
+      },
+      {
+        id: "m5",
+        title: "Full-Stack AI Project & Vercel / Cloudflare Edge Deployment",
+        status: "pending",
+        branchDirection: "right",
+        week: "Week 9",
+        description: "Deploy a complete SaaS with NextAuth/Clerk, Prisma ORM, PostgreSQL, Stripe payments, and Vercel Edge functions.",
+        resources: {
+          free: [
+            { type: "Article", title: "Next.js Production Deployment Checklist", url: "https://nextjs.org/docs" },
+            { type: "Video", title: "Full-Stack Next.js 15 SaaS from Scratch", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Prisma ORM & PostgreSQL Database",
+            description: "Database modeling, migrations, indexing, and connection pooling for serverless.",
+            subtopics: ["Schema Modeling & Relational Queries", "Supabase / Neon Serverless Postgres", "Edge Middleware & Security Headers"],
+            resources: { free: [{ type: "Article", title: "Serverless Database Guide", url: "#" }], paid: [] }
+          }
+        ]
+      }
+    ]
+  },
+
+  // ==========================================
+  // 4. UI/UX & PRODUCT DESIGN IN FIGMA (6 WEEKS)
+  // ==========================================
+  "ui-ux-design-basics": {
+    id: "ui-ux-design-basics",
+    title: "UI/UX & Product Design Masterclass in Figma",
+    subtitle: "A 6-week roadmap covering UX Research, Design Systems, Auto-Layout, Variables, and Interactive Prototyping",
+    duration: "6 weeks • 28 hours",
+    level: "Beginner to Intermediate",
+    modules: [
+      {
+        id: "w1",
+        title: "Week 1: UX Research, User Personas & Wireframing",
+        isLabelOnly: true,
+      },
+      {
+        id: "m1",
+        title: "Design Thinking & UX Discovery",
+        status: "current",
+        branchDirection: "right",
+        week: "Week 1",
+        description: "Master the Double Diamond framework, user interviews, journey mapping, information architecture, and low-fidelity wireframing.",
+        resources: {
+          free: [
+            { type: "Article", title: "Nielsen Norman Group UX Research Methods", url: "https://www.nngroup.com/articles/" },
+            { type: "Video", title: "How to Conduct User Interviews That Matter", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Information Architecture & User Flows",
+            description: "Site maps, decision trees, and screen-by-screen task flows.",
+            subtopics: ["Card Sorting Techniques", "User Flow Diagrams", "Low-Fidelity Lo-Fi Wireframing"],
+            resources: { free: [{ type: "Article", title: "Information Architecture Guide", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w2",
+        title: "Week 2-3: Figma Power Tools (Auto-Layout, Components & Variables)",
+        isLabelOnly: true,
+      },
+      {
+        id: "m2",
+        title: "Figma Mastery: Auto-Layout & Design Tokens",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 2",
+        description: "Construct responsive layouts using Auto-Layout 5.0, Component Variants, Component Properties, and Figma Variables for theming.",
+        resources: {
+          free: [
+            { type: "Article", title: "Figma Auto-Layout Masterclass", url: "https://help.figma.com" },
+            { type: "Video", title: "Figma Variables & Modes (Dark / Light Theme)", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Design Tokens & Variable Modes",
+            description: "Creating unified token collections for colors, spacing, radius, and typography.",
+            subtopics: ["Primitive vs Semantic Tokens", "Dark Mode Switching with Modes", "Responsive Breakpoint Variables"],
+            resources: { free: [{ type: "Article", title: "Design Tokens in Figma", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w4",
+        title: "Week 4-5: Building a Scalable Design System",
+        isLabelOnly: true,
+      },
+      {
+        id: "m3",
+        title: "Production Design System Creation",
+        status: "pending",
+        branchDirection: "right",
+        week: "Week 4",
+        description: "Build button matrices, inputs, data tables, modals, tooltips, navigation bars, and publish them to a Figma Team Library.",
+        resources: {
+          free: [
+            { type: "Article", title: "Building Design Systems – Dan Mall", url: "https://danmall.com" },
+            { type: "Video", title: "Publishing & Versioning Figma Libraries", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Accessible UI Components (WCAG AA)",
+            description: "Designing for contrast ratios, focus states, screen-readers, and touch target sizes.",
+            subtopics: ["WCAG 2.1 Color Contrast Guidelines", "Interactive Component States (Hover, Active, Focus, Disabled)", "Accessibility Testing Plugins"],
+            resources: { free: [{ type: "Article", title: "A11y in UI Design", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w6",
+        title: "Week 6: Interactive Prototyping & Developer Handoff",
+        isLabelOnly: true,
+      },
+      {
+        id: "m4",
+        title: "Smart Animate, Micro-Interactions & Dev Mode",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 6",
+        description: "Create realistic prototypes with Smart Animate, interactive components, condition logic, and export clean specs for developers via Figma Dev Mode.",
+        resources: {
+          free: [
+            { type: "Article", title: "Figma Dev Mode & Code Export Guide", url: "https://figma.com/dev-mode" },
+            { type: "Video", title: "Advanced Smart Animate Micro-interactions", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Developer Handoff & Documentation",
+            description: "Annotating spacing, redlines, CSS properties, and component documentation.",
+            subtopics: ["Figma Dev Mode Annotations", "Exporting Assets (SVG, WebP)", "Design to Code Workflow with Tailwind"],
+            resources: { free: [{ type: "Article", title: "Developer Handoff Best Practices", url: "#" }], paid: [] }
+          }
+        ]
+      }
+    ]
+  },
+
+  // ==========================================
+  // 5. MODERN JAVASCRIPT & NODE.JS MICROSERVICES (12 WEEKS)
+  // ==========================================
+  "javascript-mastery": {
+    id: "javascript-mastery",
+    title: "Modern JavaScript Deep Dive & Node.js Microservices",
+    subtitle: "A 12-week backend & runtime roadmap covering ECMAScript internals, Event Loop, Microservices, Docker & Redis",
+    duration: "12 weeks • 52 hours",
+    level: "Intermediate to Advanced",
+    modules: [
+      {
+        id: "w1",
+        title: "Week 1-3: V8 Engine, Execution Context & Event Loop",
+        isLabelOnly: true,
+      },
+      {
+        id: "m1",
+        title: "JavaScript Internals & Memory Management",
+        status: "current",
+        branchDirection: "right",
+        week: "Week 1",
+        description: "Master Call Stack, Memory Heap, Closures, Garbage Collection (Mark-and-Sweep), and Event Loop (Microtask vs Macrotask queue).",
+        resources: {
+          free: [
+            { type: "Article", title: "What the heck is the event loop anyway? – Philip Roberts", url: "https://www.youtube.com/watch?v=8aGhZQkoFbQ" },
+            { type: "Video", title: "V8 Engine Internals & JIT Compilation", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Microtasks vs Macrotasks",
+            description: "Order of execution: process.nextTick, Promise.then, queueMicrotask, setTimeout, and setImmediate.",
+            subtopics: ["Call Stack & Execution Context", "Microtask Priority in Node.js", "Memory Leaks & Heap Snapshots"],
+            resources: { free: [{ type: "Article", title: "Node.js Event Loop Guide", url: "https://nodejs.org" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w4",
+        title: "Week 4-6: Node.js Core, Streams & Asynchronous Architecture",
+        isLabelOnly: true,
+      },
+      {
+        id: "m2",
+        title: "Node.js Buffers, Streams & Worker Threads",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 4",
+        description: "Process gigabyte-scale datasets with Readable, Writable, Transform Streams, pipeline(), and multi-threaded CPU processing via worker_threads.",
+        resources: {
+          free: [
+            { type: "Article", title: "Node.js Streams: Everything you need to know", url: "#" },
+            { type: "Video", title: "Worker Threads vs Child Processes in Node.js", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Backpressure & Transform Streams",
+            description: "Preventing memory exhaustion during high-throughput file/network streaming.",
+            subtopics: ["stream.pipeline() & stream.promises", "Handling Backpressure", "Worker Threads for Heavy Calculations"],
+            resources: { free: [{ type: "Article", title: "Node.js Streams Handbook", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w7",
+        title: "Week 7-9: Microservices Architecture & Communication",
+        isLabelOnly: true,
+      },
+      {
+        id: "m3",
+        title: "API Gateways, gRPC & Message Brokers (Kafka / RabbitMQ)",
+        status: "pending",
+        branchDirection: "right",
+        week: "Week 7",
+        description: "Decompose monolithic backends into distributed microservices using Fastify/Express, gRPC protocol buffers, and event-driven message brokers.",
+        resources: {
+          free: [
+            { type: "Article", title: "Microservices Patterns – Martin Fowler", url: "https://martinfowler.com/articles/microservices.html" },
+            { type: "Video", title: "gRPC vs REST API Performance Benchmark", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Event-Driven Architecture with Kafka / Redis",
+            description: "Pub/sub messaging, consumer groups, idempotency, and distributed transactions (Saga Pattern).",
+            subtopics: ["Redis Pub/Sub & Streams", "Saga Orchestration vs Choreography", "Circuit Breaker Pattern with Opossum"],
+            resources: { free: [{ type: "Article", title: "Saga Pattern in Microservices", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w10",
+        title: "Week 10-12: Docker Containerization & Production CI/CD",
+        isLabelOnly: true,
+      },
+      {
+        id: "m4",
+        title: "Containerizing Microservices with Docker & Kubernetes",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 10",
+        description: "Write multi-stage Dockerfiles, configure Docker Compose networks, implement Redis caching, and deploy behind NGINX load balancers.",
+        resources: {
+          free: [
+            { type: "Article", title: "Production Node.js Docker Best Practices", url: "https://snyk.io/blog/10-best-practices-to-containerize-nodejs-web-applications-with-docker/" },
+            { type: "Video", title: "Docker Compose for Multi-Service Backends", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Multi-Stage Docker Builds & Non-Root Containers",
+            description: "Optimizing image size from 1GB to <100MB using Alpine and distroless base images.",
+            subtopics: ["Multi-Stage Dockerfiles", "Healthchecks & Graceful Shutdown (SIGTERM)", "NGINX Reverse Proxy & Rate Limiting"],
+            resources: { free: [{ type: "Article", title: "Docker Security Best Practices", url: "#" }], paid: [] }
+          }
+        ]
+      }
+    ]
+  }
+};
+
+// Fallback roadmap generator for any course from ottCoursesData
+export const getCourseRoadmap = (courseId, fallbackCourse = null) => {
+  if (roadmapData[courseId]) {
+    return roadmapData[courseId];
+  }
+
+  // Generate an authentic week-wise roadmap from course metadata
+  const title = fallbackCourse?.title || "Masterclass Roadmap";
+  const duration = fallbackCourse?.duration || "8 weeks";
+  const modulesList = fallbackCourse?.modules || [
+    { episode: 1, title: "Foundations & Environment Setup", duration: "4h 00m" },
+    { episode: 2, title: "Core Architecture & Design Patterns", duration: "5h 30m" },
+    { episode: 3, title: "Advanced Implementations & Workflows", duration: "6h 15m" },
+    { episode: 4, title: "Production Deployment & Capstone", duration: "5h 45m" },
+  ];
+
+  const generatedModules = [];
+  modulesList.forEach((mod, idx) => {
+    const weekNum = idx + 1;
+    // Week phase header
+    generatedModules.push({
+      id: `w${weekNum}`,
+      title: `Week ${weekNum}: ${mod.title}`,
+      isLabelOnly: true,
+    });
+
+    // Topic module
+    generatedModules.push({
+      id: `m${weekNum}`,
+      title: mod.title,
+      status: idx === 0 ? "current" : "pending",
+      branchDirection: idx % 2 === 0 ? "right" : "left",
+      week: `Week ${weekNum}`,
+      description: `Comprehensive week ${weekNum} module covering core concepts, architectural exercises, hands-on coding, and real-world problem solving.`,
+      resources: {
+        free: [
+          { type: "Article", title: `${mod.title} – Official Documentation & Guide`, url: "https://eskillveda.com" },
+          { type: "Video", title: `${mod.title} – Deep Dive Masterclass Video`, url: "https://youtube.com" }
+        ],
+        paid: []
+      },
+      topics: [
+        {
+          title: `Core Principles of ${mod.title.split(":")[0]}`,
+          description: `Key theoretical and practical foundations for ${mod.title}.`,
+          subtopics: ["Architecture & Concepts", "Hands-on Implementation", "Best Practices & Pitfalls"],
+          resources: {
+            free: [{ type: "Article", title: "Comprehensive Overview", url: "#" }],
+            paid: []
+          }
+        }
+      ]
+    });
+  });
+
+  return {
+    id: courseId,
+    title: title,
+    subtitle: fallbackCourse?.description || `An industry-standard week-wise curriculum for ${title}`,
+    duration: duration,
+    level: fallbackCourse?.level || "All Levels",
+    modules: generatedModules
+  };
 };

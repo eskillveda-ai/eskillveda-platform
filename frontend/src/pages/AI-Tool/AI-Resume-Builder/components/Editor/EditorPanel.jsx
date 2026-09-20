@@ -5,8 +5,7 @@ import ResumePreview from '../Preview/ResumePreview';
 
 const EditorPanel = ({
     steps, currentStep, onStepChange, showPreview, template, onSave, isSaving, resumeId,
-    // This prop is needed to show the live preview
-    resumeData
+    resumeData, customCss = ""
 }) => {
     const StepComponent = steps[currentStep].component;
     const isLastStep = currentStep === steps.length - 1;
@@ -77,7 +76,7 @@ const EditorPanel = ({
                 <div className="step-content">
                     {showPreview ? (
                         <div className="preview-container-wrapper">
-                            <ResumePreview templateName={template} liveData={resumeData} />
+                            <ResumePreview templateName={template} liveData={resumeData} customCss={customCss} />
                         </div>
                     ) : (
                         <StepComponent />

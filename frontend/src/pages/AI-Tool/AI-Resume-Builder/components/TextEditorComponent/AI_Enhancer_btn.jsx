@@ -1,20 +1,12 @@
 // src/components/AI_Enhancer_btn.jsx
 import React, { useState } from "react";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Cpu } from "lucide-react";
 import toast from "react-hot-toast";
+import { enhanceBulletsWithAI, generateSummaryWithAI } from "../../../../../services/resumeAiService";
 import { RESUME_API_BASE } from "../../../../../services/api";
 
-// --- MODIFIED HELPER FUNCTION ---
-// This function now takes an array of strings and converts it into an HTML unordered list.
 const formatAsBulletPoints = (pointsArray) => {
-  // Check if the input is a valid, non-empty array
   if (!Array.isArray(pointsArray) || pointsArray.length === 0) return '';
-
-  // 1. Map over the array of bullet points.
-  // 2. Ensure each point is a string and trim whitespace.
-  // 3. Filter out any empty points.
-  // 4. Wrap each point in <li> tags.
-  // 5. Join them into a single HTML string inside a <ul> tag.
   const listItems = pointsArray
     .map(point => String(point).trim()) 
     .filter(point => point.length > 0)
@@ -33,26 +25,47 @@ const AI_Enhancer_btn = ({
   className = "" 
 }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [aiEngine, setAiEngine] = useState("Gemini 3.6");
 
   const onClickHandler = async () => {
     if (isLoading) return;
 
     if (type === "summary") {
       if (!isFormComplete || !isFormComplete()) {
-        toast.error("Please fill in all required fields...");
+        toast.error("Please fill in basic personal & skill details first...");
         return;
       }
     } else {
-      if (!inputText) {
-        toast.error("Please add some content to enhance.");
+      if (!inputText || !inputText.trim()) {
+        toast.error("Please enter some bullet text or draft points to enhance.");
         return;
       }
     }
 
     setIsLoading(true);
-    const toastId = toast.loading("Enhancing content...");
+    const toastId = toast.loading("Gemini 3.6 AI Enhancing...");
 
     try {
+      if (type === "summary") {
+        const result = await generateSummaryWithAI(formData, formData?.targetRole);
+        setAiEngine(result.model || "Gemini 3.6");
+        if (onEnhance && result.summary) {
+          onEnhance(result.summary);
+          toast.success(`Summary enhanced via ${result.model || "Gemini 3.6"}!`, { id: toastId });
+          return;
+        }
+      } else {
+        const result = await enhanceBulletsWithAI(inputText, type);
+        setAiEngine(result.model || "Gemini 3.6");
+        if (onEnhance && result.bullets && result.bullets.length > 0) {
+          const htmlBullets = formatAsBulletPoints(result.bullets);
+          onEnhance(htmlBullets);
+          toast.success(`Enhanced with STAR bullets via ${result.model || "Gemini 3.6"}!`, { id: toastId });
+          return;
+        }
+      }
+      
+      // Secondary fallback to backend microservice if direct call fails
       const apiBase = RESUME_API_BASE || "http://127.0.0.1:8000";
       const API_URL =
         type === "experience" ? `${apiBase}/experience` :
@@ -69,38 +82,28 @@ const AI_Enhancer_btn = ({
         body: JSON.stringify(requestBody),
       });
 
-      if (!response.ok) {
-        const errorData = await response.text();
-        throw new Error(`HTTP error! status: ${response.status}, message: ${errorData}`);
-      }
+      if (response.ok) {
+        const data = await response.json();
+        const enhancedText =
+          type === "experience"
+            ? data.enhanced_work_experience
+            : type === "summary"
+            ? data.professional_summary
+            : data.enhanced_description;
 
-      const data = await response.json();
-      // 'enhancedText' will be an array for project/experience and a string for summary
-      const enhancedText =
-        type === "experience"
-          ? data.enhanced_work_experience
-          : type === "summary"
-          ? data.professional_summary
-          : data.enhanced_description;
-      
-      if (!enhancedText) {
-        throw new Error("No enhanced content received from the server.");
+        if (enhancedText) {
+          const finalOutput = (type === "project" || type === "experience") && Array.isArray(enhancedText)
+            ? formatAsBulletPoints(enhancedText)
+            : enhancedText;
+          if (onEnhance) onEnhance(finalOutput);
+          toast.success("Enhanced via Resume AI Server!", { id: toastId });
+          return;
+        }
       }
-
-      let processedText = enhancedText;
-      // This condition now correctly handles the array response
-      if (type === "project" || type === "experience") {
-        processedText = formatAsBulletPoints(enhancedText);
-      }
-      
-      if (onEnhance) {
-        onEnhance(processedText); // Pass the plain paragraph or HTML list
-        toast.success("Content enhanced successfully!", { id: toastId });
-      }
-
+      throw new Error("Could not enhance content.");
     } catch (error) {
       console.error("Failed to enhance text:", error);
-      toast.error(`Error: ${error.message}`, { id: toastId });
+      toast.error(`Enhancement notice: ${error.message}`, { id: toastId });
     } finally {
       setIsLoading(false);
     }
@@ -113,12 +116,12 @@ const AI_Enhancer_btn = ({
       className={`toolbar-btn ai-enhance-btn ${className} ${
         (isLoading || (isFormComplete && !isFormComplete())) ? 'disabled' : ''
       }`}
-      title={isLoading ? "Enhancing content..." : "Enhance with AI"}
-      aria-label={isLoading ? "Enhancing content..." : "Enhance with AI"}
+      title={isLoading ? "Optimizing with Gemini 3.6..." : `AI Enhance (${aiEngine})`}
+      aria-label={isLoading ? "Optimizing with Gemini 3.6..." : "AI Enhance"}
     >
-      <Sparkles size={18} />
+      <Sparkles size={16} className={isLoading ? "animate-spin" : ""} />
       <span className="ai-btn-text">
-        {isLoading ? "Enhancing..." : "AI"}
+        {isLoading ? "Enhancing..." : "Gemini 3.6 AI"}
       </span>
     </button>
   );

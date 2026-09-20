@@ -214,6 +214,76 @@ body,
   color: #fff;
 }
 
+/* --- AI Studio Launcher Button --- */
+.ai-studio-launcher-card {
+  margin-bottom: 1.25rem;
+}
+
+.ai-studio-launch-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+  border: 1px solid #6366f1;
+  padding: 0.85rem 1rem;
+  border-radius: 1rem;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.2);
+}
+
+.ai-studio-launch-btn:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+  box-shadow: 0 8px 24px rgba(56, 189, 248, 0.3);
+  background: linear-gradient(135deg, #312e81 0%, #1e293b 100%);
+}
+
+.ai-launcher-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6366f1, #06b6d4);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+}
+
+.ai-launcher-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-launcher-heading {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.ai-launcher-sub {
+  font-size: 0.72rem;
+  color: #38bdf8;
+  font-weight: 500;
+}
+
+.ai-launcher-arrow {
+  color: #94a3b8;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.ai-studio-launch-btn:hover .ai-launcher-arrow {
+  transform: translateX(3px);
+  color: #38bdf8;
+}
+
 /* --- CUSTOM DROPDOWN STYLES (from Forms.css) --- */
 /* The container for the dropdown, given to the component via className */
 .template-dropdown-container {

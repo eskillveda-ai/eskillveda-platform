@@ -16,7 +16,9 @@ except Exception as weasy_err:
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from fastapi.concurrency import run_in_threadpool
-from app.config import GOOGLE_API_KEY
+import urllib.request
+import urllib.error
+from app.config import GOOGLE_API_KEY, GEMINI_MODEL, COHERE_API_KEY, COHERE_MODEL
 from app.models.project import ResumeData
 from app.prompts import prompts
 
@@ -25,15 +27,63 @@ TEMPLATE_DIR = os.path.join(os.path.dirname(__file__), '..', 'templates')
 TEMP_DIR = os.path.join(os.path.dirname(__file__), '..', 'temp')
 env = Environment(loader=FileSystemLoader(TEMPLATE_DIR))
 
-# LangChain setup
-llm = None
-if GOOGLE_API_KEY:
-    try:
-        llm = ChatGoogleGenerativeAI(model="gemini-1.5-flash", google_api_key=GOOGLE_API_KEY)
-    except Exception as e:
-        print(f"[WARNING] Failed to initialize ChatGoogleGenerativeAI: {e}")
-else:
-    print("[WARNING] GOOGLE_API_KEY is not set. Gemini resume enhancements will use local/heuristic mock fallback.")
+# --- Resilient AI Provider (Gemini 3.6 Primary with Cohere Fallback) ---
+def _call_cohere_api(prompt: str, preamble: str = "") -> str:
+    """Synchronous call to Cohere Chat API as a resilient fallback"""
+    if not COHERE_API_KEY:
+        raise ValueError("COHERE_API_KEY is not configured")
+    
+    url = "https://api.cohere.com/v1/chat"
+    headers = {
+        "Authorization": f"Bearer {COHERE_API_KEY}",
+        "Content-Type": "application/json",
+        "User-Agent": "eSkillVeda-ResumeBuilder/1.0"
+    }
+    payload = {
+        "model": COHERE_MODEL or "command-r-plus",
+        "message": prompt,
+        "temperature": 0.3
+    }
+    if preamble:
+        payload["preamble"] = preamble
+        
+    req = urllib.request.Request(url, data=json.dumps(payload).encode('utf-8'), headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=12) as response:
+        result = json.loads(response.read().decode('utf-8'))
+        return result.get("text", "")
+
+async def call_ai_with_fallback(prompt: str, system_prompt: str = "") -> str:
+    """
+    Primary: Gemini 3.6 (or gemini-2.0-flash / gemini-1.5-flash)
+    Fallback: Cohere API (command-r-plus / command-r)
+    """
+    # 1. Try Gemini 3.6 / Gemini 2.0 / Gemini 1.5
+    if GOOGLE_API_KEY:
+        models_to_try = [GEMINI_MODEL, "gemini-2.0-flash", "gemini-1.5-flash"]
+        for model_name in models_to_try:
+            try:
+                llm_instance = ChatGoogleGenerativeAI(model=model_name, google_api_key=GOOGLE_API_KEY)
+                messages = []
+                if system_prompt:
+                    messages.append(("system", system_prompt))
+                messages.append(("user", prompt))
+                response = await llm_instance.ainvoke(messages)
+                if response and response.content:
+                    return str(response.content).strip()
+            except Exception as e:
+                print(f"[AI-ENGINE] Gemini ({model_name}) error: {e}. Trying next provider...")
+                
+    # 2. Try Cohere API Fallback
+    if COHERE_API_KEY:
+        try:
+            print("[AI-ENGINE] Activating Cohere API fallback...")
+            cohere_text = await run_in_threadpool(_call_cohere_api, prompt=prompt, preamble=system_prompt)
+            if cohere_text:
+                return cohere_text.strip()
+        except Exception as ce:
+            print(f"[AI-ENGINE] Cohere fallback error: {ce}")
+            
+    raise RuntimeError("Both Gemini 3.6 and Cohere AI providers were unavailable.")
 
 # --- Skills Dataset Loading ---
 def load_skills_dataset():
@@ -105,15 +155,13 @@ def get_skills_by_category(category: str = None) -> dict:
 def get_all_categories() -> list[str]:
     return list(SKILLS_DATA.keys())
 
-# --- LLM Functions (async) ---
+# --- LLM Functions (async with Gemini 3.6 & Cohere Fallback) ---
 async def enhance_project_description_with_gemini(description: str) -> list[str]:
     try:
-        if not GOOGLE_API_KEY:
-            raise ValueError("GOOGLE_API_KEY is not configured")
         messages = prompts.project_description_prompt.format_messages(description=description)
-        response = await llm.ainvoke(messages)
-        content = response.content.strip()
-
+        prompt_text = "\n".join([m.content for m in messages])
+        content = await call_ai_with_fallback(prompt=prompt_text, system_prompt="You are an expert technical resume writer. Return ONLY a valid JSON array of 3 bullet points.")
+        
         match = re.search(r'\[.*\]', content, re.DOTALL)
         if not match:
             raise ValueError(f"Could not find a valid list in the LLM response. Raw content: {content}")
@@ -121,7 +169,7 @@ async def enhance_project_description_with_gemini(description: str) -> list[str]
         json_string = match.group(0)
         return ast.literal_eval(json_string)
     except Exception as e:
-        print(f"Error in enhance_project_description_with_gemini: {e}. Using mock fallback.")
+        print(f"Error in enhance_project_description_with_gemini: {e}. Using smart heuristic fallback.")
         desc_lower = description.lower()
         bullets = []
         if "react" in desc_lower or "frontend" in desc_lower or "js" in desc_lower or "javascript" in desc_lower:
@@ -153,11 +201,9 @@ async def enhance_project_description_with_gemini(description: str) -> list[str]
 # --- Work Experience generation ---
 async def enhance_Work_experience_with_gemini(description: str) -> list[str]:
     try:
-        if not GOOGLE_API_KEY:
-            raise ValueError("GOOGLE_API_KEY is not configured")
         messages = prompts.work_experience_prompt.format_messages(experience=description)
-        response = await llm.ainvoke(messages)
-        content = response.content.strip()
+        prompt_text = "\n".join([m.content for m in messages])
+        content = await call_ai_with_fallback(prompt=prompt_text, system_prompt="You are an elite ATS resume writer. Return ONLY a valid JSON array of 3 bullet points.")
 
         match = re.search(r'\[.*\]', content, re.DOTALL)
         if not match:
@@ -166,7 +212,7 @@ async def enhance_Work_experience_with_gemini(description: str) -> list[str]:
         json_string = match.group(0)
         return ast.literal_eval(json_string)
     except Exception as e:
-        print(f"Error in enhance_Work_experience_with_gemini: {e}. Using mock fallback.")
+        print(f"Error in enhance_Work_experience_with_gemini: {e}. Using smart heuristic fallback.")
         desc_lower = description.lower()
         bullets = []
         if "lead" in desc_lower or "manager" in desc_lower or "senior" in desc_lower or "director" in desc_lower:
@@ -192,16 +238,14 @@ async def enhance_Work_experience_with_gemini(description: str) -> list[str]:
 # --- Professional Summary generation ---
 async def generate_summary_with_gemini(resume_data: ResumeData) -> str:
     try:
-        if not GOOGLE_API_KEY:
-            raise ValueError("GOOGLE_API_KEY is not configured")
         def format_experience(exp):
             desc_html = exp.description or ""
-            clean_desc = re.sub('<[^<]+?>', ' ', desc_html).strip()
+            clean_desc = re.sub('<[^<]+?>', ' ', str(desc_html)).strip()
             return (f"- {exp.title} at {exp.company} ({exp.startDate} to {exp.endDate}):\n - {clean_desc}")
 
         def format_project(proj):
             desc_html = proj.description or ""
-            clean_desc = re.sub('<[^<]+?>', ' ', desc_html).strip()
+            clean_desc = re.sub('<[^<]+?>', ' ', str(desc_html)).strip()
             return f"- {proj.name}:\n - {clean_desc}"
 
         def format_education(edu):
@@ -220,11 +264,11 @@ async def generate_summary_with_gemini(resume_data: ResumeData) -> str:
             education_section=education_str,
             user_prompt=getattr(resume_data, 'user_prompt', 'No specific instructions provided.')
         )
-
-        response = await llm.ainvoke(messages)
-        return response.content.strip()
+        prompt_text = "\n".join([m.content for m in messages])
+        content = await call_ai_with_fallback(prompt=prompt_text, system_prompt="You are an elite career coach. Write a concise, powerful 3-4 sentence ATS professional summary.")
+        return content.strip()
     except Exception as e:
-        print(f"Error in generate_summary_with_gemini: {e}. Using mock fallback.")
+        print(f"Error in generate_summary_with_gemini: {e}. Using smart heuristic fallback.")
         role = resume_data.targetRole or "Software Engineer"
         skills = ", ".join(resume_data.skills[:6]) if resume_data.skills else "Modern Software Technologies"
         summary = f"Dedicated and innovative {role} with a solid foundation in software development and hands-on experience in {skills}. Proven ability to build highly responsive, scalable systems, optimize performance, and deliver premium user experiences. A collaborative problem-solver passionate about leveraging cutting-edge web methodologies and best practices to drive meaningful technical impact."
@@ -605,9 +649,8 @@ async def update_resume_from_existing_with_gemini(
         }}
         """
         
-        messages = [("user", prompt)]
-        response = await llm.ainvoke(messages)
-        content = response.content.strip()
+        content = await call_ai_with_fallback(prompt=prompt, system_prompt="You are an elite ATS resume parser. Output strictly valid JSON conforming to the ResumeData schema.")
+        content = content.strip()
         
         if content.startswith("```json"):
             content = content[7:]
