@@ -21,7 +21,7 @@ export const ottCoursesData = [
       image: "/mentors/mentor2.jpg",
       company: "eSkillVeda AI Lab"
     },
-    thumbnail: "https://images.unsplash.com/photo-1677442136019-21780efad99a?w=800&auto=format&fit=crop&q=80",
+    thumbnail: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
     bannerImage: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1600&auto=format&fit=crop&q=80",
     description: "Master LLM architectures, fine-tuning Llama-3, LangChain, vector databases (Pinecone/Chroma), and multi-agent systems from zero to production deployment.",
     skills: ["LangChain", "Llama-3", "Vector DBs", "RAG Systems", "Prompt Engineering", "Fine-Tuning"],
