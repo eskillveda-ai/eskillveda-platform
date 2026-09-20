@@ -870,6 +870,56 @@ def schedule_interview_invite(payload: InterviewScheduleRequest):
         }
     }
 
+@app.get("/api/v1/hiring_ai_agent/interviews/recruiter")
+@app.get("/hiring_ai_agent/interviews/recruiter")
+def get_recruiter_interviews():
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM interviews ORDER BY created_at DESC")
+    rows = cursor.fetchall()
+    conn.close()
+    
+    interviews = []
+    for r in rows:
+        interviews.append({
+            "id": r["id"],
+            "job_title": r["job_title"],
+            "candidate_count": r["candidate_count"],
+            "candidate_emails": json.loads(r["candidate_emails"]) if r["candidate_emails"] else [],
+            "panel_interviewers": json.loads(r["panel_interviewers"]) if r["panel_interviewers"] else [],
+            "interview_date": r["interview_date"],
+            "interview_time": r["interview_time"],
+            "meeting_link": r["meeting_link"],
+            "notes": r["notes"],
+            "created_at": r["created_at"]
+        })
+    return {"success": True, "interviews": interviews}
+
+@app.get("/api/v1/hiring_ai_agent/interviews/candidate/{email}")
+@app.get("/hiring_ai_agent/interviews/candidate/{email}")
+def get_candidate_interviews(email: str):
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM interviews ORDER BY created_at DESC")
+    rows = cursor.fetchall()
+    conn.close()
+    
+    cand_interviews = []
+    for r in rows:
+        emails = json.loads(r["candidate_emails"]) if r["candidate_emails"] else []
+        if any(email.lower() in e.lower() for e in emails):
+            cand_interviews.append({
+                "id": r["id"],
+                "job_title": r["job_title"],
+                "panel_interviewers": json.loads(r["panel_interviewers"]) if r["panel_interviewers"] else [],
+                "interview_date": r["interview_date"],
+                "interview_time": r["interview_time"],
+                "meeting_link": r["meeting_link"],
+                "notes": r["notes"],
+                "created_at": r["created_at"]
+            })
+    return {"success": True, "interviews": cand_interviews}
+
 # ---------------------------------------------------------------------------
 # Candidate Seed Dataset (55 Unique Profiles)
 # ---------------------------------------------------------------------------

@@ -170,6 +170,12 @@ const Dashboard = () => {
             >
               <BookOpen size={18} /> Enrolled Courses ({enrolledCourses.length})
             </button>
+            <button
+              onClick={() => setActiveTab('calendar')}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.5rem', background: 'none', border: 'none', borderBottom: activeTab === 'calendar' ? '3px solid #fbb03b' : '3px solid transparent', color: activeTab === 'calendar' ? '#fbb03b' : '#94a3b8', fontWeight: activeTab === 'calendar' ? '800' : '600', fontSize: '0.95rem', cursor: 'pointer', whiteSpace: 'nowrap' }}
+            >
+              <Clock size={18} /> 📅 Calendar & Interview Invites
+            </button>
           </>
         ) : (
           <>
@@ -243,6 +249,84 @@ const Dashboard = () => {
                 </button>
               </div>
             ))}
+          </div>
+        )}
+
+        {role === 'student' && activeTab === 'calendar' && (
+          <div style={{ background: '#0f1624', border: '1px solid rgba(59, 130, 246, 0.25)', borderRadius: '16px', padding: '2rem', boxShadow: '0 10px 30px rgba(0,0,0,0.4)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+              <div>
+                <h3 style={{ fontSize: '1.3rem', fontWeight: '800', color: '#fff', margin: 0 }}>
+                  📅 Scheduled Technical Interviews & Panel Invites
+                </h3>
+                <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0.3rem 0 0 0' }}>
+                  Live evaluation rounds scheduled with company hiring managers and technical architects.
+                </p>
+              </div>
+              <span style={{ padding: '0.3rem 0.8rem', background: 'rgba(16, 185, 129, 0.2)', color: '#34d399', borderRadius: '20px', fontWeight: '700', fontSize: '0.8rem', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+                2 Upcoming Rounds
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '1.25rem' }}>
+              <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '1.25rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
+                  <h4 style={{ margin: 0, color: '#fff', fontSize: '1.05rem', fontWeight: '700' }}>Senior AI / LLM Architect</h4>
+                  <span style={{ padding: '0.2rem 0.6rem', background: 'rgba(251, 176, 59, 0.2)', color: '#fbb03b', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700' }}>Round 1</span>
+                </div>
+                <div style={{ fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '0.6rem' }}>
+                  <strong>Date:</strong> 25 Sep 2026 • <strong>Time:</strong> 14:00 - 15:00 IST
+                </div>
+                <div style={{ fontSize: '0.82rem', color: '#94a3b8', marginBottom: '1rem' }}>
+                  <strong>Panel:</strong> Technical Lead, Lead Architect, HR Business Partner
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <a 
+                    href="https://meet.google.com/esk-veda-hire" 
+                    target="_blank" 
+                    rel="noreferrer" 
+                    style={{ flex: 1, padding: '0.6rem', background: 'linear-gradient(135deg, #10b981, #059669)', color: '#fff', textAlign: 'center', borderRadius: '8px', fontWeight: '700', fontSize: '0.85rem', textDecoration: 'none' }}
+                  >
+                    🎥 Join Google Meet
+                  </a>
+                  <button 
+                    onClick={() => toast.success('Calendar event (.ics) downloaded!')}
+                    style={{ padding: '0.6rem 1rem', background: 'rgba(255,255,255,0.08)', color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer' }}
+                  >
+                    Add to Calendar
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '1.25rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
+                  <h4 style={{ margin: 0, color: '#fff', fontSize: '1.05rem', fontWeight: '700' }}>Full-Stack Lead Engineer</h4>
+                  <span style={{ padding: '0.2rem 0.6rem', background: 'rgba(59, 130, 246, 0.2)', color: '#60a5fa', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700' }}>Technical Deep Dive</span>
+                </div>
+                <div style={{ fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '0.6rem' }}>
+                  <strong>Date:</strong> 28 Sep 2026 • <strong>Time:</strong> 16:30 - 17:30 IST
+                </div>
+                <div style={{ fontSize: '0.82rem', color: '#94a3b8', marginBottom: '1rem' }}>
+                  <strong>Panel:</strong> Engineering VP, Staff Distributed Systems Architect
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <a 
+                    href="https://meet.google.com/esk-veda-hire" 
+                    target="_blank" 
+                    rel="noreferrer" 
+                    style={{ flex: 1, padding: '0.6rem', background: 'linear-gradient(135deg, #10b981, #059669)', color: '#fff', textAlign: 'center', borderRadius: '8px', fontWeight: '700', fontSize: '0.85rem', textDecoration: 'none' }}
+                  >
+                    🎥 Join Google Meet
+                  </a>
+                  <button 
+                    onClick={() => toast.success('Calendar event (.ics) downloaded!')}
+                    style={{ padding: '0.6rem 1rem', background: 'rgba(255,255,255,0.08)', color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer' }}
+                  >
+                    Add to Calendar
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         )}
 

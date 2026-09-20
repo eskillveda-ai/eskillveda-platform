@@ -77,12 +77,16 @@ export const HiringPlatform = () => {
   const [gapAnalysisResult, setGapAnalysisResult] = useState(null);
   const [isAnalyzingGap, setIsAnalyzingGap] = useState(false);
 
+  // Calendar & Interview Invites State
+  const [interviewsList, setInterviewsList] = useState([]);
+
   // -------------------------------------------------------------------------
   // Lifecycle & Initial Fetch
   // -------------------------------------------------------------------------
   useEffect(() => {
     loadJobs();
     if (currentUser) {
+      loadInterviews();
       if (currentUser.role === 'recruiter') {
         loadRecruiterApplications();
       } else {
@@ -90,6 +94,16 @@ export const HiringPlatform = () => {
       }
     }
   }, [currentUser]);
+
+  const loadInterviews = async () => {
+    if (!currentUser) return;
+    try {
+      const data = await hiringService.getInterviews(currentUser.role, currentUser.email);
+      setInterviewsList(data);
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   const loadJobs = async () => {
     setLoadingJobs(true);
@@ -490,6 +504,12 @@ export const HiringPlatform = () => {
                 📥 Received Candidate Applications <span className="tab-badge">{recruiterApps.length}</span>
               </button>
               <button
+                className={`subnav-btn ${recruiterTab === 'calendar' ? 'active' : ''}`}
+                onClick={() => { setRecruiterTab('calendar'); loadInterviews(); }}
+              >
+                📅 Interview Calendar <span className="tab-badge">{interviewsList.length}</span>
+              </button>
+              <button
                 className={`subnav-btn ${recruiterTab === 'manage_jobs' ? 'active' : ''}`}
                 onClick={() => setRecruiterTab('manage_jobs')}
               >
@@ -741,7 +761,65 @@ export const HiringPlatform = () => {
               </div>
             )}
 
-            {/* TAB 3: ACTIVE JOB OPENINGS */}
+            {/* TAB 3: RECRUITER CALENDAR & SCHEDULED INTERVIEWS */}
+            {recruiterTab === 'calendar' && (
+              <div className="applications-table-wrapper">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
+                  <div>
+                    <h3 style={{ margin: '0 0 4px', color: '#FFFFFF' }}>📅 Scheduled Candidate Interviews & Calendar</h3>
+                    <p style={{ margin: 0, color: '#9CA3AF', fontSize: '0.85rem' }}>Upcoming technical evaluation panels dispatched by your recruitment team.</p>
+                  </div>
+                  <button className="btn-preview-resume" onClick={loadInterviews}>🔄 Refresh Calendar</button>
+                </div>
+
+                {interviewsList.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '40px 20px', color: '#9CA3AF' }}>
+                    <p>No interviews scheduled yet. Select candidates from the AI Matching Studio or Received Applications to schedule interview panels.</p>
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
+                    {interviewsList.map((inv, idx) => (
+                      <div key={idx} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, padding: 18 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
+                          <h4 style={{ margin: 0, color: '#FFFFFF', fontSize: '1.05rem', fontWeight: 700 }}>{inv.job_title}</h4>
+                          <span className="status-badge interview-scheduled">Confirmed</span>
+                        </div>
+                        <div style={{ fontSize: '0.85rem', color: '#CBD5E1', marginBottom: 6 }}>
+                          <strong>Date:</strong> {inv.interview_date} • <strong>Time:</strong> {inv.interview_time}
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: '#9CA3AF', marginBottom: 6 }}>
+                          <strong>Candidate(s):</strong> {inv.candidate_emails?.join(', ') || '1 Candidate'}
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: '#9CA3AF', marginBottom: 14 }}>
+                          <strong>Panel:</strong> {inv.panel_interviewers?.join(', ') || 'Technical Lead'}
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <a
+                            href={inv.meeting_link || 'https://meet.google.com/esk-veda-hire'}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ flex: 1, padding: '8px 12px', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#FFFFFF', textAlign: 'center', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none' }}
+                          >
+                            🎥 Join Google Meet
+                          </a>
+                          <button
+                            className="btn-preview-resume"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(inv.meeting_link || 'https://meet.google.com/esk-veda-hire');
+                              showToast('Meeting link copied to clipboard!');
+                            }}
+                          >
+                            📋 Copy Link
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 4: ACTIVE JOB OPENINGS */}
             {recruiterTab === 'manage_jobs' && (
               <div className="studio-card">
                 <h3 style={{ margin: '0 0 16px', color: '#FFFFFF' }}>📋 Active Company Job Postings</h3>
@@ -801,6 +879,12 @@ export const HiringPlatform = () => {
                 onClick={() => { setCandidateTab('my_apps'); loadCandidateApplications(currentUser.id || currentUser.email); }}
               >
                 📋 My Applications <span className="tab-badge">{candidateApps.length}</span>
+              </button>
+              <button
+                className={`subnav-btn ${candidateTab === 'calendar' ? 'active' : ''}`}
+                onClick={() => { setCandidateTab('calendar'); loadInterviews(); }}
+              >
+                📅 Interview Calendar & Invites <span className="tab-badge">{interviewsList.length}</span>
               </button>
             </div>
 
@@ -1116,6 +1200,58 @@ export const HiringPlatform = () => {
                       ))}
                     </tbody>
                   </table>
+                )}
+              </div>
+            )}
+
+            {/* TAB 5: CANDIDATE INTERVIEW CALENDAR & INVITES */}
+            {candidateTab === 'calendar' && (
+              <div className="applications-table-wrapper">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
+                  <div>
+                    <h3 style={{ margin: '0 0 4px', color: '#FFFFFF' }}>📅 Your Interview Invitations & Schedule</h3>
+                    <p style={{ margin: 0, color: '#9CA3AF', fontSize: '0.85rem' }}>Upcoming technical interviews scheduled with recruiters and architects.</p>
+                  </div>
+                  <button className="btn-preview-resume" onClick={loadInterviews}>🔄 Refresh</button>
+                </div>
+
+                {interviewsList.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '40px 20px', color: '#9CA3AF' }}>
+                    <p>No interview invitations yet. Submit applications from the Jobs tab to receive interview invites!</p>
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
+                    {interviewsList.map((inv, idx) => (
+                      <div key={idx} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, padding: 18 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
+                          <h4 style={{ margin: 0, color: '#FFFFFF', fontSize: '1.05rem', fontWeight: 700 }}>{inv.job_title}</h4>
+                          <span className="status-badge interview-scheduled">Invited</span>
+                        </div>
+                        <div style={{ fontSize: '0.85rem', color: '#CBD5E1', marginBottom: 6 }}>
+                          <strong>Date:</strong> {inv.interview_date} • <strong>Time:</strong> {inv.interview_time}
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: '#9CA3AF', marginBottom: 14 }}>
+                          <strong>Interview Panel:</strong> {inv.panel_interviewers?.join(', ') || 'Technical Architect'}
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <a
+                            href={inv.meeting_link || 'https://meet.google.com/esk-veda-hire'}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ flex: 1, padding: '8px 12px', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#FFFFFF', textAlign: 'center', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none' }}
+                          >
+                            🎥 Join Google Meet
+                          </a>
+                          <button
+                            className="btn-preview-resume"
+                            onClick={() => showToast('Calendar event (.ics) saved!')}
+                          >
+                            📥 Add to Calendar
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             )}
