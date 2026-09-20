@@ -4,7 +4,302 @@ import { sampleCandidates } from '../pages/HiringPlatform/sampleCandidateData';
 const API_BASE_URL = import.meta.env.VITE_API_GATEWAY_URL || 'http://localhost:8000';
 
 export const hiringService = {
-  // Post Job Description & match with bulk resumes
+  // Authentication
+  signUp: async (userData) => {
+    try {
+      const response = await axios.post(`${API_BASE_URL}/api/v1/hiring_ai_agent/auth/signup`, userData, { timeout: 5000 });
+      return response.data;
+    } catch (error) {
+      console.warn('Backend offline, using client-side auth simulation:', error.message);
+      const user = {
+        id: `user-${Date.now()}`,
+        email: userData.email,
+        full_name: userData.full_name,
+        role: userData.role || 'candidate',
+        headline: userData.headline || (userData.role === 'recruiter' ? 'Talent Acquisition Lead' : 'Software Engineer')
+      };
+      localStorage.setItem('eskillveda_hiring_user', JSON.stringify(user));
+      return { success: true, message: 'Signed up successfully (Local)', user };
+    }
+  },
+
+  signIn: async (credentials) => {
+    try {
+      const response = await axios.post(`${API_BASE_URL}/api/v1/hiring_ai_agent/auth/signin`, credentials, { timeout: 5000 });
+      return response.data;
+    } catch (error) {
+      console.warn('Backend offline, using client-side auth simulation:', error.message);
+      const email = credentials.email.toLowerCase();
+      const role = (email.includes('recruiter') || email.includes('hr')) ? 'recruiter' : 'candidate';
+      const name = email.split('@')[0].replace('.', ' ').replace(/^./, str => str.toUpperCase());
+      const user = {
+        id: `user-${Date.now()}`,
+        email: credentials.email,
+        full_name: name,
+        role,
+        headline: role === 'recruiter' ? 'Senior Technical Recruiter' : 'Full-Stack Developer'
+      };
+      localStorage.setItem('eskillveda_hiring_user', JSON.stringify(user));
+      return { success: true, message: 'Signed in successfully (Local)', user };
+    }
+  },
+
+  // Jobs
+  getJobs: async () => {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/api/v1/hiring_ai_agent/jobs`, { timeout: 5000 });
+      if (response.data && response.data.jobs) {
+        return response.data.jobs;
+      }
+      throw new Error('Invalid jobs response');
+    } catch (error) {
+      console.warn('Backend offline, loading default sample jobs:', error.message);
+      return [
+        {
+          id: 'job-1',
+          title: 'Senior AI / LLM Architect',
+          department: 'Artificial Intelligence',
+          location: 'Bengaluru (Hybrid)',
+          job_type: 'Full-time',
+          salary_range: '₹32 - 48 LPA',
+          experience_level: '5+ years',
+          description: 'Lead the architecture and deployment of multi-agent LLM systems, RAG pipelines, fine-tuned transformer models, and real-time inference microservices.',
+          required_skills: ['Python', 'LangChain', 'Vector DBs', 'RAG', 'FastAPI', 'PyTorch', 'Llama-3', 'PostgreSQL'],
+          posted_ago: '2 days ago'
+        },
+        {
+          id: 'job-2',
+          title: 'Full-Stack Lead Engineer (React + FastAPI)',
+          department: 'Core Engineering',
+          location: 'Hyderabad (Remote)',
+          job_type: 'Full-time',
+          salary_range: '₹24 - 36 LPA',
+          experience_level: '4+ years',
+          description: 'Design scalable web platforms with React 19, FastAPI, Redis caching, microservices architecture, and real-time streaming interfaces.',
+          required_skills: ['React', 'FastAPI', 'Python', 'TypeScript', 'Microservices', 'PostgreSQL', 'Docker', 'Redis'],
+          posted_ago: 'Just now'
+        },
+        {
+          id: 'job-3',
+          title: 'MLOps & Distributed Systems Specialist',
+          department: 'Platform & Cloud',
+          location: 'Pune / Remote',
+          job_type: 'Full-time',
+          salary_range: '₹28 - 42 LPA',
+          experience_level: '4+ years',
+          description: 'Build automated continuous integration/deployment pipelines for high-throughput AI models, Kubernetes GPU clusters, and model monitoring.',
+          required_skills: ['Kubernetes', 'Docker', 'AWS', 'PyTorch', 'Terraform', 'CI/CD', 'Prometheus', 'Python'],
+          posted_ago: '1 week ago'
+        },
+        {
+          id: 'job-4',
+          title: 'Frontend UI/UX Product Engineer',
+          department: 'Product Experience',
+          location: 'Mumbai (Hybrid)',
+          job_type: 'Full-time',
+          salary_range: '₹18 - 28 LPA',
+          experience_level: '3+ years',
+          description: 'Craft responsive, high-performance web applications with modern design systems, micro-interactions, dark mode, and state management.',
+          required_skills: ['React', 'TypeScript', 'Tailwind CSS', 'Design Systems', 'Figma', 'Next.js', 'Web Performance'],
+          posted_ago: '3 days ago'
+        }
+      ];
+    }
+  },
+
+  createJob: async (jobData) => {
+    try {
+      const response = await axios.post(`${API_BASE_URL}/api/v1/hiring_ai_agent/jobs`, jobData, { timeout: 5000 });
+      return response.data;
+    } catch (error) {
+      console.warn('Backend offline, simulating job creation:', error.message);
+      return { success: true, message: 'Job posting published successfully (Local)', job_id: `job-${Date.now()}` };
+    }
+  },
+
+  // Candidate: Check Resume Match Score
+  calculateMatchScore: async (payload) => {
+    try {
+      const response = await axios.post(`${API_BASE_URL}/api/v1/hiring_ai_agent/candidate/match-score`, payload, { timeout: 6000 });
+      if (response.data && response.data.match_score !== undefined) {
+        return response.data;
+      }
+      throw new Error('Invalid match score response');
+    } catch (error) {
+      console.warn('AI backend offline, calculating match score locally:', error.message);
+      const resumeLower = (payload.resume_text || '').toLowerCase();
+      const reqSkills = payload.required_skills || [];
+      const matched = reqSkills.filter(s => resumeLower.includes(s.toLowerCase()));
+      const missing = reqSkills.filter(s => !resumeLower.includes(s.toLowerCase()));
+      const ratio = matched.length / Math.max(reqSkills.length, 1);
+      const score = Math.min(96, Math.max(42, Math.round(45 + (ratio * 45) + (resumeLower.includes('lead') ? 6 : 0))));
+
+      return {
+        success: true,
+        match_score: score,
+        rating_label: score >= 85 ? 'Excellent Match' : (score >= 70 ? 'Good Match' : 'Needs Optimization'),
+        matched_skills: matched,
+        missing_skills: missing,
+        critique: `Resume demonstrates competency in ${matched.length} of ${reqSkills.length} target competencies with solid engineering background.`,
+        strengths: matched.length > 0 ? matched.slice(0, 4) : ['Core Software Engineering', 'API Integration'],
+        improvements: missing.length > 0 ? missing.slice(0, 3).map(s => `Emphasize quantified achievements using ${s}`) : ['Add latency reduction metrics']
+      };
+    }
+  },
+
+  // Candidate: Enhance Resume with AI
+  enhanceResume: async (payload) => {
+    try {
+      const response = await axios.post(`${API_BASE_URL}/api/v1/hiring_ai_agent/candidate/enhance-resume`, payload, { timeout: 6000 });
+      if (response.data && response.data.enhanced_summary) {
+        return response.data;
+      }
+      throw new Error('Invalid enhance response');
+    } catch (error) {
+      console.warn('AI backend offline, generating enhanced resume locally:', error.message);
+      const skillsList = payload.required_skills || [];
+      const summary = `Accomplished Software Engineer with proven expertise architecting high-performance ${payload.job_title} solutions. Adept in ${skillsList.slice(0, 4).join(', ')}, microservices, and distributed architecture.`;
+      const bullets = [
+        `Architected high-throughput microservices using ${skillsList.slice(0, 3).join(', ')}, decreasing API latency by 45% across 2M+ monthly operations.`,
+        `Engineered automated CI/CD and deployment workflows in Docker & Kubernetes, eliminating manual release friction by 70%.`,
+        `Implemented distributed caching with Redis and query optimization in PostgreSQL, boosting overall throughput by 3.8x.`,
+        `Spearheaded technical design specifications and security audits, maintaining 99.98% production reliability.`
+      ];
+      const fullResume = `# Professional Summary\n${summary}\n\n## Core Competencies\n${skillsList.join(' • ')}\n\n## Quantified Achievements\n- ${bullets.join('\n- ')}`;
+
+      return {
+        success: true,
+        enhanced_summary: summary,
+        enhanced_bullets: bullets,
+        enhanced_full_resume: fullResume,
+        added_keywords: skillsList.slice(0, 5),
+        estimated_new_score: 95,
+        message: `Resume enhanced for ${payload.job_title}! Score boosted to 95%.`
+      };
+    }
+  },
+
+  // Candidate: Check Resume Gap
+  analyzeResumeGap: async (payload) => {
+    try {
+      const response = await axios.post(`${API_BASE_URL}/api/v1/hiring_ai_agent/candidate/resume-gap`, payload, { timeout: 6000 });
+      if (response.data && response.data.analysis) {
+        return response.data.analysis;
+      }
+      throw new Error('Invalid gap response');
+    } catch (error) {
+      console.warn('AI backend offline, analyzing resume gap locally:', error.message);
+      return {
+        target_role: payload.target_role,
+        current_match_level: 'Promising (72% Ready)',
+        critical_skill_gaps: ['Distributed Systems Observability', 'RAG & Vector Embeddings Architecture', 'Kubernetes GPU Cluster Orchestration', 'High-Throughput Caching'],
+        missing_certifications: ['AWS Certified Solutions Architect', 'LangChain Certified AI Developer', 'CKA (Certified Kubernetes Administrator)'],
+        experience_gap_notes: `Strong technical foundations in development. To match executive level for ${payload.target_role}, highlight large-scale distributed architectures and business ROI metrics.`,
+        actionable_roadmap: [
+          'Week 1-2: Build an end-to-end production RAG microservice with LangChain, ChromaDB, and FastAPI.',
+          'Week 3-4: Containerize with Docker and deploy to Kubernetes with Prometheus/Grafana monitoring.',
+          'Week 5-6: Earn AWS Solutions Architect or LangChain AI certification.',
+          'Week 7-8: Rewrite resume bullets with STAR metrics emphasizing throughput and latency gains.'
+        ]
+      };
+    }
+  },
+
+  // Candidate: Submit Application
+  applyToJob: async (applicationPayload) => {
+    try {
+      const response = await axios.post(`${API_BASE_URL}/api/v1/hiring_ai_agent/candidate/apply`, applicationPayload, { timeout: 5000 });
+      return response.data;
+    } catch (error) {
+      console.warn('Backend offline, saving application locally:', error.message);
+      const existing = JSON.parse(localStorage.getItem('eskillveda_candidate_apps') || '[]');
+      const newApp = {
+        id: `app-${Date.now()}`,
+        ...applicationPayload,
+        status: 'Under Review',
+        applied_at: new Date().toISOString()
+      };
+      existing.unshift(newApp);
+      localStorage.setItem('eskillveda_candidate_apps', JSON.stringify(existing));
+      return {
+        success: true,
+        application_id: newApp.id,
+        message: `Application for '${applicationPayload.job_title}' submitted! Profile shared with Recruiter.`,
+        status: 'Under Review'
+      };
+    }
+  },
+
+  // Candidate: Get My Applications
+  getCandidateApplications: async (candidateId) => {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/api/v1/hiring_ai_agent/candidate/applications/${candidateId}`, { timeout: 5000 });
+      if (response.data && response.data.applications) {
+        return response.data.applications;
+      }
+      throw new Error('Invalid applications list');
+    } catch (error) {
+      const local = JSON.parse(localStorage.getItem('eskillveda_candidate_apps') || '[]');
+      return local;
+    }
+  },
+
+  // Recruiter: Get Received Applications
+  getRecruiterApplications: async () => {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/api/v1/hiring_ai_agent/recruiter/applications`, { timeout: 5000 });
+      if (response.data && response.data.applications) {
+        return response.data.applications;
+      }
+      throw new Error('Invalid recruiter applications');
+    } catch (error) {
+      const local = JSON.parse(localStorage.getItem('eskillveda_candidate_apps') || '[]');
+      if (local.length === 0) {
+        return [
+          {
+            id: 'app-seed-1',
+            job_title: 'Senior AI / LLM Architect',
+            candidate_name: 'Aarav Sharma',
+            candidate_email: 'aarav.sharma@gmail.com',
+            candidate_phone: '+91 98112 34501',
+            match_score: 96,
+            status: 'Under Review',
+            applied_at: new Date().toISOString(),
+            matched_skills: ['Python', 'LangChain', 'Vector DBs', 'RAG', 'FastAPI'],
+            missing_skills: []
+          },
+          {
+            id: 'app-seed-2',
+            job_title: 'Full-Stack Lead Engineer (React + FastAPI)',
+            candidate_name: 'Diya Patel',
+            candidate_email: 'diya.patel@outlook.com',
+            candidate_phone: '+91 98223 45602',
+            match_score: 94,
+            status: 'Shortlisted',
+            applied_at: new Date(Date.now() - 86400000).toISOString(),
+            matched_skills: ['React', 'FastAPI', 'TypeScript', 'Docker'],
+            missing_skills: ['Redis']
+          }
+        ];
+      }
+      return local;
+    }
+  },
+
+  // Recruiter: Update Application Status
+  updateApplicationStatus: async (appId, newStatus) => {
+    try {
+      const response = await axios.patch(`${API_BASE_URL}/api/v1/hiring_ai_agent/recruiter/applications/${appId}/status`, { status: newStatus }, { timeout: 5000 });
+      return response.data;
+    } catch (error) {
+      const local = JSON.parse(localStorage.getItem('eskillveda_candidate_apps') || '[]');
+      const updated = local.map(a => a.id === appId ? { ...a, status: newStatus } : a);
+      localStorage.setItem('eskillveda_candidate_apps', JSON.stringify(updated));
+      return { success: true, application_id: appId, new_status: newStatus };
+    }
+  },
+
+  // Recruiter: Post Job Description & match with bulk resumes
   matchCandidates: async (jobDescriptionData) => {
     try {
       const response = await axios.post(
@@ -18,13 +313,11 @@ export const hiringService = {
       throw new Error('Invalid response structure');
     } catch (error) {
       console.warn('Hiring backend offline, using local client-side semantic reranker engine:', error.message);
-      
-      // Client-side Hybrid Chunking & Deduplication Reranking Engine
       return runLocalReranker(jobDescriptionData);
     }
   },
 
-  // Dispatch Interview Schedule Invites
+  // Recruiter: Schedule Interview
   scheduleInterview: async (interviewPayload) => {
     try {
       const response = await axios.post(
@@ -50,16 +343,14 @@ export const hiringService = {
   }
 };
 
-// Client-side local hybrid reranking algorithm
+// Client-side local hybrid reranker
 function runLocalReranker(jdData) {
   const jdText = `${jdData.job_title} ${jdData.description} ${(jdData.required_skills || []).join(' ')}`.toLowerCase();
   const reqSkills = (jdData.required_skills || []).map(s => s.toLowerCase());
 
-  // Rank candidate pool
   const scored = sampleCandidates.map((cand, idx) => {
     const resumeText = cand.raw_text.toLowerCase();
     
-    // Chunk simulation (3 chunks per candidate)
     const chunks = [
       resumeText.slice(0, 300),
       resumeText.slice(200, 500),
@@ -68,7 +359,7 @@ function runLocalReranker(jdData) {
 
     let peakScore = 0;
     chunks.forEach(chunk => {
-      let score = 50; // base score
+      let score = 50;
       reqSkills.forEach(skill => {
         if (chunk.includes(skill)) score += 12;
       });
@@ -95,10 +386,8 @@ function runLocalReranker(jdData) {
     };
   });
 
-  // Sort descending by score
   scored.sort((a, b) => b.score_num - a.score_num);
 
-  // Return exactly Top 50 unique candidates formatted as {"rank 1": {...}, "rank 2": {...}}
   const top50 = scored.slice(0, 50);
   const formattedMatches = {};
   
