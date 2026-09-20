@@ -2,11 +2,12 @@
 
 const {Router} = require("express");
 // IMPORT THE NEW FUNCTIONS
-const { handleSignup, handleLogin, handleUpdateProfile, verifyToken } = require("../controller/userController");
+const { handleSignup, handleLogin, handleUpdateProfile, verifyToken, handleSocialLogin } = require("../controller/userController");
 const router = Router();
 
 router.post('/signup', handleSignup);
 router.post('/login', handleLogin);
+router.post('/social-login', handleSocialLogin);
 
 // ==========================================================
 // ==                  NEW PROTECTED ROUTE                 ==

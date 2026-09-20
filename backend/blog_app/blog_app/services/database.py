@@ -6,8 +6,15 @@ from dotenv import load_dotenv
 load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    DATABASE_URL = "sqlite+aiosqlite:///./blog.db"
 
-engine = create_async_engine(DATABASE_URL, echo=True)
+# For SQLite, we might want to disable pool check_same_thread or adjust parameters if needed
+if DATABASE_URL.startswith("sqlite"):
+    engine = create_async_engine(DATABASE_URL, connect_args={"check_same_thread": False}, echo=True)
+else:
+    engine = create_async_engine(DATABASE_URL, echo=True)
+
 SessionLocal = sessionmaker(bind=engine, class_=AsyncSession, expire_on_commit=False)
 
 Base = declarative_base()

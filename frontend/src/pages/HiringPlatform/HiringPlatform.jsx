@@ -1,0 +1,1385 @@
+import React, { useState, useEffect } from 'react';
+import './HiringPlatform.css';
+import { hiringService } from '../../services/hiringService';
+import { sampleCandidates } from './sampleCandidateData';
+
+export const HiringPlatform = () => {
+  // -------------------------------------------------------------------------
+  // Auth State
+  // -------------------------------------------------------------------------
+  const [currentUser, setCurrentUser] = useState(() => {
+    const saved = localStorage.getItem('eskillveda_hiring_user');
+    return saved ? JSON.parse(saved) : null;
+  });
+
+  const [authMode, setAuthMode] = useState('signin'); // 'signin' | 'signup'
+  const [authRole, setAuthRole] = useState('candidate'); // 'recruiter' | 'candidate'
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authName, setAuthName] = useState('');
+
+  // -------------------------------------------------------------------------
+  // Sub-Navigation Tabs per Role
+  // -------------------------------------------------------------------------
+  const [recruiterTab, setRecruiterTab] = useState('match_studio'); // 'match_studio' | 'received_apps' | 'manage_jobs'
+  const [candidateTab, setCandidateTab] = useState('jobs'); // 'jobs' | 'resume_gap' | 'resume_enhancer' | 'my_apps'
+
+  // -------------------------------------------------------------------------
+  // Common Data State
+  // -------------------------------------------------------------------------
+  const [jobs, setJobs] = useState([]);
+  const [loadingJobs, setLoadingJobs] = useState(false);
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 4500);
+  };
+
+  // -------------------------------------------------------------------------
+  // Recruiter State: JD & Top 50 Reranking
+  // -------------------------------------------------------------------------
+  const [recruiterJd, setRecruiterJd] = useState({
+    job_title: 'Senior AI / LLM Architect',
+    department: 'Artificial Intelligence',
+    experience_level: '5+ years',
+    description: 'We are seeking a Senior AI/LLM Architect to design multi-agent systems, scalable RAG architectures, and fine-tune transformer models for high-throughput enterprise deployments.',
+    required_skills: ['Python', 'LangChain', 'Vector DBs', 'RAG', 'FastAPI', 'PyTorch', 'Llama-3', 'PostgreSQL']
+  });
+  const [recruiterResumes, setRecruiterResumes] = useState([]);
+  const [rankingResults, setRankingResults] = useState(null);
+  const [isRanking, setIsRanking] = useState(false);
+  const [recruiterApps, setRecruiterApps] = useState([]);
+
+  // Modals for Recruiter
+  const [selectedCandidatePreview, setSelectedCandidatePreview] = useState(null);
+  const [interviewModalData, setInterviewModalData] = useState(null);
+  const [interviewDate, setInterviewDate] = useState('2026-09-25');
+  const [interviewTime, setInterviewTime] = useState('14:00 IST');
+  const [selectedPanel, setSelectedPanel] = useState(['Technical Lead', 'Lead Architect']);
+
+  // -------------------------------------------------------------------------
+  // Candidate State: Job Apply & Resume AI Pipeline
+  // -------------------------------------------------------------------------
+  const [selectedJob, setSelectedJob] = useState(null);
+  const [candidateResumeText, setCandidateResumeText] = useState(
+    `Siddharth Verma\nEmail: siddharth.verma@talent.io | Phone: +91 98111 22334\n\nExperience: 4 years as Software Engineer developing Python and FastAPI backend microservices and React web apps.\nSkills: Python, FastAPI, React, SQL, Git, Docker, REST APIs.\nProjects: Built high-throughput API gateway and optimized database query execution by 2x.`
+  );
+  const [matchScoreData, setMatchScoreData] = useState(null);
+  const [isCalculatingScore, setIsCalculatingScore] = useState(false);
+  const [enhancedResumeData, setEnhancedResumeData] = useState(null);
+  const [isEnhancing, setIsEnhancing] = useState(false);
+  const [isApplying, setIsApplying] = useState(false);
+  const [candidateApps, setCandidateApps] = useState([]);
+
+  // Candidate: Resume Gap State
+  const [targetGapRole, setTargetGapRole] = useState('Senior AI / LLM Architect');
+  const [gapAnalysisResult, setGapAnalysisResult] = useState(null);
+  const [isAnalyzingGap, setIsAnalyzingGap] = useState(false);
+
+  // Calendar & Interview Invites State
+  const [interviewsList, setInterviewsList] = useState([]);
+
+  // -------------------------------------------------------------------------
+  // Lifecycle & Initial Fetch
+  // -------------------------------------------------------------------------
+  useEffect(() => {
+    loadJobs();
+    if (currentUser) {
+      loadInterviews();
+      if (currentUser.role === 'recruiter') {
+        loadRecruiterApplications();
+      } else {
+        loadCandidateApplications(currentUser.id || currentUser.email);
+      }
+    }
+  }, [currentUser]);
+
+  const loadInterviews = async () => {
+    if (!currentUser) return;
+    try {
+      const data = await hiringService.getInterviews(currentUser.role, currentUser.email);
+      setInterviewsList(data);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const loadJobs = async () => {
+    setLoadingJobs(true);
+    try {
+      const data = await hiringService.getJobs();
+      setJobs(data);
+      if (data.length > 0 && !selectedJob) {
+        setSelectedJob(data[0]);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingJobs(false);
+    }
+  };
+
+  const loadRecruiterApplications = async () => {
+    const apps = await hiringService.getRecruiterApplications();
+    setRecruiterApps(apps);
+  };
+
+  const loadCandidateApplications = async (candId) => {
+    const apps = await hiringService.getCandidateApplications(candId);
+    setCandidateApps(apps);
+  };
+
+  // -------------------------------------------------------------------------
+  // Auth Handlers
+  // -------------------------------------------------------------------------
+  const handleAuthSubmit = async (e) => {
+    e.preventDefault();
+    if (!authEmail) return;
+
+    if (authMode === 'signup') {
+      const res = await hiringService.signUp({
+        email: authEmail,
+        password: authPassword || 'demopass123',
+        full_name: authName || authEmail.split('@')[0],
+        role: authRole
+      });
+      if (res.user) {
+        setCurrentUser(res.user);
+        localStorage.setItem('eskillveda_hiring_user', JSON.stringify(res.user));
+        showToast(`🎉 Welcome ${res.user.full_name}! Signed in as ${res.user.role.toUpperCase()}`);
+      }
+    } else {
+      const res = await hiringService.signIn({
+        email: authEmail,
+        password: authPassword || 'demopass123'
+      });
+      if (res.user) {
+        setCurrentUser(res.user);
+        localStorage.setItem('eskillveda_hiring_user', JSON.stringify(res.user));
+        showToast(`👋 Welcome back ${res.user.full_name}! Signed in as ${res.user.role.toUpperCase()}`);
+      }
+    }
+  };
+
+  const handleQuickDemoLogin = (role) => {
+    const demoUser = {
+      id: role === 'recruiter' ? 'rec-demo-1' : 'cand-demo-1',
+      email: role === 'recruiter' ? 'priya.recruiter@eskillveda.com' : 'siddharth.candidate@eskillveda.com',
+      full_name: role === 'recruiter' ? 'Priya Sharma (Recruiter)' : 'Siddharth Verma (Candidate)',
+      role,
+      headline: role === 'recruiter' ? 'Principal Technical Recruiter' : 'AI & Full-Stack Developer'
+    };
+    setCurrentUser(demoUser);
+    localStorage.setItem('eskillveda_hiring_user', JSON.stringify(demoUser));
+    showToast(`⚡ Quick Demo Mode Activated: Signed in as ${role.toUpperCase()}`);
+  };
+
+  const handleSignOut = () => {
+    localStorage.removeItem('eskillveda_hiring_user');
+    setCurrentUser(null);
+    setRankingResults(null);
+    setMatchScoreData(null);
+    setEnhancedResumeData(null);
+    showToast('Signed out of Hiring Platform.');
+  };
+
+  const handleSwitchRole = () => {
+    const newRole = currentUser.role === 'recruiter' ? 'candidate' : 'recruiter';
+    handleQuickDemoLogin(newRole);
+  };
+
+  // -------------------------------------------------------------------------
+  // Recruiter Actions
+  // -------------------------------------------------------------------------
+  const handleRunAiMatching = async () => {
+    setIsRanking(true);
+    try {
+      const payload = {
+        job_title: recruiterJd.job_title,
+        department: recruiterJd.department,
+        description: recruiterJd.description,
+        required_skills: recruiterJd.required_skills,
+        top_k: 50
+      };
+      const result = await hiringService.matchCandidates(payload);
+      setRankingResults(result);
+      showToast(`🎯 AI Reranker finished! Evaluated ${result.total_resumes_processed || 55} resumes across chunks.`);
+    } catch (err) {
+      showToast(`Error matching candidates: ${err.message}`);
+    } finally {
+      setIsRanking(false);
+    }
+  };
+
+  const handleScheduleInviteSubmit = async () => {
+    if (!interviewModalData) return;
+    const payload = {
+      job_title: recruiterJd.job_title,
+      candidate_ids: [interviewModalData.candidate_name || interviewModalData.id],
+      candidate_emails: [interviewModalData.emailid || interviewModalData.candidate_email],
+      panel_interviewers: selectedPanel,
+      interview_date: interviewDate,
+      interview_time: interviewTime,
+      meeting_link: 'https://meet.google.com/esk-veda-hire'
+    };
+    await hiringService.scheduleInterview(payload);
+    showToast(`📅 Calendar invite & meeting link dispatched for ${interviewModalData.candidate_name || interviewModalData.candidate_email}!`);
+    setInterviewModalData(null);
+    loadRecruiterApplications();
+  };
+
+  // -------------------------------------------------------------------------
+  // Candidate Actions: Match Score, Enhance, Gap Analysis, Apply
+  // -------------------------------------------------------------------------
+  const handleCalculateMatchScore = async (resumeToTest = null) => {
+    if (!selectedJob) return;
+    setIsCalculatingScore(true);
+    try {
+      const textToScore = resumeToTest || (enhancedResumeData ? enhancedResumeData.enhanced_full_resume : candidateResumeText);
+      const res = await hiringService.calculateMatchScore({
+        job_id: selectedJob.id,
+        job_title: selectedJob.title,
+        job_description: selectedJob.description,
+        required_skills: selectedJob.required_skills,
+        resume_text: textToScore
+      });
+      setMatchScoreData(res);
+      showToast(`📊 Match Score: ${res.match_score}/100 (${res.rating_label})`);
+    } catch (err) {
+      showToast(`Error scoring resume: ${err.message}`);
+    } finally {
+      setIsCalculatingScore(false);
+    }
+  };
+
+  const handleEnhanceResume = async () => {
+    if (!selectedJob) return;
+    setIsEnhancing(true);
+    try {
+      const res = await hiringService.enhanceResume({
+        job_title: selectedJob.title,
+        job_description: selectedJob.description,
+        required_skills: selectedJob.required_skills,
+        resume_text: candidateResumeText
+      });
+      setEnhancedResumeData(res);
+      showToast(`✨ Resume enhanced! Estimated match score boosted to ${res.estimated_new_score}%.`);
+      // Automatically re-score with the enhanced resume!
+      handleCalculateMatchScore(res.enhanced_full_resume);
+    } catch (err) {
+      showToast(`Error enhancing resume: ${err.message}`);
+    } finally {
+      setIsEnhancing(false);
+    }
+  };
+
+  const handleApplyToJob = async () => {
+    if (!selectedJob || !currentUser) return;
+    setIsApplying(true);
+    try {
+      const currentScore = matchScoreData ? matchScoreData.match_score : (enhancedResumeData ? enhancedResumeData.estimated_new_score : 75);
+      const res = await hiringService.applyToJob({
+        job_id: selectedJob.id,
+        job_title: selectedJob.title,
+        candidate_id: currentUser.id || 'cand-user',
+        candidate_name: currentUser.full_name,
+        candidate_email: currentUser.email,
+        candidate_phone: '+91 98111 22334',
+        match_score: currentScore,
+        original_resume: candidateResumeText,
+        enhanced_resume: enhancedResumeData ? enhancedResumeData.enhanced_full_resume : candidateResumeText,
+        matched_skills: matchScoreData ? matchScoreData.matched_skills : selectedJob.required_skills.slice(0, 4),
+        missing_skills: matchScoreData ? matchScoreData.missing_skills : []
+      });
+      showToast(`🚀 ${res.message}`);
+      loadCandidateApplications(currentUser.id || currentUser.email);
+    } catch (err) {
+      showToast(`Error applying: ${err.message}`);
+    } finally {
+      setIsApplying(false);
+    }
+  };
+
+  const handleAnalyzeResumeGap = async () => {
+    setIsAnalyzingGap(true);
+    try {
+      const res = await hiringService.analyzeResumeGap({
+        target_role: targetGapRole,
+        target_industry: 'AI & Software Architecture',
+        resume_text: candidateResumeText
+      });
+      setGapAnalysisResult(res);
+      showToast(`🔍 Resume Gap Analysis complete for ${targetGapRole}!`);
+    } catch (err) {
+      showToast(`Error analyzing gaps: ${err.message}`);
+    } finally {
+      setIsAnalyzingGap(false);
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // RENDER: Unauthenticated State (Sign In / Sign Up Gate)
+  // -------------------------------------------------------------------------
+  if (!currentUser) {
+    return (
+      <div className="hiring-platform-page">
+        <div className="hiring-container">
+          <div className="auth-overlay-card">
+            <div className="auth-header">
+              <div className="auth-logo">🤖</div>
+              <h2>eSkillVeda Hiring AI Platform</h2>
+              <p>Sign in to access your Recruiter or Candidate AI Portal</p>
+            </div>
+
+            <div className="auth-mode-toggle">
+              <button
+                className={`auth-toggle-btn ${authMode === 'signin' ? 'active' : ''}`}
+                onClick={() => setAuthMode('signin')}
+              >
+                Sign In
+              </button>
+              <button
+                className={`auth-toggle-btn ${authMode === 'signup' ? 'active' : ''}`}
+                onClick={() => setAuthMode('signup')}
+              >
+                Sign Up
+              </button>
+            </div>
+
+            <form onSubmit={handleAuthSubmit}>
+              {authMode === 'signup' && (
+                <>
+                  <div className="role-selector-group">
+                    <span className="role-selector-label">Select Your Role:</span>
+                    <div className="role-cards-grid">
+                      <div
+                        className={`role-card-option ${authRole === 'recruiter' ? 'selected' : ''}`}
+                        onClick={() => setAuthRole('recruiter')}
+                      >
+                        <div className="role-card-icon">🏢</div>
+                        <div className="role-card-title">Recruiter</div>
+                      </div>
+                      <div
+                        className={`role-card-option ${authRole === 'candidate' ? 'selected' : ''}`}
+                        onClick={() => setAuthRole('candidate')}
+                      >
+                        <div className="role-card-icon">🎓</div>
+                        <div className="role-card-title">Candidate</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Full Name</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="e.g. Priya Sharma"
+                      value={authName}
+                      onChange={(e) => setAuthName(e.target.value)}
+                      required
+                    />
+                  </div>
+                </>
+              )}
+
+              <div className="form-group">
+                <label>Email Address</label>
+                <input
+                  type="email"
+                  className="form-input"
+                  placeholder="name@company.com"
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Password</label>
+                <input
+                  type="password"
+                  className="form-input"
+                  placeholder="••••••••"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  required
+                />
+              </div>
+
+              <button type="submit" className="btn-auth-submit">
+                {authMode === 'signin' ? 'Sign In to Portal' : `Create ${authRole.toUpperCase()} Account`}
+              </button>
+            </form>
+
+            <div className="quick-demo-logins">
+              <p>— OR QUICK DEMO 1-CLICK LOGIN —</p>
+              <div className="quick-demo-grid">
+                <button className="btn-quick-demo" onClick={() => handleQuickDemoLogin('recruiter')}>
+                  🏢 Sign In as Recruiter
+                </button>
+                <button className="btn-quick-demo" onClick={() => handleQuickDemoLogin('candidate')}>
+                  🎓 Sign In as Candidate
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // RENDER: Authenticated Portal
+  // -------------------------------------------------------------------------
+  const isRecruiter = currentUser.role === 'recruiter';
+
+  return (
+    <div className="hiring-platform-page">
+      <div className="hiring-container">
+        {/* Toast Notification */}
+        {toastMessage && (
+          <div style={{
+            position: 'fixed',
+            top: 24,
+            right: 24,
+            background: 'linear-gradient(135deg, #10B981, #059669)',
+            color: '#FFFFFF',
+            padding: '14px 22px',
+            borderRadius: '12px',
+            boxShadow: '0 10px 30px rgba(0,0,0,0.4)',
+            zIndex: 10000,
+            fontWeight: 600,
+            fontSize: '0.92rem'
+          }}>
+            {toastMessage}
+          </div>
+        )}
+
+        {/* User Status Bar */}
+        <div className="hiring-user-banner">
+          <div className="user-banner-left">
+            <div className="user-avatar">
+              {currentUser.full_name ? currentUser.full_name.charAt(0).toUpperCase() : 'U'}
+            </div>
+            <div className="user-details">
+              <h3>
+                {currentUser.full_name}{' '}
+                <span className={`role-badge ${currentUser.role}`}>
+                  {currentUser.role === 'recruiter' ? '🏢 Recruiter Portal' : '🎓 Candidate Portal'}
+                </span>
+              </h3>
+              <p>{currentUser.email} • {currentUser.headline || 'Active Portal User'}</p>
+            </div>
+          </div>
+
+          <div className="user-banner-actions">
+            <button className="btn-switch-role" onClick={handleSwitchRole}>
+              🔄 Switch to {isRecruiter ? 'Candidate' : 'Recruiter'}
+            </button>
+            <button className="btn-signout" onClick={handleSignOut}>
+              Sign Out
+            </button>
+          </div>
+        </div>
+
+        {/* ----------------------------------------------------------------- */}
+        {/* RECRUITER PORTAL ONLY */}
+        {/* ----------------------------------------------------------------- */}
+        {isRecruiter && (
+          <div>
+            {/* Recruiter Tabs */}
+            <div className="portal-subnav">
+              <button
+                className={`subnav-btn ${recruiterTab === 'match_studio' ? 'active' : ''}`}
+                onClick={() => setRecruiterTab('match_studio')}
+              >
+                ⚡ AI Top 50 Matching Studio
+              </button>
+              <button
+                className={`subnav-btn ${recruiterTab === 'received_apps' ? 'active' : ''}`}
+                onClick={() => { setRecruiterTab('received_apps'); loadRecruiterApplications(); }}
+              >
+                📥 Received Candidate Applications <span className="tab-badge">{recruiterApps.length}</span>
+              </button>
+              <button
+                className={`subnav-btn ${recruiterTab === 'calendar' ? 'active' : ''}`}
+                onClick={() => { setRecruiterTab('calendar'); loadInterviews(); }}
+              >
+                📅 Interview Calendar <span className="tab-badge">{interviewsList.length}</span>
+              </button>
+              <button
+                className={`subnav-btn ${recruiterTab === 'manage_jobs' ? 'active' : ''}`}
+                onClick={() => setRecruiterTab('manage_jobs')}
+              >
+                📋 Active Job Openings <span className="tab-badge">{jobs.length}</span>
+              </button>
+            </div>
+
+            {/* TAB 1: AI TOP 50 MATCHING STUDIO */}
+            {recruiterTab === 'match_studio' && (
+              <div>
+                <div className="studio-grid">
+                  {/* Left: Job Description Form */}
+                  <div className="studio-card">
+                    <div className="studio-card-header">
+                      <h2>📝 1. Job Description & Requirements</h2>
+                    </div>
+
+                    <div className="form-group">
+                      <label>Job Title</label>
+                      <input
+                        type="text"
+                        className="form-input"
+                        value={recruiterJd.job_title}
+                        onChange={(e) => setRecruiterJd({ ...recruiterJd, job_title: e.target.value })}
+                      />
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                      <div className="form-group">
+                        <label>Department</label>
+                        <input
+                          type="text"
+                          className="form-input"
+                          value={recruiterJd.department}
+                          onChange={(e) => setRecruiterJd({ ...recruiterJd, department: e.target.value })}
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label>Experience Level</label>
+                        <input
+                          type="text"
+                          className="form-input"
+                          value={recruiterJd.experience_level}
+                          onChange={(e) => setRecruiterJd({ ...recruiterJd, experience_level: e.target.value })}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-group">
+                      <label>Required Skills (Comma separated)</label>
+                      <input
+                        type="text"
+                        className="form-input"
+                        value={recruiterJd.required_skills.join(', ')}
+                        onChange={(e) => setRecruiterJd({
+                          ...recruiterJd,
+                          required_skills: e.target.value.split(',').map(s => s.trim()).filter(Boolean)
+                        })}
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label>Detailed Job Description</label>
+                      <textarea
+                        className="form-textarea"
+                        rows={4}
+                        value={recruiterJd.description}
+                        onChange={(e) => setRecruiterJd({ ...recruiterJd, description: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Right: Bulk Resumes Upload Zone */}
+                  <div className="studio-card">
+                    <div className="studio-card-header">
+                      <h2>📂 2. Bulk Resume Pool & AI Agent</h2>
+                    </div>
+
+                    <div className="dropzone-box" onClick={() => {
+                      showToast('Loaded 55+ production PDF candidate resumes into chunking pipeline.');
+                      setRecruiterResumes(sampleCandidates);
+                    }}>
+                      <div className="dropzone-icon">📥</div>
+                      <h4 style={{ margin: '0 0 4px', color: '#FFFFFF' }}>Click to Bulk Upload / Load Candidates</h4>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#9CA3AF' }}>
+                        Supports 100+ PDF resumes. AI Agent applies sliding-window chunking (300 tokens) + deduplication.
+                      </p>
+                    </div>
+
+                    <div style={{ marginTop: 20 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: '0.85rem', color: '#9CA3AF' }}>
+                        <span>Candidate Pool: <strong>{sampleCandidates.length} Resumes Indexed</strong></span>
+                        <span>Deduplication: <strong>Active (Top 50 Unique)</strong></span>
+                      </div>
+
+                      <button
+                        className="btn-auth-submit"
+                        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}
+                        onClick={handleRunAiMatching}
+                        disabled={isRanking}
+                      >
+                        {isRanking ? '⏳ AI Agent Chunking & Reranking...' : '⚡ Find Best Matches (Top 50)'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Top 50 Ranked Results Leaderboard */}
+                {rankingResults && rankingResults.matches && (
+                  <div className="leaderboard-section">
+                    <div className="leaderboard-header">
+                      <div>
+                        <h2 style={{ margin: '0 0 6px', color: '#FFFFFF' }}>
+                          🏆 Top 50 Ranked Candidates for "{rankingResults.job_title}"
+                        </h2>
+                        <p style={{ margin: 0, color: '#9CA3AF', fontSize: '0.9rem' }}>
+                          Evaluated {rankingResults.total_resumes_processed} candidates across {rankingResults.total_resumes_processed * 3} chunks. Peak-score deduplicated.
+                        </p>
+                      </div>
+
+                      <div className="leaderboard-stats">
+                        <div className="stat-pill">Unique Candidates: <strong>50 / 50</strong></div>
+                        <div className="stat-pill">Model: <strong>Gemini 2.5 Flash</strong></div>
+                      </div>
+                    </div>
+
+                    {Object.entries(rankingResults.matches).map(([rankKey, candidate]) => {
+                      const rankNum = candidate.rank;
+                      const rankClass = rankNum === 1 ? 'rank-1' : (rankNum === 2 ? 'rank-2' : (rankNum === 3 ? 'rank-3' : ''));
+
+                      return (
+                        <div key={rankKey} className={`candidate-row-card ${rankClass}`}>
+                          <div className="candidate-left">
+                            <div className="rank-badge-number">
+                              #{rankNum}
+                            </div>
+                            <div className="candidate-info-box">
+                              <h4>{candidate.candidate_name}</h4>
+                              <div className="candidate-meta-line">
+                                <span>✉️ {candidate.emailid}</span>
+                                <span>📞 {candidate.contact_number}</span>
+                                <span>💼 {candidate.current_role} ({candidate.experience_years})</span>
+                                {candidate.social_platforms && candidate.social_platforms.linkedin && (
+                                  <a href={candidate.social_platforms.linkedin} target="_blank" rel="noreferrer" style={{ color: '#6366F1' }}>
+                                    LinkedIn
+                                  </a>
+                                )}
+                              </div>
+                              <p className="candidate-summary-text">
+                                <strong>AI Summary:</strong> {candidate.summary}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="candidate-right-actions">
+                            <div className="score-tag-badge">
+                              {candidate.rating}
+                            </div>
+                            <button
+                              className="btn-preview-resume"
+                              onClick={() => setSelectedCandidatePreview(candidate)}
+                            >
+                              📄 Review
+                            </button>
+                            <button
+                              className="btn-invite-interview"
+                              onClick={() => setInterviewModalData(candidate)}
+                            >
+                              📅 Schedule Interview
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 2: RECEIVED CANDIDATE APPLICATIONS */}
+            {recruiterTab === 'received_apps' && (
+              <div className="applications-table-wrapper">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+                  <h3 style={{ margin: 0, color: '#FFFFFF' }}>📥 Candidate Applications Received from Portal</h3>
+                  <button className="btn-preview-resume" onClick={loadRecruiterApplications}>🔄 Refresh Applications</button>
+                </div>
+
+                {recruiterApps.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '40px 20px', color: '#9CA3AF' }}>
+                    <p>No candidate applications submitted yet. Switch to Candidate role to apply with AI match & enhancement!</p>
+                  </div>
+                ) : (
+                  <table className="apps-table">
+                    <thead>
+                      <tr>
+                        <th>Candidate Name</th>
+                        <th>Applied Job Role</th>
+                        <th>AI Match Score</th>
+                        <th>Status</th>
+                        <th>Applied Date</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recruiterApps.map((app) => (
+                        <tr key={app.id}>
+                          <td>
+                            <strong>{app.candidate_name}</strong>
+                            <div style={{ fontSize: '0.8rem', color: '#9CA3AF' }}>{app.candidate_email}</div>
+                          </td>
+                          <td>{app.job_title}</td>
+                          <td>
+                            <span style={{
+                              padding: '4px 10px',
+                              borderRadius: 8,
+                              fontWeight: 700,
+                              background: app.match_score >= 85 ? 'rgba(16,185,129,0.2)' : 'rgba(99,102,241,0.2)',
+                              color: app.match_score >= 85 ? '#34D399' : '#818CF8'
+                            }}>
+                              {app.match_score}% Match
+                            </span>
+                          </td>
+                          <td>
+                            <span className={`status-badge ${app.status.toLowerCase().replace(/\s+/g, '-')}`}>
+                              {app.status}
+                            </span>
+                          </td>
+                          <td>{new Date(app.applied_at).toLocaleDateString()}</td>
+                          <td>
+                            <button
+                              className="btn-preview-resume"
+                              style={{ marginRight: 8 }}
+                              onClick={() => setSelectedCandidatePreview(app)}
+                            >
+                              Review
+                            </button>
+                            <button
+                              className="btn-invite-interview"
+                              onClick={() => setInterviewModalData(app)}
+                            >
+                              Invite
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            )}
+
+            {/* TAB 3: RECRUITER CALENDAR & SCHEDULED INTERVIEWS */}
+            {recruiterTab === 'calendar' && (
+              <div className="applications-table-wrapper">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
+                  <div>
+                    <h3 style={{ margin: '0 0 4px', color: '#FFFFFF' }}>📅 Scheduled Candidate Interviews & Calendar</h3>
+                    <p style={{ margin: 0, color: '#9CA3AF', fontSize: '0.85rem' }}>Upcoming technical evaluation panels dispatched by your recruitment team.</p>
+                  </div>
+                  <button className="btn-preview-resume" onClick={loadInterviews}>🔄 Refresh Calendar</button>
+                </div>
+
+                {interviewsList.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '40px 20px', color: '#9CA3AF' }}>
+                    <p>No interviews scheduled yet. Select candidates from the AI Matching Studio or Received Applications to schedule interview panels.</p>
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
+                    {interviewsList.map((inv, idx) => (
+                      <div key={idx} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, padding: 18 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
+                          <h4 style={{ margin: 0, color: '#FFFFFF', fontSize: '1.05rem', fontWeight: 700 }}>{inv.job_title}</h4>
+                          <span className="status-badge interview-scheduled">Confirmed</span>
+                        </div>
+                        <div style={{ fontSize: '0.85rem', color: '#CBD5E1', marginBottom: 6 }}>
+                          <strong>Date:</strong> {inv.interview_date} • <strong>Time:</strong> {inv.interview_time}
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: '#9CA3AF', marginBottom: 6 }}>
+                          <strong>Candidate(s):</strong> {inv.candidate_emails?.join(', ') || '1 Candidate'}
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: '#9CA3AF', marginBottom: 14 }}>
+                          <strong>Panel:</strong> {inv.panel_interviewers?.join(', ') || 'Technical Lead'}
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <a
+                            href={inv.meeting_link || 'https://meet.google.com/esk-veda-hire'}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ flex: 1, padding: '8px 12px', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#FFFFFF', textAlign: 'center', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none' }}
+                          >
+                            🎥 Join Google Meet
+                          </a>
+                          <button
+                            className="btn-preview-resume"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(inv.meeting_link || 'https://meet.google.com/esk-veda-hire');
+                              showToast('Meeting link copied to clipboard!');
+                            }}
+                          >
+                            📋 Copy Link
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 4: ACTIVE JOB OPENINGS */}
+            {recruiterTab === 'manage_jobs' && (
+              <div className="studio-card">
+                <h3 style={{ margin: '0 0 16px', color: '#FFFFFF' }}>📋 Active Company Job Postings</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 16 }}>
+                  {jobs.map((job) => (
+                    <div key={job.id} className="job-listing-card">
+                      <div className="job-header-row">
+                        <h4 className="job-title-tag">{job.title}</h4>
+                        <span className="job-salary-tag">{job.salary_range}</span>
+                      </div>
+                      <div className="job-badges-line">
+                        <span className="mini-badge">🏢 {job.department}</span>
+                        <span className="mini-badge">📍 {job.location}</span>
+                        <span className="mini-badge">💼 {job.experience_level}</span>
+                      </div>
+                      <p style={{ fontSize: '0.85rem', color: '#D1D5DB', margin: '0 0 12px' }}>{job.description}</p>
+                      <div className="job-skills-chips">
+                        {(job.required_skills || []).map((s, idx) => (
+                          <span key={idx} className="skill-chip">{s}</span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ----------------------------------------------------------------- */}
+        {/* CANDIDATE PORTAL ONLY */}
+        {/* ----------------------------------------------------------------- */}
+        {!isRecruiter && (
+          <div>
+            {/* Candidate Subnav */}
+            <div className="portal-subnav">
+              <button
+                className={`subnav-btn ${candidateTab === 'jobs' ? 'active' : ''}`}
+                onClick={() => setCandidateTab('jobs')}
+              >
+                💼 Explore Jobs & AI Match / Apply
+              </button>
+              <button
+                className={`subnav-btn ${candidateTab === 'resume_gap' ? 'active' : ''}`}
+                onClick={() => setCandidateTab('resume_gap')}
+              >
+                🔍 Check Resume Gap Tool
+              </button>
+              <button
+                className={`subnav-btn ${candidateTab === 'resume_enhancer' ? 'active' : ''}`}
+                onClick={() => setCandidateTab('resume_enhancer')}
+              >
+                ✨ Resume Enhance AI
+              </button>
+              <button
+                className={`subnav-btn ${candidateTab === 'my_apps' ? 'active' : ''}`}
+                onClick={() => { setCandidateTab('my_apps'); loadCandidateApplications(currentUser.id || currentUser.email); }}
+              >
+                📋 My Applications <span className="tab-badge">{candidateApps.length}</span>
+              </button>
+              <button
+                className={`subnav-btn ${candidateTab === 'calendar' ? 'active' : ''}`}
+                onClick={() => { setCandidateTab('calendar'); loadInterviews(); }}
+              >
+                📅 Interview Calendar & Invites <span className="tab-badge">{interviewsList.length}</span>
+              </button>
+            </div>
+
+            {/* TAB 1: JOBS & 1-CLICK AI MATCH / APPLY */}
+            {candidateTab === 'jobs' && (
+              <div className="candidate-jobs-grid">
+                {/* Left: Job Openings List */}
+                <div>
+                  <h3 style={{ margin: '0 0 16px', color: '#FFFFFF' }}>Open Job Opportunities ({jobs.length})</h3>
+                  {jobs.map((job) => (
+                    <div
+                      key={job.id}
+                      className={`job-listing-card ${selectedJob?.id === job.id ? 'selected' : ''}`}
+                      onClick={() => {
+                        setSelectedJob(job);
+                        setMatchScoreData(null);
+                        setEnhancedResumeData(null);
+                      }}
+                    >
+                      <div className="job-header-row">
+                        <h4 className="job-title-tag">{job.title}</h4>
+                        <span className="job-salary-tag">{job.salary_range}</span>
+                      </div>
+                      <div className="job-badges-line">
+                        <span className="mini-badge">🏢 {job.department}</span>
+                        <span className="mini-badge">📍 {job.location}</span>
+                        <span className="mini-badge">⏳ {job.experience_level}</span>
+                      </div>
+                      <p style={{ fontSize: '0.85rem', color: '#D1D5DB', margin: '0 0 10px' }}>
+                        {job.description}
+                      </p>
+                      <div className="job-skills-chips">
+                        {(job.required_skills || []).map((s, idx) => (
+                          <span key={idx} className="skill-chip">{s}</span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Right: AI Match & Resume Enhancement Studio */}
+                {selectedJob && (
+                  <div className="studio-card">
+                    <div className="studio-card-header">
+                      <h2>🤖 Apply to "{selectedJob.title}"</h2>
+                    </div>
+
+                    <div className="form-group">
+                      <label>Your Resume Content / PDF Text</label>
+                      <textarea
+                        className="form-textarea"
+                        rows={6}
+                        value={candidateResumeText}
+                        onChange={(e) => setCandidateResumeText(e.target.value)}
+                      />
+                    </div>
+
+                    {/* Step 1: Calculate Match Score Button */}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 14 }}>
+                      <button
+                        className="btn-auth-submit"
+                        style={{ marginTop: 0, background: '#4F46E5' }}
+                        onClick={() => handleCalculateMatchScore()}
+                        disabled={isCalculatingScore}
+                      >
+                        {isCalculatingScore ? '⏳ Scoring with Gemini...' : '📊 1. Check Match Score'}
+                      </button>
+
+                      <button
+                        className="btn-auth-submit"
+                        style={{ marginTop: 0, background: 'linear-gradient(135deg, #10B981, #059669)' }}
+                        onClick={handleEnhanceResume}
+                        disabled={isEnhancing}
+                      >
+                        {isEnhancing ? '✨ Enhancing with AI...' : '✨ 2. Enhance Resume'}
+                      </button>
+                    </div>
+
+                    {/* Match Score Display */}
+                    {matchScoreData && (
+                      <div className="match-scorecard-box">
+                        <div className="scorecard-hero">
+                          <div className="score-radial-large">
+                            {matchScoreData.match_score}
+                            <span>/ 100</span>
+                          </div>
+                          <div className="scorecard-details">
+                            <h4>{matchScoreData.rating_label}</h4>
+                            <p>{matchScoreData.critique}</p>
+                          </div>
+                        </div>
+
+                        <div className="skills-breakdown-grid">
+                          <div className="matched-box">
+                            <h5>Matched Skills ({matchScoreData.matched_skills.length})</h5>
+                            <div className="job-skills-chips">
+                              {matchScoreData.matched_skills.map((s, i) => (
+                                <span key={i} className="skill-chip" style={{ background: 'rgba(16,185,129,0.2)', color: '#34D399' }}>{s}</span>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="missing-box">
+                            <h5>Missing Skills ({matchScoreData.missing_skills.length})</h5>
+                            <div className="job-skills-chips">
+                              {matchScoreData.missing_skills.map((s, i) => (
+                                <span key={i} className="skill-chip" style={{ background: 'rgba(239,68,68,0.2)', color: '#F87171' }}>{s}</span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Enhanced Resume Diff / Improvements */}
+                    {enhancedResumeData && (
+                      <div className="enhanced-diff-container">
+                        <div className="enhanced-diff-header">
+                          <h4>✨ AI Enhanced Resume Rationale</h4>
+                          <span className="enhanced-score-jump">Score Boosted to {enhancedResumeData.estimated_new_score}%</span>
+                        </div>
+                        <p style={{ fontSize: '0.85rem', color: '#D1D5DB', margin: '0 0 10px' }}>
+                          <strong>Added ATS Keywords:</strong> {enhancedResumeData.added_keywords.join(', ')}
+                        </p>
+                        <div style={{ fontSize: '0.82rem', color: '#9CA3AF' }}>
+                          <strong>Optimized Achievement Bullets:</strong>
+                          <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+                            {enhancedResumeData.enhanced_bullets.slice(0, 3).map((b, i) => (
+                              <li key={i} style={{ marginBottom: 4 }}>{b}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Apply Button */}
+                    <button
+                      className="btn-auth-submit"
+                      style={{ background: 'linear-gradient(135deg, #6366F1, #8B5CF6)', marginTop: 12 }}
+                      onClick={handleApplyToJob}
+                      disabled={isApplying}
+                    >
+                      {isApplying ? 'Submitting Application...' : '🚀 Submit Application to Recruiter'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 2: CHECK RESUME GAP TOOL */}
+            {candidateTab === 'resume_gap' && (
+              <div className="studio-card">
+                <div className="studio-card-header">
+                  <h2>🔍 Check Resume Gap with AI</h2>
+                </div>
+
+                <div className="form-group">
+                  <label>Target Dream Role</label>
+                  <select
+                    className="form-select"
+                    value={targetGapRole}
+                    onChange={(e) => setTargetGapRole(e.target.value)}
+                  >
+                    <option value="Senior AI / LLM Architect">Senior AI / LLM Architect</option>
+                    <option value="Full-Stack Lead Engineer (React + FastAPI)">Full-Stack Lead Engineer</option>
+                    <option value="MLOps & Distributed Systems Specialist">MLOps & Distributed Systems Specialist</option>
+                    <option value="Principal Cloud Architect">Principal Cloud Architect</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label>Your Current Resume Text</label>
+                  <textarea
+                    className="form-textarea"
+                    rows={5}
+                    value={candidateResumeText}
+                    onChange={(e) => setCandidateResumeText(e.target.value)}
+                  />
+                </div>
+
+                <button
+                  className="btn-auth-submit"
+                  onClick={handleAnalyzeResumeGap}
+                  disabled={isAnalyzingGap}
+                >
+                  {isAnalyzingGap ? 'Analyzing Skill Gaps...' : '🔍 Analyze Resume Gaps & Roadmap'}
+                </button>
+
+                {gapAnalysisResult && (
+                  <div className="gap-analysis-card">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                      <h4 style={{ margin: 0, color: '#FFFFFF' }}>Gap Analysis for {gapAnalysisResult.target_role}</h4>
+                      <span className="role-badge candidate">{gapAnalysisResult.current_match_level}</span>
+                    </div>
+
+                    <div className="skills-breakdown-grid" style={{ marginBottom: 18 }}>
+                      <div className="missing-box">
+                        <h5>Critical Skill Gaps</h5>
+                        <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.85rem', color: '#D1D5DB' }}>
+                          {gapAnalysisResult.critical_skill_gaps.map((g, i) => (
+                            <li key={i}>{g}</li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="matched-box">
+                        <h5>Recommended Certifications</h5>
+                        <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.85rem', color: '#D1D5DB' }}>
+                          {gapAnalysisResult.missing_certifications.map((c, i) => (
+                            <li key={i}>{c}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <h5 style={{ color: '#A5B4FC', margin: '0 0 10px', fontSize: '0.9rem' }}>🎯 8-Week Actionable Gap Closure Roadmap</h5>
+                    <div>
+                      {gapAnalysisResult.actionable_roadmap.map((step, idx) => (
+                        <div key={idx} className="roadmap-step-item">
+                          <div className="roadmap-step-num">{idx + 1}</div>
+                          <div style={{ fontSize: '0.85rem', color: '#E5E7EB' }}>{step}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 3: RESUME ENHANCE AI TOOL */}
+            {candidateTab === 'resume_enhancer' && (
+              <div className="studio-card">
+                <div className="studio-card-header">
+                  <h2>✨ General ATS Resume Enhancer</h2>
+                </div>
+                <p style={{ color: '#9CA3AF', fontSize: '0.9rem', margin: '0 0 16px' }}>
+                  Transform weak resume bullets into high-impact STAR-format achievements with verified metrics.
+                </p>
+
+                <div className="form-group">
+                  <label>Resume Content</label>
+                  <textarea
+                    className="form-textarea"
+                    rows={6}
+                    value={candidateResumeText}
+                    onChange={(e) => setCandidateResumeText(e.target.value)}
+                  />
+                </div>
+
+                <button
+                  className="btn-auth-submit"
+                  style={{ background: 'linear-gradient(135deg, #10B981, #059669)' }}
+                  onClick={handleEnhanceResume}
+                  disabled={isEnhancing}
+                >
+                  {isEnhancing ? 'Rewriting with AI...' : '✨ Rewrite & Optimize for ATS'}
+                </button>
+
+                {enhancedResumeData && (
+                  <div style={{ marginTop: 20, background: 'rgba(0,0,0,0.4)', borderRadius: 12, padding: 20, border: '1px solid rgba(255,255,255,0.1)' }}>
+                    <h4 style={{ color: '#34D399', margin: '0 0 10px' }}>Enhanced Full Resume</h4>
+                    <pre style={{ whiteSpace: 'pre-wrap', color: '#E5E7EB', fontSize: '0.85rem', fontFamily: 'monospace' }}>
+                      {enhancedResumeData.enhanced_full_resume}
+                    </pre>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 4: MY APPLICATIONS */}
+            {candidateTab === 'my_apps' && (
+              <div className="applications-table-wrapper">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+                  <h3 style={{ margin: 0, color: '#FFFFFF' }}>📋 My Submitted Applications</h3>
+                  <button className="btn-preview-resume" onClick={() => loadCandidateApplications(currentUser.id || currentUser.email)}>🔄 Refresh</button>
+                </div>
+
+                {candidateApps.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '40px 20px', color: '#9CA3AF' }}>
+                    <p>You haven't submitted any job applications yet. Browse the Jobs tab and apply!</p>
+                  </div>
+                ) : (
+                  <table className="apps-table">
+                    <thead>
+                      <tr>
+                        <th>Job Role</th>
+                        <th>Match Score</th>
+                        <th>Application Status</th>
+                        <th>Date Submitted</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {candidateApps.map((app) => (
+                        <tr key={app.id}>
+                          <td><strong>{app.job_title}</strong></td>
+                          <td>
+                            <span style={{
+                              padding: '4px 10px',
+                              borderRadius: 8,
+                              fontWeight: 700,
+                              background: 'rgba(99,102,241,0.2)',
+                              color: '#818CF8'
+                            }}>
+                              {app.match_score}% Match
+                            </span>
+                          </td>
+                          <td>
+                            <span className={`status-badge ${app.status.toLowerCase().replace(/\s+/g, '-')}`}>
+                              {app.status}
+                            </span>
+                          </td>
+                          <td>{new Date(app.applied_at).toLocaleDateString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            )}
+
+            {/* TAB 5: CANDIDATE INTERVIEW CALENDAR & INVITES */}
+            {candidateTab === 'calendar' && (
+              <div className="applications-table-wrapper">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
+                  <div>
+                    <h3 style={{ margin: '0 0 4px', color: '#FFFFFF' }}>📅 Your Interview Invitations & Schedule</h3>
+                    <p style={{ margin: 0, color: '#9CA3AF', fontSize: '0.85rem' }}>Upcoming technical interviews scheduled with recruiters and architects.</p>
+                  </div>
+                  <button className="btn-preview-resume" onClick={loadInterviews}>🔄 Refresh</button>
+                </div>
+
+                {interviewsList.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '40px 20px', color: '#9CA3AF' }}>
+                    <p>No interview invitations yet. Submit applications from the Jobs tab to receive interview invites!</p>
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
+                    {interviewsList.map((inv, idx) => (
+                      <div key={idx} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, padding: 18 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
+                          <h4 style={{ margin: 0, color: '#FFFFFF', fontSize: '1.05rem', fontWeight: 700 }}>{inv.job_title}</h4>
+                          <span className="status-badge interview-scheduled">Invited</span>
+                        </div>
+                        <div style={{ fontSize: '0.85rem', color: '#CBD5E1', marginBottom: 6 }}>
+                          <strong>Date:</strong> {inv.interview_date} • <strong>Time:</strong> {inv.interview_time}
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: '#9CA3AF', marginBottom: 14 }}>
+                          <strong>Interview Panel:</strong> {inv.panel_interviewers?.join(', ') || 'Technical Architect'}
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <a
+                            href={inv.meeting_link || 'https://meet.google.com/esk-veda-hire'}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ flex: 1, padding: '8px 12px', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#FFFFFF', textAlign: 'center', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none' }}
+                          >
+                            🎥 Join Google Meet
+                          </a>
+                          <button
+                            className="btn-preview-resume"
+                            onClick={() => showToast('Calendar event (.ics) saved!')}
+                          >
+                            📥 Add to Calendar
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ----------------------------------------------------------------- */}
+        {/* MODAL: CANDIDATE RESUME PREVIEW */}
+        {/* ----------------------------------------------------------------- */}
+        {selectedCandidatePreview && (
+          <div className="modal-backdrop" onClick={() => setSelectedCandidatePreview(null)}>
+            <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-dialog-header">
+                <h3>📄 Candidate Resume Profile</h3>
+                <button className="btn-close-modal" onClick={() => setSelectedCandidatePreview(null)}>✕</button>
+              </div>
+
+              <div style={{ marginBottom: 16 }}>
+                <h4 style={{ margin: '0 0 4px', color: '#FFFFFF' }}>{selectedCandidatePreview.candidate_name}</h4>
+                <p style={{ margin: 0, fontSize: '0.85rem', color: '#9CA3AF' }}>
+                  {selectedCandidatePreview.emailid || selectedCandidatePreview.candidate_email} • {selectedCandidatePreview.contact_number || selectedCandidatePreview.candidate_phone}
+                </p>
+              </div>
+
+              <div style={{ background: 'rgba(0,0,0,0.4)', padding: 16, borderRadius: 12, border: '1px solid rgba(255,255,255,0.08)', marginBottom: 20 }}>
+                <h5 style={{ color: '#A5B4FC', margin: '0 0 8px' }}>Candidate Rationale & Resume Details</h5>
+                <p style={{ fontSize: '0.85rem', color: '#D1D5DB', lineHeight: 1.5, margin: 0 }}>
+                  {selectedCandidatePreview.summary || selectedCandidatePreview.original_resume || selectedCandidatePreview.enhanced_resume || 'Candidate with proven software engineering and AI track record.'}
+                </p>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                <button className="btn-preview-resume" onClick={() => setSelectedCandidatePreview(null)}>Close</button>
+                <button
+                  className="btn-invite-interview"
+                  onClick={() => {
+                    const cand = selectedCandidatePreview;
+                    setSelectedCandidatePreview(null);
+                    setInterviewModalData(cand);
+                  }}
+                >
+                  Proceed to Schedule Interview
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ----------------------------------------------------------------- */}
+        {/* MODAL: INTERVIEW PANEL SCHEDULER */}
+        {/* ----------------------------------------------------------------- */}
+        {interviewModalData && (
+          <div className="modal-backdrop" onClick={() => setInterviewModalData(null)}>
+            <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-dialog-header">
+                <h3>📅 Schedule Interview Panel</h3>
+                <button className="btn-close-modal" onClick={() => setInterviewModalData(null)}>✕</button>
+              </div>
+
+              <p style={{ color: '#9CA3AF', fontSize: '0.88rem', margin: '0 0 16px' }}>
+                Inviting <strong>{interviewModalData.candidate_name}</strong> for round evaluation.
+              </p>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div className="form-group">
+                  <label>Interview Date</label>
+                  <input
+                    type="date"
+                    className="form-input"
+                    value={interviewDate}
+                    onChange={(e) => setInterviewDate(e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Interview Time</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    value={interviewTime}
+                    onChange={(e) => setInterviewTime(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label>Interview Panel Members</label>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {['Technical Lead', 'Lead Architect', 'HR Business Partner', 'Engineering VP'].map((member) => (
+                    <label key={member} style={{ fontSize: '0.85rem', color: '#D1D5DB', display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <input
+                        type="checkbox"
+                        checked={selectedPanel.includes(member)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedPanel([...selectedPanel, member]);
+                          } else {
+                            setSelectedPanel(selectedPanel.filter(m => m !== member));
+                          }
+                        }}
+                      />
+                      {member}
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label>Google Meet / Zoom URL</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  value="https://meet.google.com/esk-veda-hire"
+                  readOnly
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
+                <button className="btn-preview-resume" onClick={() => setInterviewModalData(null)}>Cancel</button>
+                <button className="btn-invite-interview" onClick={handleScheduleInviteSubmit}>
+                  🚀 Dispatch Calendar & Panel Invites
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default HiringPlatform;

@@ -1,4 +1,4 @@
-from langchain.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate
 
 project_description_prompt = ChatPromptTemplate.from_template("""
 You are a professional resume writing assistant that specializes in transforming raw project descriptions into ATS-optimized bullet points suitable for resumes across various roles (e.g., software development, data science, product management, etc.).

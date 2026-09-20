@@ -12,7 +12,8 @@ from app.models.project import (
     ProjectDescriptionEnhancementRequest,
     ExperienceEnhancementRequest,
     SummaryGenerationRequest,
-    ResumeData
+    ResumeData,
+    UpdateFromExistingRequest
 )
 from app.services import utils
 from app.database.database import get_database
@@ -206,3 +207,21 @@ async def delete_resume_by_id(
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Resume not found or you do not have permission to delete it")
     return {"message": "Resume deleted successfully"}
+
+@router.post("/resumes/update-from-existing", status_code=status.HTTP_200_OK)
+async def update_resume_from_existing(
+    request: UpdateFromExistingRequest,
+    current_user: User = Depends(get_current_user)
+):
+    try:
+        updated_data = await utils.update_resume_from_existing_with_gemini(
+            resume_text=request.resume_text,
+            target_role=request.target_role,
+            custom_instructions=request.custom_instructions
+        )
+        return updated_data
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to update resume: {str(e)}"
+        )

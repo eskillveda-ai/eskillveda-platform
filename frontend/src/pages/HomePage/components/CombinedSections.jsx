@@ -2,63 +2,64 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MessageSquare, Calendar, BookOpen, BrainCircuit, Target, Users } from 'lucide-react';
 
-const FeatureListItem = ({ title, description, icon, buttonText, onClick }) => (
-    <div 
-        className="feature-list-item" 
-        onClick={onClick}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onClick();
-            }
-        }}
-    >
-        <div className="feature-icon-wrapper">
-            {React.createElement(icon, { 
-                size: window.innerWidth < 768 ? 18 : 22,
-                'aria-hidden': true 
-            })}
+const FeatureListItem = ({ title, description, icon, buttonText, onClick }) => {
+    const IconComponent = icon;
+
+    return (
+        <div 
+            className="feature-list-item" 
+            onClick={onClick}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onClick();
+                }
+            }}
+        >
+            <div className="feature-icon-wrapper">
+                {IconComponent ? (
+                    <IconComponent size={window.innerWidth < 768 ? 18 : 22} aria-hidden="true" />
+                ) : null}
+            </div>
+            <div className="feature-text-content">
+                <h3>{title}</h3>
+                <p>{description}</p>
+            </div>
+            {buttonText && (
+                <button 
+                    className="feature-action-button"
+                    aria-label={`${buttonText} for ${title}`}
+                >
+                    {buttonText}
+                </button>
+            )}
         </div>
-        <div className="feature-text-content">
-            <h3>{title}</h3>
-            <p>{description}</p>
-        </div>
-        {buttonText && (
-            <button 
-                className="feature-action-button"
-                aria-label={`${buttonText} for ${title}`}
-            >
-                {buttonText}
-            </button>
-        )}
-    </div>
-);
+    );
+};
 
 const CombinedSections = () => {
     const navigate = useNavigate();
 
     const features = [
         {
-            title: "AI-Powered Study Tools",
-            description: "Generate flashcards, quizzes, and summaries from your notes with advanced AI.",
+            title: "AI-Powered Workflow",
+            description: "Build lesson plans, study sets, and creative assets from one intelligent dashboard.",
             icon: BrainCircuit,
             buttonText: "Try AI Tools",
             onClick: () => navigate('/ai-tools'),
         },
         {
-            title: "Personalized Learning Paths", 
-            description: "Custom study plans that adapt to your goals, pace, and learning style.",
+            title: "Career-Focused Paths", 
+            description: "Follow learning journeys designed to deliver real job-ready skills and certifications.",
             icon: Target,
             buttonText: "Start Learning",
             onClick: () => navigate('/courses'),
         },
         {
-            title: "Interactive Course Materials",
-            description: "Dynamic content with hands-on projects and real-world applications.",
-            icon: BookOpen,
-            buttonText: "Explore Courses",
+            title: "Project-Driven Support",
+            description: "Practice with real projects, mentor feedback, and guided outcomes.",
             onClick: () => navigate('/courses'),
         },
     ];
@@ -131,7 +132,7 @@ const CombinedSections = () => {
     return (
         <div className="combined-sections-wrapper">
             <h2 className="combined-sections-main-title">
-                One Platform, Endless Possibilities
+                Premium Learning, Connected Community
             </h2>
             
             <div className="combined-sections-container">
@@ -141,7 +142,7 @@ const CombinedSections = () => {
                         className="section-title features-title"
                         style={smartLearningStyle}
                     >
-                        Smart Learning
+                        AI-powered Tools
                     </h2>
                     <div className="feature-list">
                         {features.map((feature, index) => (
@@ -163,7 +164,7 @@ const CombinedSections = () => {
                         className="section-title community-title"
                         style={vibrantCommunityStyle}
                     >
-                        Vibrant Community
+                        Career-first Community
                     </h2>
                     <div className="feature-list">
                         {communityFeatures.map((feature, index) => (

@@ -1,0 +1,74 @@
+[
+  {
+    "_id": "mock-ydpiqk6yb",
+    "name": "Aarav Sharma",
+    "email": "aarav@eskillveda.com",
+    "password": "$2b$10$D/QvBkqsSkCLdCjwn9g9l.mTh9Hklbr85bIo0DJnPSsDcUgn4S5qG",
+    "role": "student",
+    "createdAt": "2026-05-22T07:39:36.146Z"
+  },
+  {
+    "_id": "mock-pkih0vmfp",
+    "name": "Dr. Indrani Talukdar",
+    "email": "indrani@eskillveda.com",
+    "password": "$2b$10$MMHMb4Zk/XbLmhPK3EWJUOztlWf8gNwD7bPeKEMjykp8.7GlqKy4m",
+    "role": "mentor",
+    "createdAt": "2026-05-22T07:39:41.855Z"
+  },
+  {
+    "_id": "mock-axij1f424",
+    "name": "Test Real User",
+    "email": "test_niij8@eskillveda.com",
+    "password": "$2b$10$2TLNJcyCYng/YwSWDard2uhKho.zd3GhYRIx3pqNQjFG/rXGAiK3u",
+    "role": "mentor",
+    "createdAt": "2026-05-22T10:58:08.320Z"
+  },
+  {
+    "_id": "mock-xopm3y653",
+    "name": "Test Real User",
+    "email": "test_1imwi@eskillveda.com",
+    "password": "$2b$10$wgHg0UfVS29sNotjuRtPYOKhJiFK.793GHhZaMbepKfQ0ZZjTBUEq",
+    "role": "mentor",
+    "createdAt": "2026-05-22T10:59:05.672Z"
+  },
+  {
+    "_id": "mock-lz4a19jl7",
+    "name": "Aneesh Jain",
+    "email": "aneesh@eskillveda.com",
+    "password": "$2b$10$zAaxN1bdqLPocCCgkH2dLu4l3DuN1mMU3b5Q10cEkXXInhxyY4rjW",
+    "role": "mentor",
+    "createdAt": "2026-05-22T11:54:40.642Z"
+  },
+  {
+    "_id": "mock-f1u63kllb",
+    "name": "Test Real User",
+    "email": "test_7tfm1@eskillveda.com",
+    "password": "$2b$10$MXpEdoDHiN1OJq1KBfGmPu4pZ5dB/2l8RgL5p5Jhq6Yx38hVxPaY2",
+    "role": "mentor",
+    "createdAt": "2026-05-22T12:00:16.160Z"
+  },
+  {
+    "_id": "mock-6c4ok8whm",
+    "name": "Rohan Gupta",
+    "email": "rohan@eskillveda.com",
+    "password": "$2b$10$S67WbuWbbv91LgQzKRts3ehKXVK6AKUmhUuxoASDmomgmUSLxnwYi",
+    "role": "student",
+    "createdAt": "2026-05-22T12:00:25.169Z"
+  },
+  {
+    "_id": "mock-axfgtmj5i",
+    "name": "Ananya Iyer",
+    "email": "ananya@eskillveda.com",
+    "password": "$2b$10$UeZOe6LX/gCrBCg8sjv5jupcPrmMl6RHQMyDrJVT8BkhbcGkHXrhW",
+    "role": "student",
+    "createdAt": "2026-05-22T12:00:25.376Z"
+  },
+  {
+    "_id": "mock-6cd5tqvcu",
+    "name": "Aarav Sharma 3934",
+    "email": "aarav_test_3934@eskillveda.com",
+    "password": "$2b$10$UvzZef7U1WIqekeDC8qm8.eN9XpIzp/DYVf98cK.fYEQ5AWP8V8s2",
+    "role": "student",
+    "createdAt": "2026-05-22T18:00:40.834Z"
+  }
+]

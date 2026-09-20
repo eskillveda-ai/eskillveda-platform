@@ -44,6 +44,7 @@ const ResumeBuilder = () => {
     const [showPreview, setShowPreview] = useState(false);
     const [resumeId, setResumeId] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
+    const [uploadedResume, setUploadedResume] = useState(null);
 
     const location = useLocation();
     const navigate = useNavigate();
@@ -78,6 +79,17 @@ const ResumeBuilder = () => {
     }, [location, setResumeData, navigate, resetResume]);
 
     useEffect(() => {
+        const storedUpload = window.sessionStorage.getItem('resumeUpload');
+        if (storedUpload) {
+            try {
+                setUploadedResume(JSON.parse(storedUpload));
+            } catch (error) {
+                console.warn('Could not parse uploaded resume metadata', error);
+            }
+        }
+    }, []);
+
+    useEffect(() => {
         const loadTemplates = async () => {
             try {
                 const response = await fetchTemplates();
@@ -107,6 +119,42 @@ const ResumeBuilder = () => {
         window.addEventListener("beforeunload", handleBeforeUnload);
         return () => window.removeEventListener("beforeunload", handleBeforeUnload);
     }, [isDownloading, isSaving]);
+
+    const formatBytes = (bytes) => {
+        if (!bytes) return '0 KB';
+        const units = ['B', 'KB', 'MB', 'GB'];
+        let index = 0;
+        let size = bytes;
+        while (size >= 1024 && index < units.length - 1) {
+            size /= 1024;
+            index += 1;
+        }
+        return `${size.toFixed(1)} ${units[index]}`;
+    };
+
+    const handleClearUploadedResume = () => {
+        window.sessionStorage.removeItem('resumeUpload');
+        setUploadedResume(null);
+        toast.success('Uploaded resume cleared.');
+    };
+
+    const handleApplyUploadedText = () => {
+        if (!uploadedResume?.content) return;
+        setResumeData((prev) => ({
+            ...prev,
+            summary: prev.summary || uploadedResume.content.slice(0, 1800),
+        }));
+        toast.success('Uploaded content added to your summary section.');
+    };
+
+    useEffect(() => {
+        if (uploadedResume && isResumeEmpty(resumeData)) {
+            setResumeData((prev) => ({
+                ...prev,
+                summary: `Resume file "${uploadedResume.name}" is ready for update. Use the builder sections and AI tools to refine it.`,
+            }));
+        }
+    }, [uploadedResume, resumeData, setResumeData]);
 
     /**
      * Resets the form. If editing an existing resume, it only clears the fields.
@@ -212,6 +260,22 @@ const ResumeBuilder = () => {
     return (
         <div className="resume-builder-page">
             <Toaster position="top-center" />
+
+            {uploadedResume && (
+                <div className="resume-upload-banner">
+                    <div className="upload-banner-copy">
+                        <p className="upload-banner-label">Resume upload detected</p>
+                        <h2 className="upload-banner-title">{uploadedResume.name}</h2>
+                        <p className="upload-banner-detail">{formatBytes(uploadedResume.size)} • {uploadedResume.type || 'Document'}</p>
+                    </div>
+                    <div className="upload-banner-actions">
+                        <button className="banner-btn" onClick={handleClearUploadedResume}>Clear upload</button>
+                        {uploadedResume.content && (
+                            <button className="banner-btn primary" onClick={handleApplyUploadedText}>Add content to summary</button>
+                        )}
+                    </div>
+                </div>
+            )}
 
             <LeftColumn
                 steps={steps}

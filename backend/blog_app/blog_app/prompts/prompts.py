@@ -1,4 +1,4 @@
-from langchain.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate
 
 # blog_enhancement_prompt = ChatPromptTemplate.from_template("""
 # You are an expert blog editor tasked with refining the following blog post. Enhance the text for clarity, grammar, engagement, and flow while preserving the author's original tone and style.

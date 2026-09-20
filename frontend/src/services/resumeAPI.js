@@ -159,3 +159,25 @@ export async function deleteResumeById(resumeId) {
     });
 }
 
+export async function enhanceProject(description) {
+    return apiFetch('/project', {
+        method: 'POST',
+        body: { description },
+    });
+}
+
+export async function enhanceExperience(description) {
+    return apiFetch('/experience', {
+        method: 'POST',
+        body: { description },
+    });
+}
+
+export async function generateSummary(resumeData) {
+    return apiFetch('/summary', {
+        method: 'POST',
+        body: { resumeData },
+    });
+}
+
+

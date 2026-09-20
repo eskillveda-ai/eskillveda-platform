@@ -10,7 +10,7 @@ const ProtectedResumeBuilder = () => {
   
   // If not from homepage, redirect to homepage
   if (!fromHomepage) {
-    return <Navigate to="/resume-homepagee" replace />;
+    return <Navigate to="/resume-homepage" replace />;
   }
   
   return <ResumeBuilder />;

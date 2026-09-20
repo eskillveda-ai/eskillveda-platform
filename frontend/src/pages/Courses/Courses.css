@@ -55,6 +55,44 @@ body,
   line-height: 1.5;
 }
 
+.courses-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.filter-pill {
+  border: 1px solid var(--card-border-light);
+  background: var(--surface-card-light);
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 0.65rem 1rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.filter-pill.active,
+.filter-pill:hover {
+  background: var(--primary-blue);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.courses-notification {
+  position: sticky;
+  top: 1rem;
+  z-index: 10;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  color: var(--primary-blue);
+  border-radius: 1rem;
+  padding: 0.95rem 1.25rem;
+  margin-bottom: 1rem;
+  backdrop-filter: blur(6px);
+}
+
 /* Right Column - Courses */
 .courses-right-column {
   flex: 1;
@@ -148,6 +186,44 @@ body,
   gap: 0.8rem;
 }
 
+.course-card-meta {
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.course-status-badge,
+.price-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.45rem 0.85rem;
+}
+
+.course-status-badge.active {
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--primary-blue);
+}
+
+.course-status-badge.coming-soon {
+  background: rgba(249, 115, 22, 0.12);
+  color: #c2410c;
+}
+
+.price-badge.free {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+}
+
+.price-badge.paid {
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--primary-blue);
+}
+
 .course-card-title {
   font-size: 1.3rem;
   font-weight: 700;
@@ -174,9 +250,29 @@ body,
   font-size: 0.85rem;
   font-weight: 600;
 }
+.course-card-actions {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.course-secondary-btn {
+  width: 100%;
+  background: transparent;
+  color: var(--primary-blue);
+  border: 1px solid var(--card-border-light);
+  border-radius: 0.8rem;
+  padding: 0.75em 1.2em;
+  font-weight: 600;
+  transition: background 0.2s, transform 0.15s, color 0.2s;
+}
+
+.course-secondary-btn:hover {
+  background: rgba(59, 130, 246, 0.08);
+}
+
 .course-enroll-btn {
-  margin-top: auto; 
-  width: 100%; 
+  margin-top: 0;
+  width: 100%;
   background: var(--primary-blue);
   color: #fff;
   font-weight: 600;
@@ -227,6 +323,190 @@ body,
   .courses-list {
     grid-template-columns: 1fr;
     gap: 1.5rem;
+  }
+}
+
+.payment-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 9999;
+}
+
+.payment-modal {
+  width: min(640px, 100%);
+  background: var(--surface-card-light);
+  border-radius: 1.5rem;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+}
+
+.payment-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.4rem 1.6rem;
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.payment-modal-label {
+  font-size: 0.85rem;
+  color: var(--primary-blue);
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.payment-modal h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.payment-modal-close {
+  border: none;
+  background: transparent;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+.payment-modal-body {
+  padding: 1.6rem;
+  display: grid;
+  gap: 1.4rem;
+}
+
+.payment-summary-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface-page-light);
+  border: 1px solid var(--card-border-light);
+  border-radius: 1rem;
+  padding: 1rem 1.2rem;
+}
+
+.payment-summary-label {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.payment-summary-value {
+  margin: 0.1rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.payment-summary-type {
+  color: var(--text-secondary);
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.payment-method-options {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.payment-method-pill {
+  border: 1px solid var(--card-border-light);
+  background: var(--surface-card-light);
+  padding: 0.85rem 1.1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, background 0.2s;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.payment-method-pill.selected {
+  border-color: var(--primary-blue);
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--primary-blue);
+}
+
+.payment-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.payment-fields-grid label,
+.payment-field-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.payment-fields-grid input,
+.payment-field-grid input,
+.payment-field-label input {
+  width: 100%;
+  border: 1px solid var(--card-border-light);
+  background: var(--surface-input);
+  border-radius: 0.9rem;
+  padding: 0.95rem 1rem;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.payment-field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.payment-action-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.payment-cancel-btn,
+.payment-submit-btn {
+  border: none;
+  border-radius: 0.95rem;
+  padding: 0.95rem 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.payment-cancel-btn {
+  background: var(--surface-card-light);
+  color: var(--text-primary);
+  border: 1px solid var(--card-border-light);
+}
+
+.payment-submit-btn {
+  background: var(--primary-blue);
+  color: #fff;
+}
+
+.payment-error {
+  color: #b91c1c;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 0.7rem 0.85rem;
+  background: rgba(248, 113, 113, 0.12);
+  border-radius: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .payment-fields-grid,
+  .payment-field-grid {
+    grid-template-columns: 1fr;
   }
 }
 

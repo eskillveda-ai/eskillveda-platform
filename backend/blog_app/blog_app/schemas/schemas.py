@@ -30,3 +30,10 @@ class BlogResponse(BlogBase):
 class BlogGenerationRequest(BaseModel):
     title: str
     content: Optional[str] = None
+
+class BlogPublishRequest(BaseModel):
+    blog_id: Optional[int] = None
+    title: Optional[str] = None
+    content: Optional[str] = None
+    author: Optional[str] = None
+    platform: str = 'ESkillVeda'

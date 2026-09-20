@@ -26,3 +26,11 @@ dist-ssr
 # .env files
 **/.env*
 !**/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/

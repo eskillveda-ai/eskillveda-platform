@@ -2,7 +2,7 @@
 const User = require("../model/user.js");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const secret = process.env.jwtSecret;
+const secret = process.env.jwtSecret || 'eskillveda_fallback_secret_key_12345';
 
 async function verifyToken(req, res, next) {
     const authHeader = req.headers['authorization'];
@@ -36,11 +36,12 @@ async function handleUpdateProfile(req, res) {
             return res.status(404).json({ message: "User not found." });
         }
         
-        // Include user ID in the new token
+        // Include user ID and role in the new token
         const newToken = jwt.sign({ 
             id: updatedUser._id,
             name: updatedUser.name, 
-            email: updatedUser.email 
+            email: updatedUser.email,
+            role: updatedUser.role || 'student'
         }, secret);
         
         return res.status(200).json({ token: newToken });
@@ -54,7 +55,7 @@ async function handleUpdateProfile(req, res) {
 
 async function handleSignup(req, res) {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, password, role } = req.body;
         
         // Check if user already exists
         const existingUser = await User.findOne({ email: email });
@@ -70,13 +71,15 @@ async function handleSignup(req, res) {
             name: name,
             email: email,
             password: hashPassword,
+            role: role || 'student'
         });
         
-        // Create a token for the new user - INCLUDE USER ID
+        // Create a token for the new user - INCLUDE USER ID AND ROLE
         const token = jwt.sign({ 
             id: user._id,
             name: user.name, 
-            email: user.email 
+            email: user.email,
+            role: user.role
         }, secret);
         
         // Send the token back to the frontend
@@ -103,11 +106,12 @@ async function handleLogin(req, res) {
             return res.status(404).json({ message: "Invalid email or password" });
         }
         
-        // Create a token for the logged-in user - INCLUDE USER ID
+        // Create a token for the logged-in user - INCLUDE USER ID AND ROLE
         const token = jwt.sign({ 
             id: user._id,
             name: user.name, 
-            email: user.email 
+            email: user.email,
+            role: user.role || 'student'
         }, secret);
         
         // Send the token back to the frontend
@@ -118,9 +122,56 @@ async function handleLogin(req, res) {
     }
 }
 
+async function handleSocialLogin(req, res) {
+    try {
+        const { name, email, role, provider } = req.body;
+        if (!email) {
+            return res.status(400).json({ message: "Email is required for social login." });
+        }
+        
+        // Find if user already exists
+        let user = await User.findOne({ email: email });
+        
+        if (!user) {
+            // Create user with a dummy/hashed random password
+            const dummyPassword = Math.random().toString(36).substring(2, 15);
+            const hashPassword = await bcrypt.hash(dummyPassword, 10);
+            user = await User.create({
+                name: name || `${provider} User`,
+                email: email,
+                password: hashPassword,
+                role: role || 'student'
+            });
+        } else {
+            // If the user already exists, check if role matches. If not, update it
+            if (role && user.role !== role) {
+                user = await User.findOneAndUpdate(
+                    { email: email },
+                    { role: role },
+                    { new: true }
+                );
+            }
+        }
+        
+        // Create token for the user
+        const token = jwt.sign({ 
+            id: user._id,
+            name: user.name, 
+            email: user.email,
+            role: user.role || 'student'
+        }, secret);
+        
+        return res.status(200).json({ token: token });
+    } catch (error) {
+        console.error("Social Login Error:", error);
+        return res.status(500).send("Internal Server Error");
+    }
+}
+
 module.exports = {
     handleLogin,
     handleSignup,
     handleUpdateProfile,
     verifyToken,
+    handleSocialLogin,
 };
