@@ -1,6 +1,9 @@
-/* Navbar Variables */
+/* ==========================================================================
+   eSkillVeda Navbar - Modern Sleek UX/UI Design
+   ========================================================================== */
+
 :root {
-  --navbar-height: 60px;
+  --navbar-height: 68px;
 }
 
 /* Main Navbar */
@@ -8,145 +11,252 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 2rem;
+  padding: 0 3%;
   height: var(--navbar-height);
-  background: var(--background);
-  border-bottom: 1px solid var(--subtle-borders);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: rgba(8, 11, 18, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
   position: sticky;
   top: 0;
   z-index: 1000;
   transition: all 0.3s ease;
 }
 
-.navbar-brand .brand-logo {
-  display: flex;
+/* Brand Link & Larger Logo */
+.navbar-brand-link {
+  text-decoration: none;
+  display: inline-flex;
   align-items: center;
-  gap: 0;
+  outline: none;
+  transition: transform 0.2s ease;
 }
 
-.brand-text {
-  font-size: 1.8rem;
-  font-weight: bold;
-  color: var(--text-primary);
+.navbar-brand-link:hover {
+  transform: scale(1.02);
+}
+
+.navbar-brand-container {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.navbar-brand-img {
+  height: 2.5rem; /* Increased size for visibility */
+  width: 2.5rem;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(251, 176, 59, 0.35));
+  transition: filter 0.3s ease;
+}
+
+.navbar-brand-link:hover .navbar-brand-img {
+  filter: drop-shadow(0 0 16px rgba(251, 176, 59, 0.6));
+}
+
+.navbar-brand-text-group {
+  display: flex;
+  align-items: baseline;
+  font-family: inherit;
+  user-select: none;
+}
+
+.navbar-brand-e {
+  font-family: serif, 'Georgia', italic;
+  font-style: italic;
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: #fbb03b;
+  line-height: 1;
+  text-shadow: 0 0 12px rgba(251, 176, 59, 0.4);
+}
+
+.navbar-brand-skillveda {
+  font-size: 1.55rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #ffffff;
+  transition: color 0.3s ease;
 }
 
 /* Desktop Navigation */
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 2rem;
-}
-.nav-link:hover {
-  font-weight: 500;
-  text-decoration: #ffffff;
-  border-radius: 10px;
-  transition: all 0.3s ease;
+  gap: 1.25rem;
 }
 
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem;
+  color: #94a3b8;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-link.active {
+  color: #ffffff;
+  background: rgba(12, 83, 160, 0.35);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.2);
+}
+
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 20%;
+  right: 20%;
+  height: 2.5px;
+  background: linear-gradient(90deg, #fbb03b, #3b82f6);
+  border-radius: 9999px;
+  box-shadow: 0 0 8px rgba(251, 176, 59, 0.6);
+}
+
+/* Nav Badges */
+.nav-link-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 9999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.nav-link-badge.ai {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(59, 130, 246, 0.25));
+  border: 1px solid rgba(139, 92, 246, 0.5);
+  color: #c084fc;
+}
+
+.nav-link-badge.pro {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(239, 68, 68, 0.25));
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  color: #fbbf24;
+}
 
 /* Right Actions */
 .navbar-actions {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.85rem;
 }
 
 .theme-toggle-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--subtle-borders);
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 50%;
-  background: var(--background);
-  color: var(--text-primary);
+  background: rgba(22, 32, 51, 0.7);
+  color: #cbd5e1;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .theme-toggle-btn:hover {
-  background: var(--primary-blue);
-  color: white;
-  border-color: var(--primary-blue);
+  background: rgba(59, 130, 246, 0.2);
+  color: #fbb03b;
+  border-color: rgba(251, 176, 59, 0.4);
+  transform: rotate(15deg);
 }
 
 /* Desktop Auth */
 .desktop-auth {
   display: flex;
   align-items: center;
-  gap: 1rem;
-}
-
-.user-menu {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.user-name {
-  color: var(--text-primary);
-  font-weight: 500;
-}
-
-.logout-btn, .login-btn {
-  padding: 0.35rem 1rem;
-  border-radius: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border: 1px solid var(--subtle-borders);
-}
-
-.logout-btn {
-  background: transparent;
-  color: var(--text-primary);
-  border: 1px solid var(--subtle-borders);
-}
-
-.logout-btn:hover {
-  background: #ef4444;
-  color: white;
-  border-color: #ef4444;
+  gap: 0.75rem;
 }
 
 .login-btn {
-  border: 1px solid var(--subtle-borders);
+  padding: 0.45rem 1.15rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, #0c53a0 0%, #1e40af 100%);
+  color: #ffffff;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 10px rgba(12, 83, 160, 0.35);
 }
 
 .login-btn:hover {
-  background: var(--primary-blue);
-  color: white;
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+  border-color: #fbb03b;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(251, 176, 59, 0.3);
 }
 
-/* Mobile Menu Button */
+.profile-icon-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 9999px;
+  background: rgba(22, 32, 51, 0.8);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.profile-icon-btn:hover {
+  background: rgba(12, 83, 160, 0.4);
+  border-color: #fbb03b;
+}
+
+.profile-name-snippet {
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Mobile Menu Hamburger Button */
 .mobile-menu-btn {
   display: none;
   background: none;
   border: none;
-  color: var(--text-primary);
+  color: #ffffff;
   cursor: pointer;
   padding: 0.5rem;
   border-radius: 6px;
   transition: all 0.2s ease;
-  position: relative;
   z-index: 1001;
 }
 
 .mobile-menu-btn:hover {
-  background: var(--subtle-borders);
-  color: var(--primary-blue);
+  background: rgba(255, 255, 255, 0.1);
 }
 
-/* Mobile Menu Overlay */
+/* Mobile Backdrop Overlay */
 .mobile-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
   z-index: 999;
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -156,21 +266,19 @@
   opacity: 1;
 }
 
-/* Mobile Menu with slide animation */
+/* Mobile Slide-out Menu */
 .mobile-menu {
   position: fixed;
   top: 0;
-  right: -300px;
+  right: -320px;
   width: 300px;
   height: 100vh;
-  background: var(--background);
-  border-left: 1px solid var(--subtle-borders);
-  box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+  background: #0b101b;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.6);
   z-index: 1000;
-  padding: 1rem;
-  padding-top: 2rem;
-  overflow-y: hidden;
-  transition: right 0.3s ease;
+  padding: 1.5rem;
+  transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
 }
@@ -179,196 +287,128 @@
   right: 0;
 }
 
-/* Mobile Navigation Links */
+.mobile-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mobile-close-btn {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0.35rem;
+  border-radius: 6px;
+}
+
+.mobile-close-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
 .mobile-nav-links {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.4rem;
   flex: 1;
 }
 
 .mobile-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   width: 100%;
-  padding: 0.75rem 1rem;
+  padding: 0.8rem 1rem;
   background: none;
   border: none;
-  text-align: left;
-  color: var(--text-primary);
-  font-weight: 500;
+  color: #cbd5e1;
+  font-weight: 600;
   font-size: 1rem;
-  border-radius: 6px;
+  border-radius: 8px;
+  text-align: left;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.mobile-nav-link:hover {
-  background: var(--subtle-borders);
-  color: var(--primary-blue);
+.mobile-nav-link:hover,
+.mobile-nav-link.active {
+  background: rgba(12, 83, 160, 0.35);
+  color: #ffffff;
 }
 
-/* Mobile Auth Section */
 .mobile-auth {
   margin-top: auto;
-  padding-top: 1rem;
-  border-top: 1px solid var(--subtle-borders);
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .mobile-user-info {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--text-primary);
-  font-weight: 500;
+  color: #e2e8f0;
+  font-weight: 600;
   margin-bottom: 1rem;
-  padding: 0.5rem 0;
 }
 
-/* Mobile Auth Buttons - Side by Side */
 .mobile-auth-buttons {
   display: flex;
   gap: 0.75rem;
   width: 100%;
 }
 
-.mobile-dashboard-btn, 
-.mobile-logout-btn, 
+.mobile-dashboard-btn,
+.mobile-logout-btn,
 .mobile-login-btn {
   flex: 1;
-  padding: 0.6rem 1rem;
-  border-radius: 6px;
-  font-weight: 500;
-  font-size: 0.9rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.92rem;
   cursor: pointer;
-  transition: all 0.2s ease;
   border: none;
   text-align: center;
 }
 
-.mobile-dashboard-btn {
-  background: var(--primary-blue);
-  color: white;
-}
-
-.mobile-dashboard-btn:hover {
-  background: var(--primary-blue-hover);
+.mobile-dashboard-btn,
+.mobile-login-btn {
+  background: linear-gradient(135deg, #0c53a0, #1e40af);
+  color: #ffffff;
 }
 
 .mobile-logout-btn {
-  background: transparent;
-  color: var(--text-primary);
-  border: 1px solid var(--subtle-borders);
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
-.mobile-logout-btn:hover {
-  background: #ef4444;
-  color: white;
-  border-color: #ef4444;
-}
-
-.mobile-login-btn {
-  border: 1px solid var(--subtle-borders);
-  background: var(--primary-blue);
-  color: white;
-}
-
-.mobile-login-btn:hover {
-  background: var(--primary-blue-hover);
-}
-
-/* Profile Icon Button */
-.profile-icon-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--subtle-borders);
-  border-radius: 50%;
-  background: var(--background);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.profile-icon-btn:hover {
-  background: var(--primary-blue);
-  color: white;
-  border-color: var(--primary-blue);
-}
-
-/* Prevent body scroll when mobile menu is open */
-body.mobile-menu-open {
-  overflow: hidden;
-}
-
-/* Responsive Design */
+/* Responsive Queries */
 @media (max-width: 1024px) {
-  .desktop-nav {
-    display: none;
-  }
-
+  .desktop-nav,
   .desktop-auth {
     display: none;
   }
-
   .mobile-menu-btn {
     display: flex;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .navbar {
-    padding: 0 1rem;
+    padding: 0 4%;
   }
-
-  .brand-text {
-    font-size: 1.5rem;
+  .navbar-brand-img {
+    height: 2.15rem;
+    width: 2.15rem;
   }
-
-  .mobile-menu {
-    width: 280px;
-    right: -280px;
+  .navbar-brand-e {
+    font-size: 1.6rem;
   }
-}
-
-@media (max-width: 480px) {
-  .navbar {
-    padding: 0 0.75rem;
-  }
-
-  .brand-text {
-    font-size: 1.3rem;
-  }
-
-  .mobile-menu {
-    width: 100vw;
-    right: -100vw;
-  }
-}
-
-/* Stack buttons only on very tiny screens */
-@media (max-width: 350px) {
-  .mobile-auth-buttons {
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  
-  .mobile-dashboard-btn,
-  .mobile-logout-btn,
-  .mobile-login-btn {
-    flex: none;
-  }
-}
-
-/* Responsive font sizes for the brand */
-@media (max-width: 768px) {
-  .navbar-brand div {
-    font-size: 1.5rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .navbar-brand div {
+  .navbar-brand-skillveda {
     font-size: 1.3rem;
   }
 }

@@ -5,6 +5,7 @@ import GenreFilterNav from './components/OTT/GenreFilterNav';
 import OTTCourseRow from './components/OTT/OTTCourseRow';
 import CoursePreviewModal from './components/OTT/CoursePreviewModal';
 import MentorProfileSlider from './components/Mentors/MentorProfileSlider';
+import AIToolsShowcase from './components/AIToolsShowcase';
 import CombinedSections from './components/CombinedSections';
 import { ottCoursesData } from './components/OTT/ottCoursesData';
 import './components/OTT/OTTHome.css';
@@ -114,6 +115,9 @@ const HomePage = () => {
           />
         )}
 
+        {/* 4. Dedicated AI-Powered Tools Suite Section */}
+        <AIToolsShowcase />
+
         {(activeCategory === 'all' || activeCategory === 'web') && (
           <OTTCourseRow
             title="Full-Stack Web Engineering & Microservices"
@@ -147,14 +151,14 @@ const HomePage = () => {
           />
         )}
 
-        {/* 4. Interactive Mentor Profile Slider */}
+        {/* 5. Interactive Mentor Profile Slider */}
         <MentorProfileSlider />
 
-        {/* 5. AI-Powered Tools & Community Showcase */}
+        {/* 6. Community & Learning Ecosystem */}
         <CombinedSections />
       </main>
 
-      {/* 6. Course Preview Modal */}
+      {/* 7. Course Preview Modal */}
       {selectedPreviewCourse && (
         <CoursePreviewModal
           course={selectedPreviewCourse}
