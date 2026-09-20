@@ -12,6 +12,7 @@ const Navbar = ({ toggleTheme, theme }) => {
   const navLinks = [
     { label: 'Home', url: '/' },
     { label: 'Courses', url: '/courses' },
+    { label: 'Hiring Platform', url: '/hiring-platform' },
     { label: 'AI Tools', url: '/ai-tools' },
     { label: 'Blogs', url: '/blogs' },
     { label: 'Contact', url: '/contact' }

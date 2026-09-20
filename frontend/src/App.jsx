@@ -25,6 +25,7 @@ import BlogViewPage from './pages/BlogPage/BlogViewPage/BlogViewPage';
 import CreateBlogPage from './pages/BlogPage/CreateBlogPage/CreateBlogPage';
 import CombinedSections from './pages/HomePage/components/CombinedSections';
 import ContactPage from './pages/ContactPage/ContactPage'; // Import the new component
+import HiringPlatform from './pages/HiringPlatform/HiringPlatform';
 import './styles/index.css';
 
 
@@ -61,6 +62,7 @@ function App() {
           {/* Core Pages */}
           <Route path="/" element={<Home />} />
           <Route path="/courses" element={<Courses />} />
+          <Route path="/hiring-platform" element={<HiringPlatform />} />
           <Route path="/roadmap/:courseId" element={<Roadmap />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route

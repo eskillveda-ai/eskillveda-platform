@@ -19,6 +19,7 @@ app.add_middleware(
 
 STUDENT_SERVICE_URL = "http://127.0.0.1:8001"
 MENTOR_SERVICE_URL = "http://127.0.0.1:8002"
+HIRING_SERVICE_URL = "http://127.0.0.1:8003"
 
 client = httpx.AsyncClient(timeout=30.0)
 
@@ -29,7 +30,8 @@ def gateway_health():
         "status": "online",
         "routes": {
             "/api/v1/student/*": STUDENT_SERVICE_URL,
-            "/api/v1/mentor/*": MENTOR_SERVICE_URL
+            "/api/v1/mentor/*": MENTOR_SERVICE_URL,
+            "/api/v1/hiring_ai_agent/*": HIRING_SERVICE_URL
         }
     }
 
@@ -72,6 +74,27 @@ async def route_mentor_service(path: str, request: Request):
         return Response(content=resp.content, status_code=resp.status_code, headers=dict(resp.headers))
     except Exception as e:
         return Response(content=f'{{"error": "Mentor service unreachable: {str(e)}"}}', status_code=503, media_type="application/json")
+
+@app.api_route("/api/v1/hiring_ai_agent/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH"])
+@app.api_route("/hiring_ai_agent/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH"])
+async def route_hiring_service(path: str, request: Request):
+    target_url = f"{HIRING_SERVICE_URL}/api/v1/hiring_ai_agent/{path}"
+    headers = dict(request.headers)
+    headers.pop("host", None)
+    content = await request.body()
+    
+    try:
+        req = client.build_request(
+            method=request.method,
+            url=target_url,
+            headers=headers,
+            content=content,
+            params=request.query_params
+        )
+        resp = await client.send(req)
+        return Response(content=resp.content, status_code=resp.status_code, headers=dict(resp.headers))
+    except Exception as e:
+        return Response(content=f'{{"error": "Hiring AI Agent service unreachable: {str(e)}"}}', status_code=503, media_type="application/json")
 
 if __name__ == "__main__":
     uvicorn.run("gateway:app", host="0.0.0.0", port=8000, reload=True)
