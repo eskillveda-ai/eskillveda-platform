@@ -1,6 +1,6 @@
 /* ==========================================================================
    eSkillVeda OTT Learning Platform - Cinema & Streaming Design System
-   Optimized Spacing, High Density Visuals & AI Tools Showcase
+   Optimized Spacing, Mentor Thumbnails, AI Slider & Jobs Section
    ========================================================================== */
 
 :root {
@@ -73,10 +73,10 @@
 .ott-hero-billboard {
   position: relative;
   width: 100%;
-  min-height: 68vh;
+  min-height: 66vh;
   display: flex;
   align-items: flex-end;
-  padding: 0 4% 3rem 4%;
+  padding: 0 4% 2.75rem 4%;
   background-size: cover;
   background-position: center 25%;
   background-repeat: no-repeat;
@@ -85,7 +85,7 @@
 
 @media (max-width: 768px) {
   .ott-hero-billboard {
-    min-height: 58vh;
+    min-height: 56vh;
     padding: 0 4% 2rem 4%;
   }
 }
@@ -118,7 +118,7 @@
   color: var(--ott-yellow);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.75rem;
   backdrop-filter: blur(8px);
   box-shadow: 0 0 16px rgba(251, 176, 59, 0.2);
 }
@@ -131,7 +131,7 @@
 }
 
 .ott-hero-title {
-  font-size: clamp(2rem, 4vw, 3.4rem);
+  font-size: clamp(1.9rem, 3.8vw, 3.2rem);
   font-weight: 900;
   line-height: 1.12;
   margin-bottom: 0.75rem;
@@ -182,7 +182,7 @@
   font-size: 1.02rem;
   line-height: 1.5;
   color: #cbd5e1;
-  margin-bottom: 1.35rem;
+  margin-bottom: 1.25rem;
   max-width: 660px;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
 }
@@ -192,7 +192,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.85rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.35rem;
 }
 
 .ott-btn-play {
@@ -261,7 +261,6 @@
   transform: scale(1.08);
 }
 
-/* Featured Indicators Dots */
 .ott-hero-pagination {
   display: flex;
   align-items: center;
@@ -290,12 +289,12 @@
    ========================================================================== */
 .ott-genre-nav {
   position: sticky;
-  top: var(--navbar-height, 68px);
+  top: var(--navbar-height, 72px);
   z-index: 20;
-  background: rgba(8, 11, 18, 0.92);
+  background: rgba(8, 11, 18, 0.94);
   backdrop-filter: blur(16px);
   padding: 0.65rem 4%;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   margin-bottom: 1.25rem;
 }
 
@@ -315,33 +314,34 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.45rem 1.1rem;
-  background: rgba(22, 32, 51, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.45rem 1.15rem;
+  background: rgba(22, 32, 51, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 9999px;
-  color: var(--ott-text-secondary);
-  font-size: 0.85rem;
-  font-weight: 600;
+  color: #e2e8f0;
+  font-size: 0.88rem;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.2s ease;
 }
 
 .ott-genre-pill:hover {
-  background: rgba(30, 41, 59, 0.9);
+  background: rgba(30, 41, 59, 0.95);
   color: #ffffff;
-  border-color: rgba(251, 176, 59, 0.4);
+  border-color: rgba(251, 176, 59, 0.5);
+  transform: translateY(-1px);
 }
 
 .ott-genre-pill.active {
   background: linear-gradient(135deg, var(--ott-blue-primary), #1e40af);
   color: #ffffff;
   border-color: var(--ott-yellow);
-  box-shadow: 0 0 12px rgba(12, 83, 160, 0.5);
+  box-shadow: 0 0 14px rgba(12, 83, 160, 0.6);
 }
 
 /* ==========================================================================
-   3. OTT COURSE ROWS & SLIDERS - Tight Spacing & Better Density
+   3. OTT COURSE ROWS & CARDS (With Mentor Thumbnail Profile)
    ========================================================================== */
 .ott-course-section {
   position: relative;
@@ -365,7 +365,7 @@
 
 .ott-section-subtitle {
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--ott-yellow);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -383,7 +383,28 @@
 .ott-row-controls {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
+}
+
+.ott-view-all-tools-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.85rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ott-view-all-tools-link:hover {
+  background: var(--ott-blue-primary);
+  color: #ffffff;
+  border-color: var(--ott-yellow);
 }
 
 .ott-arrow-btn {
@@ -422,7 +443,7 @@
 
 .ott-slider-track {
   display: flex;
-  gap: 1.1rem;
+  gap: 1.15rem;
   overflow-x: auto;
   scroll-behavior: smooth;
   padding: 0.4rem 0.2rem 0.9rem 0.2rem;
@@ -433,35 +454,32 @@
   display: none;
 }
 
-/* ==========================================================================
-   4. OTT COURSE CARD (16:9 Cinematic Style)
-   ========================================================================== */
+/* Course Card Wrapper */
 .ott-card-wrapper {
   flex: 0 0 auto;
-  width: 300px;
+  width: 310px;
   position: relative;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), z-index 0.3s;
 }
 
 @media (max-width: 640px) {
   .ott-card-wrapper {
-    width: 260px;
+    width: 270px;
   }
 }
 
 .ott-card-wrapper.with-rank {
   display: flex;
   align-items: center;
-  width: 360px;
+  width: 370px;
 }
 
 @media (max-width: 640px) {
   .ott-card-wrapper.with-rank {
-    width: 310px;
+    width: 320px;
   }
 }
 
-/* Big Top 10 Rank Number */
 .ott-rank-number {
   font-size: 6.8rem;
   font-weight: 900;
@@ -517,40 +535,58 @@
 .ott-card-gradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(8, 11, 18, 0.1) 0%, rgba(8, 11, 18, 0.9) 100%);
+  background: linear-gradient(180deg, rgba(8, 11, 18, 0.1) 0%, rgba(8, 11, 18, 0.85) 100%);
 }
 
-.ott-play-overlay {
+/* Mentor Profile Badge inside Thumbnail */
+.ott-thumbnail-mentor-pill {
   position: absolute;
-  inset: 0;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  opacity: 0;
-  background: rgba(8, 11, 18, 0.4);
-  transition: opacity 0.25s ease;
+  gap: 0.5rem;
+  padding: 0.3rem 0.65rem;
+  background: rgba(11, 17, 32, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(251, 176, 59, 0.4);
+  border-radius: 9999px;
+  z-index: 2;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
 }
 
-.ott-course-card:hover .ott-play-overlay {
-  opacity: 1;
-}
-
-.ott-play-circle {
-  width: 48px;
-  height: 48px;
+.ott-thumbnail-mentor-avatar {
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: var(--ott-yellow);
-  color: #080b12;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 18px var(--ott-yellow-glow);
-  transform: scale(0.85);
-  transition: transform 0.2s ease;
+  object-fit: cover;
+  border: 1.5px solid var(--ott-yellow);
+  flex-shrink: 0;
 }
 
-.ott-course-card:hover .ott-play-circle {
-  transform: scale(1);
+.ott-thumbnail-mentor-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ott-thumbnail-mentor-name {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ott-thumbnail-mentor-company {
+  font-size: 0.68rem;
+  color: var(--ott-yellow);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Badges on Card Media */
@@ -595,6 +631,41 @@
 .ott-price-pill.paid {
   background: rgba(251, 176, 59, 0.9);
   color: #080b12;
+}
+
+/* Play Overlay */
+.ott-play-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  background: rgba(8, 11, 18, 0.4);
+  transition: opacity 0.25s ease;
+  z-index: 3;
+}
+
+.ott-course-card:hover .ott-play-overlay {
+  opacity: 1;
+}
+
+.ott-play-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--ott-yellow);
+  color: #080b12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 16px var(--ott-yellow-glow);
+  transform: scale(0.85);
+  transition: transform 0.2s ease;
+}
+
+.ott-course-card:hover .ott-play-circle {
+  transform: scale(1);
 }
 
 /* Card Body Content */
@@ -646,7 +717,7 @@
   color: #cbd5e1;
 }
 
-/* Card Footer / Action Buttons */
+/* Card Footer Actions */
 .ott-card-footer {
   display: flex;
   align-items: center;
@@ -693,14 +764,14 @@
 }
 
 /* ==========================================================================
-   5. AI TOOLS SHOWCASE (Dedicated Home Page Section)
+   4. AI TOOLS SLIDER SECTION (Horizontal Slider)
    ========================================================================== */
-.ott-ai-tools-showcase {
+.ott-ai-tools-section {
   position: relative;
   z-index: 2;
-  margin: 1rem 0 2.25rem 0;
-  padding: 1.5rem 0;
-  background: linear-gradient(180deg, rgba(12, 83, 160, 0.06) 0%, rgba(8, 11, 18, 0) 100%);
+  margin: 1.25rem 0 2rem 0;
+  padding: 1.25rem 0;
+  background: linear-gradient(180deg, rgba(12, 83, 160, 0.07) 0%, rgba(8, 11, 18, 0) 100%);
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -709,76 +780,41 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.3rem 0.85rem;
+  padding: 0.25rem 0.8rem;
   background: rgba(245, 158, 11, 0.15);
   border: 1px solid rgba(245, 158, 11, 0.35);
   border-radius: 9999px;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 800;
   color: #fbbf24;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.25rem;
 }
 
-.ott-ai-section-desc {
-  font-size: 0.92rem;
-  color: var(--ott-text-secondary);
-  max-width: 720px;
-  margin-top: 0.25rem;
-  line-height: 1.45;
-}
-
-.ott-view-all-tools-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 1.15rem;
-  background: rgba(22, 32, 51, 0.85);
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  border-radius: 8px;
-  color: #ffffff;
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  white-space: nowrap;
-}
-
-.ott-view-all-tools-btn:hover {
-  background: linear-gradient(135deg, var(--ott-blue-primary), #1e40af);
-  border-color: var(--ott-yellow);
-  transform: translateX(3px);
-}
-
-.ott-ai-tools-grid-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 1.15rem;
-  padding: 0 4%;
-}
-
-@media (max-width: 640px) {
-  .ott-ai-tools-grid-container {
-    grid-template-columns: 1fr;
-  }
-}
-
-.ott-ai-tool-card {
-  position: relative;
+.ott-ai-slider-card {
+  flex: 0 0 auto;
+  width: 320px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 1.2rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   cursor: pointer;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   backdrop-filter: blur(10px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
-.ott-ai-tool-card:hover {
+@media (max-width: 640px) {
+  .ott-ai-slider-card {
+    width: 280px;
+    padding: 1rem;
+  }
+}
+
+.ott-ai-slider-card:hover {
   transform: translateY(-5px);
   border-color: var(--tool-border-glow, rgba(251, 176, 59, 0.5));
   box-shadow: 0 16px 35px rgba(0, 0, 0, 0.5), 0 0 20px var(--tool-border-glow, rgba(251, 176, 59, 0.2));
@@ -788,24 +824,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.75rem;
 }
 
 .ott-ai-icon-box {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 10px;
   border: 1px solid;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.ott-ai-badge-group {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
 }
 
 .ott-ai-badge {
@@ -830,36 +860,36 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   display: block;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.2rem;
 }
 
 .ott-ai-title {
-  font-size: 1.12rem;
+  font-size: 1.08rem;
   font-weight: 800;
   color: #ffffff;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.35rem;
   line-height: 1.3;
 }
 
 .ott-ai-tagline {
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   color: #cbd5e1;
-  line-height: 1.45;
-  margin-bottom: 0.85rem;
+  line-height: 1.4;
+  margin-bottom: 0.75rem;
 }
 
 .ott-ai-capabilities {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  margin-bottom: 1rem;
+  gap: 0.3rem;
+  margin-bottom: 0.85rem;
 }
 
 .ott-ai-cap-item {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.8rem;
+  gap: 0.4rem;
+  font-size: 0.78rem;
   color: #e2e8f0;
 }
 
@@ -868,12 +898,12 @@
   align-items: center;
   justify-content: space-between;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-top: 0.75rem;
+  padding-top: 0.65rem;
   margin-top: auto;
 }
 
 .ott-ai-stat-text {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 600;
   color: var(--ott-text-muted);
 }
@@ -888,9 +918,172 @@
   transition: transform 0.2s ease;
 }
 
-.ott-ai-tool-card:hover .ott-ai-launch-btn {
+.ott-ai-slider-card:hover .ott-ai-launch-btn {
   color: var(--ott-yellow);
   transform: translateX(3px);
+}
+
+/* ==========================================================================
+   5. FEATURED JOBS SECTION (Home Page)
+   ========================================================================== */
+.ott-jobs-section {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 2.25rem;
+  padding: 1.25rem 0;
+  background: linear-gradient(180deg, rgba(8, 11, 18, 0) 0%, rgba(12, 83, 160, 0.05) 50%, rgba(8, 11, 18, 0) 100%);
+}
+
+.ott-jobs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+@media (max-width: 868px) {
+  .ott-jobs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ott-job-card {
+  background: rgba(15, 22, 36, 0.8);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: 12px;
+  padding: 1.15rem;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ott-job-card:hover {
+  border-color: var(--ott-yellow);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 16px rgba(251, 176, 59, 0.2);
+}
+
+.ott-job-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.ott-job-company-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ott-job-logo {
+  font-size: 1.6rem;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ott-job-role {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.ott-job-company-name {
+  font-size: 0.8rem;
+  color: var(--ott-text-secondary);
+}
+
+.ott-job-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.18rem 0.55rem;
+  border-radius: 9999px;
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.ott-job-badge.urgent {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.ott-job-badge.direct-interview {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+.ott-job-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  margin-bottom: 0.75rem;
+}
+
+.ott-job-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ott-job-meta-item.package {
+  font-weight: 800;
+  color: #4ade80;
+}
+
+.ott-job-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.ott-job-tag-pill {
+  padding: 0.12rem 0.5rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+
+.ott-job-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.65rem;
+}
+
+.ott-job-posted-time {
+  font-size: 0.74rem;
+  color: var(--ott-text-muted);
+}
+
+.ott-job-apply-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ott-yellow);
 }
 
 /* ==========================================================================
@@ -928,7 +1121,6 @@
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgba(251, 176, 59, 0.25);
 }
 
-/* Avatar Ring */
 .ott-mentor-avatar-wrap {
   position: relative;
   width: 84px;
@@ -1096,7 +1288,6 @@
   transform: scale(1.1);
 }
 
-/* Modal Hero Preview */
 .ott-modal-hero {
   position: relative;
   width: 100%;
@@ -1319,4 +1510,3 @@
   color: var(--ott-text-secondary);
   margin: 0;
 }
-

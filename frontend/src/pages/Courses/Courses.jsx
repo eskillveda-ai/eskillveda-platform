@@ -1,235 +1,74 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { BookOpen, Cpu, Database, Search } from "lucide-react";
+import { 
+  BookOpen, 
+  Search, 
+  Sparkles, 
+  Star, 
+  Clock, 
+  Check, 
+  Play, 
+  Info, 
+  Filter, 
+  SlidersHorizontal, 
+  Layers, 
+  GraduationCap, 
+  Cpu, 
+  Globe, 
+  Cloud, 
+  Palette, 
+  Database 
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
-// eslint-disable-next-line no-unused-vars
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { ottCoursesData, ottCategories } from "../HomePage/components/OTT/ottCoursesData";
+import CoursePreviewModal from "../HomePage/components/OTT/CoursePreviewModal";
 import "./Courses.css";
+import toast from "react-hot-toast";
 
-// --- DATA ---
-const coursesData = [
-  {
-    id: "rag-for-beginners",
-    title: "RAG for Beginners",
-    skills: ["Vector Databases", "Embeddings", "Python", "LLMs", "Data Chunking"],
-    category: "Data & AI",
-    status: "Active",
-    duration: "8 weeks",
-    level: "Beginner",
-    price: 0,
-    instructor: "Aarav Patel",
-  },
-  {
-    id: "react-development",
-    title: "React Development",
-    skills: ["React", "Hooks", "State Management", "Routing"],
-    category: "Web Development",
-    status: "Active",
-    duration: "10 weeks",
-    level: "Intermediate",
-    price: 1499,
-    instructor: "Priya Malhotra",
-  },
-  {
-    id: "javascript-mastery",
-    title: "JavaScript Mastery",
-    skills: ["ES6+", "Asynchronous", "DOM", "Performance"],
-    category: "Programming",
-    status: "Active",
-    duration: "12 weeks",
-    level: "Advanced",
-    price: 1299,
-    instructor: "Karan Singh",
-  },
-  {
-    id: "ui-ux-design-basics",
-    title: "UI/UX Design Basics",
-    skills: ["Figma", "Wireframing", "User Research", "Prototyping"],
-    category: "Design",
-    status: "Active",
-    duration: "6 weeks",
-    level: "Beginner",
-    price: 0,
-    instructor: "Nisha Rao",
-  },
-];
-
-// --- HELPER FUNCTION ---
-function getCourseIcon(category) {
-  switch (category) {
-    case "Artificial Intelligence":
-      return Cpu;
-    case "Data & AI":
-      return Database;
-    default:
-      return BookOpen;
-  }
-}
-
-// --- COURSE CARD COMPONENT ---
-const CourseCard = ({ course, isEnrolled, onEnroll, onViewRoadmap }) => {
-  const Icon = getCourseIcon(course.category);
-  const isComingSoon = course.status === "Coming Soon";
-
-  return (
-    <motion.div
-      className="course-card"
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.2 }}
-      aria-label={`Course: ${course.title}`}
-    >
-      <div className="course-card-content">
-        <div className="course-card-header">
-          <div className="course-card-icon">
-            <Icon size={24} aria-hidden="true" />
-          </div>
-          <div>
-            <h3 className="course-card-title">{course.title}</h3>
-            <p className="course-card-details">
-              {course.duration} • {course.level}
-            </p>
-          </div>
-        </div>
-
-        <div className="course-card-meta">
-          <span className={`course-status-badge ${course.status === "Coming Soon" ? "coming-soon" : "active"}`}>
-            {course.status}
-          </span>
-          <span className={`price-badge ${course.price > 0 ? "paid" : "free"}`}>
-            {course.price > 0 ? `Paid • ₹${course.price}` : "Free"}
-          </span>
-        </div>
-
-        <div className="course-card-info">
-          <div className="course-skills">
-            {course.skills.map((skill, index) => (
-              <span key={`${course.id}-skill-${index}`} className="course-skill-pill">
-                {skill}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="course-card-actions">
-        <button
-          className="course-secondary-btn"
-          onClick={(e) => {
-            e.stopPropagation();
-            onViewRoadmap(course);
-          }}
-          type="button"
-        >
-          View Syllabus
-        </button>
-
-        <button
-          className={`course-enroll-btn ${isComingSoon ? "disabled" : ""}`}
-          disabled={isComingSoon}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (!isComingSoon) onEnroll(course);
-          }}
-          aria-disabled={isComingSoon}
-          type="button"
-        >
-          {isComingSoon
-            ? "Coming Soon"
-            : isEnrolled
-            ? "Continue Learning"
-            : course.price > 0
-            ? `Pay ₹${course.price}`
-            : "Enroll Now"}
-        </button>
-      </div>
-    </motion.div>
-  );
+const categoryIcons = {
+  all: Layers,
+  ai: Cpu,
+  web: Globe,
+  cloud: Cloud,
+  design: Palette,
+  programming: Database,
+  data: Database
 };
 
-// --- MAIN COURSES COMPONENT ---
 const Courses = () => {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [activeFilter, setActiveFilter] = useState("All");
-  const [courses] = useState(() => {
-    const saved = localStorage.getItem('eskillveda_courses');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        const combined = [...coursesData];
-        parsed.forEach(c => {
-          if (!combined.some(sc => sc.id === c.id)) {
-            combined.push(c);
-          }
-        });
-        return combined;
-      } catch (e) {
-        console.error("Error loading courses:", e);
-      }
-    }
-    return coursesData;
-  });
-  const [enrolledCourseIds, setEnrolledCourseIds] = useState([]);
-  const [notification, setNotification] = useState(null);
-  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
-  const [selectedCourse, setSelectedCourse] = useState(null);
-  const [paymentMethod, setPaymentMethod] = useState("credit_card");
-  const [paymentInfo, setPaymentInfo] = useState({
-    cardName: "",
-    cardNumber: "",
-    expiry: "",
-    cvv: "",
-    upiId: "",
-  });
-  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
-  const [paymentError, setPaymentError] = useState(null);
   const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedLevel, setSelectedLevel] = useState("all");
+  const [selectedPrice, setSelectedPrice] = useState("all");
+  const [sortBy, setSortBy] = useState("trending");
+  const [selectedPreviewCourse, setSelectedPreviewCourse] = useState(null);
+  const [enrolledCourseIds, setEnrolledCourseIds] = useState([]);
 
+  // Load enrolled courses from localStorage
   useEffect(() => {
-    const saved = localStorage.getItem('enrolledCourses');
+    const saved = localStorage.getItem("enrolledCourses");
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        setEnrolledCourseIds(parsed.map((course) => course.id));
+        setEnrolledCourseIds(parsed.map((c) => c.id));
       } catch (e) {
-        console.error('Error reading enrolled courses:', e);
+        console.error("Error loading enrolled courses:", e);
       }
     }
   }, []);
 
-  useEffect(() => {
-    if (!notification) return;
-    const timer = setTimeout(() => setNotification(null), 2800);
-    return () => clearTimeout(timer);
-  }, [notification]);
-
-  const filteredCourses = useMemo(() => {
-    const normalized = searchTerm.trim().toLowerCase();
-    return courses
-      .filter((course) => {
-        if (activeFilter === "Paid") return course.price > 0;
-        if (activeFilter === "Free") return !course.price;
-        return true;
-      })
-      .filter((course) => {
-        if (!normalized) return true;
-        return (
-          course.title.toLowerCase().includes(normalized) ||
-          course.category.toLowerCase().includes(normalized) ||
-          course.skills.some((skill) => skill.toLowerCase().includes(normalized))
-        );
-      });
-  }, [searchTerm, courses, activeFilter]);
-
-  const enrollCourse = (course) => {
-    const saved = localStorage.getItem('enrolledCourses');
+  const handleEnrollCourse = (course) => {
+    const saved = localStorage.getItem("enrolledCourses");
     let enrolled = [];
     try {
-      enrolled = JSON.parse(saved || '[]');
+      enrolled = JSON.parse(saved || "[]");
     } catch (e) {
-      console.error('Error parsing enrolledCourses:', e);
+      console.error("Error parsing enrolledCourses:", e);
     }
 
     if (enrolled.some((item) => item.id === course.id)) {
-      setNotification(`Already enrolled in ${course.title}.`);
+      toast.success(`Resuming ${course.title}...`);
       navigate(`/roadmap/${course.id}`);
       return;
     }
@@ -237,7 +76,7 @@ const Courses = () => {
     const newEnrollment = {
       id: course.id,
       title: course.title,
-      instructor: course.instructor || 'eSkillVeda Mentor',
+      instructor: course.instructor?.name || "eSkillVeda Mentor",
       progress: 0,
       duration: course.duration,
       skills: course.skills,
@@ -245,264 +84,347 @@ const Courses = () => {
     };
 
     const updated = [...enrolled, newEnrollment];
-    localStorage.setItem('enrolledCourses', JSON.stringify(updated));
+    localStorage.setItem("enrolledCourses", JSON.stringify(updated));
     setEnrolledCourseIds(updated.map((item) => item.id));
-    setNotification(`You are now enrolled in ${course.title}.`);
+    toast.success(`Enrolled in ${course.title}!`);
     navigate(`/roadmap/${course.id}`);
   };
 
-  const openPaymentModal = (course) => {
-    setSelectedCourse(course);
-    setPaymentModalOpen(true);
-    setPaymentMethod('credit_card');
-    setPaymentInfo({ cardName: '', cardNumber: '', expiry: '', cvv: '', upiId: '' });
-    setPaymentError(null);
-  };
+  // Filtered and Sorted Courses
+  const filteredCourses = useMemo(() => {
+    return ottCoursesData.filter((course) => {
+      // Search filter
+      const matchesSearch =
+        course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        course.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        course.skills.some((s) => s.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (course.instructor?.name && course.instructor.name.toLowerCase().includes(searchQuery.toLowerCase()));
 
-  const closePaymentModal = () => {
-    setPaymentModalOpen(false);
-    setSelectedCourse(null);
-    setPaymentError(null);
-  };
+      // Category filter
+      let matchesCategory = true;
+      if (selectedCategory !== "all") {
+        if (selectedCategory === "trending") matchesCategory = Boolean(course.rank);
+        else if (selectedCategory === "ai") matchesCategory = course.category === "AI & Machine Learning";
+        else if (selectedCategory === "web") matchesCategory = course.category === "Web Development" || course.category === "Programming";
+        else if (selectedCategory === "cloud") matchesCategory = course.category === "Cloud & DevOps";
+        else if (selectedCategory === "design") matchesCategory = course.category === "Design";
+        else if (selectedCategory === "data") matchesCategory = course.category === "Data Science" || course.category === "Data & AI";
+      }
 
-  const validatePayment = () => {
-    if (!selectedCourse) return false;
-    if (paymentMethod === 'upi') {
-      return paymentInfo.upiId.trim().length > 0;
-    }
+      // Level filter
+      let matchesLevel = true;
+      if (selectedLevel !== "all") {
+        matchesLevel = course.level.toLowerCase().includes(selectedLevel.toLowerCase());
+      }
 
-    return (
-      paymentInfo.cardName.trim().length > 0 &&
-      paymentInfo.cardNumber.replace(/\s+/g, '').length >= 12 &&
-      paymentInfo.expiry.trim().length > 0 &&
-      paymentInfo.cvv.replace(/\s+/g, '').length >= 3
-    );
-  };
+      // Price filter
+      let matchesPrice = true;
+      if (selectedPrice === "free") matchesPrice = course.price === 0;
+      if (selectedPrice === "paid") matchesPrice = course.price > 0;
 
-  const processPayment = () => {
-    if (!selectedCourse) return;
-    if (!validatePayment()) {
-      setPaymentError('Please fill in all required payment details.');
-      return;
-    }
-
-    setPaymentError(null);
-    setIsProcessingPayment(true);
-
-    window.setTimeout(() => {
-      const payments = JSON.parse(localStorage.getItem('coursePayments') || '[]');
-      payments.push({
-        courseId: selectedCourse.id,
-        title: selectedCourse.title,
-        method:
-          paymentMethod === 'upi'
-            ? 'UPI'
-            : paymentMethod === 'debit_card'
-            ? 'Debit Card'
-            : 'Credit Card',
-        amount: selectedCourse.price,
-        date: new Date().toISOString(),
-      });
-      localStorage.setItem('coursePayments', JSON.stringify(payments));
-      enrollCourse(selectedCourse);
-      setIsProcessingPayment(false);
-      closePaymentModal();
-    }, 900);
-  };
-
-  const handleCourseAction = (course) => {
-    if (enrolledCourseIds.includes(course.id)) {
-      navigate(`/roadmap/${course.id}`);
-      return;
-    }
-
-    if (course.price > 0) {
-      openPaymentModal(course);
-      return;
-    }
-
-    enrollCourse(course);
-  };
+      return matchesSearch && matchesCategory && matchesLevel && matchesPrice;
+    }).sort((a, b) => {
+      if (sortBy === "trending") return (a.rank || 99) - (b.rank || 99);
+      if (sortBy === "rating") return b.rating - a.rating;
+      if (sortBy === "price-low") return a.price - b.price;
+      if (sortBy === "price-high") return b.price - a.price;
+      return 0;
+    });
+  }, [searchQuery, selectedCategory, selectedLevel, selectedPrice, sortBy]);
 
   return (
-    <>
-      {paymentModalOpen && selectedCourse && (
-        <div className="payment-modal-overlay" role="dialog" aria-modal="true">
-          <div className="payment-modal">
-            <div className="payment-modal-header">
-              <div>
-                <p className="payment-modal-label">Secure Payment</p>
-                <h2>Complete payment for {selectedCourse.title}</h2>
-              </div>
-              <button className="payment-modal-close" onClick={closePaymentModal} aria-label="Close payment modal">
-                ×
-              </button>
-            </div>
+    <div className="courses-page-container">
+      {/* Ambient background glows */}
+      <div className="courses-ambient-glow glow-1"></div>
+      <div className="courses-ambient-glow glow-2"></div>
 
-            <div className="payment-modal-body">
-              <div className="payment-summary-card">
-                <div>
-                  <p className="payment-summary-label">Amount due</p>
-                  <p className="payment-summary-value">₹{selectedCourse.price}</p>
-                </div>
-                <p className="payment-summary-type">Choose a payment method below</p>
-              </div>
-
-              <div className="payment-method-options">
-                {[
-                  { value: 'credit_card', label: 'Credit Card' },
-                  { value: 'debit_card', label: 'Debit Card' },
-                  { value: 'upi', label: 'UPI' },
-                ].map((method) => (
-                  <button
-                    key={method.value}
-                    type="button"
-                    className={`payment-method-pill ${paymentMethod === method.value ? 'selected' : ''}`}
-                    onClick={() => {
-                      setPaymentMethod(method.value);
-                      setPaymentError(null);
-                    }}
-                  >
-                    {method.label}
-                  </button>
-                ))}
-              </div>
-
-              {paymentMethod !== 'upi' ? (
-                <div className="payment-fields-grid">
-                  <label>
-                    Cardholder name
-                    <input
-                      type="text"
-                      value={paymentInfo.cardName}
-                      onChange={(e) => setPaymentInfo({ ...paymentInfo, cardName: e.target.value })}
-                      placeholder="Name on card"
-                    />
-                  </label>
-                  <label>
-                    Card number
-                    <input
-                      type="text"
-                      value={paymentInfo.cardNumber}
-                      onChange={(e) => setPaymentInfo({ ...paymentInfo, cardNumber: e.target.value })}
-                      placeholder="1234 5678 9012 3456"
-                    />
-                  </label>
-                  <label>
-                    Expiry date
-                    <input
-                      type="text"
-                      value={paymentInfo.expiry}
-                      onChange={(e) => setPaymentInfo({ ...paymentInfo, expiry: e.target.value })}
-                      placeholder="MM/YY"
-                    />
-                  </label>
-                  <label>
-                    CVV
-                    <input
-                      type="password"
-                      value={paymentInfo.cvv}
-                      onChange={(e) => setPaymentInfo({ ...paymentInfo, cvv: e.target.value })}
-                      placeholder="123"
-                    />
-                  </label>
-                </div>
-              ) : (
-                <div className="payment-fields-grid">
-                  <label>
-                    UPI ID
-                    <input
-                      type="text"
-                      value={paymentInfo.upiId}
-                      onChange={(e) => setPaymentInfo({ ...paymentInfo, upiId: e.target.value })}
-                      placeholder="example@bank"
-                    />
-                  </label>
-                </div>
-              )}
-
-              {paymentError && <div className="payment-error">{paymentError}</div>}
-
-              <div className="payment-action-row">
-                <button className="payment-cancel-btn" onClick={closePaymentModal} type="button">
-                  Cancel
-                </button>
-                <button
-                  className="payment-submit-btn"
-                  onClick={processPayment}
-                  type="button"
-                  disabled={isProcessingPayment}
-                >
-                  {isProcessingPayment ? 'Processing...' : `Pay ₹${selectedCourse.price} & Enroll`}
-                </button>
-              </div>
-            </div>
+      {/* Catalog Hero Section */}
+      <section className="courses-hero-section">
+        <div className="courses-hero-content">
+          <div className="courses-hero-pill">
+            <Sparkles size={14} className="text-amber-400" />
+            <span>Curated Masterclasses & Roadmaps</span>
           </div>
-        </div>
-      )}
 
-      <div className="courses-page">
-        {notification && (
-          <div className="courses-notification" role="status">
-            {notification}
-          </div>
-        )}
-
-      <div className="courses-left-column">
-        <div className="courses-header">
-          <h1 className="courses-title">Courses</h1>
-          <p className="courses-subtitle">
-            Master the future of technology with our specialized curriculum.
+          <h1 className="courses-hero-title">
+            Industry-Led Tech Masterclasses
+          </h1>
+          <p className="courses-hero-subtitle">
+            Hands-on curriculum crafted by senior tech architects. Master Generative AI, Full-Stack Next.js, Cloud Kubernetes, System Design, and Product UI/UX.
           </p>
+
+          {/* Search Bar */}
+          <div className="courses-search-wrapper">
+            <Search size={20} className="courses-search-icon" />
+            <input
+              type="text"
+              placeholder="Search by topic, skill (e.g. LangChain, React 19, Docker), or mentor..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="courses-search-input"
+            />
+            {searchQuery && (
+              <button 
+                className="courses-search-clear"
+                onClick={() => setSearchQuery("")}
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Filter and Control Bar */}
+      <section className="courses-filter-bar">
+        {/* Category Pills */}
+        <div className="courses-category-pills">
+          {ottCategories.map((cat) => {
+            const IconComponent = categoryIcons[cat.id] || Layers;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                className={`courses-cat-btn ${selectedCategory === cat.id ? "active" : ""}`}
+                onClick={() => setSelectedCategory(cat.id)}
+              >
+                <IconComponent size={15} />
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="courses-filters">
-          {['All', 'Free', 'Paid'].map((type) => (
-            <button
-              key={type}
-              type="button"
-              className={`filter-pill ${activeFilter === type ? 'active' : ''}`}
-              onClick={() => setActiveFilter(type)}
+        {/* Secondary Filter Controls */}
+        <div className="courses-secondary-controls">
+          <div className="courses-select-wrapper">
+            <Filter size={14} />
+            <select
+              value={selectedLevel}
+              onChange={(e) => setSelectedLevel(e.target.value)}
+              className="courses-select"
             >
-              {type}
+              <option value="all">All Levels</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+
+          <div className="courses-select-wrapper">
+            <select
+              value={selectedPrice}
+              onChange={(e) => setSelectedPrice(e.target.value)}
+              className="courses-select"
+            >
+              <option value="all">All Pricing</option>
+              <option value="free">100% Free</option>
+              <option value="paid">Premium Paid</option>
+            </select>
+          </div>
+
+          <div className="courses-select-wrapper">
+            <SlidersHorizontal size={14} />
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="courses-select"
+            >
+              <option value="trending">Sort: Trending</option>
+              <option value="rating">Sort: Top Rated</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      {/* Courses Catalog Grid */}
+      <main className="courses-grid-section">
+        <div className="courses-results-meta">
+          <span>Showing <strong>{filteredCourses.length}</strong> masterclasses</span>
+          {selectedCategory !== "all" && (
+            <button 
+              className="courses-reset-filter-btn"
+              onClick={() => {
+                setSelectedCategory("all");
+                setSelectedLevel("all");
+                setSelectedPrice("all");
+                setSearchQuery("");
+              }}
+            >
+              Reset all filters
             </button>
-          ))}
-        </div>
-
-        <div className="search-container">
-          <Search className="search-icon" size={20} aria-hidden="true" />
-          <input
-            type="text"
-            placeholder="Search courses, skills, or categories..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="courses-search"
-            aria-label="Search courses"
-          />
-        </div>
-      </div>
-
-      <div className="courses-right-column">
-        <div className="courses-list">
-          {filteredCourses.length > 0 ? (
-            filteredCourses.map((course) => (
-              <CourseCard
-                key={course.id}
-                course={course}
-                isEnrolled={enrolledCourseIds.includes(course.id)}
-                onEnroll={handleCourseAction}
-                onViewRoadmap={(course) => navigate(`/roadmap/${course.id}`)}
-              />
-            ))
-          ) : (
-            <div className="courses-empty" role="status">
-              No courses found matching "{searchTerm}".
-            </div>
           )}
         </div>
-      </div>
+
+        {filteredCourses.length > 0 ? (
+          <div className="courses-catalog-grid">
+            {filteredCourses.map((course) => {
+              const isEnrolled = enrolledCourseIds.includes(course.id);
+              return (
+                <div
+                  key={course.id}
+                  className="course-card-premium"
+                  onClick={() => setSelectedPreviewCourse(course)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedPreviewCourse(course);
+                    }
+                  }}
+                >
+                  {/* Thumbnail Media */}
+                  <div className="course-card-media-wrap">
+                    <img
+                      src={course.thumbnail}
+                      alt={course.title}
+                      className="course-card-thumbnail"
+                      loading="lazy"
+                    />
+                    <div className="course-card-overlay"></div>
+
+                    {/* Top Badges */}
+                    <div className="course-card-top-badges">
+                      <span className="course-badge-brand">
+                        <img src="/logo.png" alt="eSkillVeda" style={{ width: "12px", height: "12px" }} />
+                        {course.badge || "Masterclass"}
+                      </span>
+
+                      <span className={`course-badge-price ${course.price > 0 ? "paid" : "free"}`}>
+                        {course.price > 0 ? `₹${course.price}` : "Free"}
+                      </span>
+                    </div>
+
+                    {/* Mentor Profile Badge inside Thumbnail */}
+                    {course.instructor && (
+                      <div className="course-thumbnail-mentor-pill">
+                        <img
+                          src={course.instructor.image || "/mentors/mentor1.jpg"}
+                          alt={course.instructor.name}
+                          className="course-thumbnail-mentor-avatar"
+                          onError={(e) => {
+                            e.target.src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80";
+                          }}
+                        />
+                        <div className="course-thumbnail-mentor-meta">
+                          <span className="course-thumbnail-mentor-name">{course.instructor.name}</span>
+                          <span className="course-thumbnail-mentor-company">{course.instructor.company || "Industry Lead"}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Play Hover Circle */}
+                    <div className="course-card-play-hover">
+                      <div className="course-card-play-btn">
+                        <Play size={22} fill="#080b12" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Body Content */}
+                  <div className="course-card-body-content">
+                    <div className="course-card-category-row">
+                      <span className="course-card-cat-label">{course.category}</span>
+                      <div className="course-card-rating">
+                        <Star size={13} fill="#fbbf24" color="#fbbf24" />
+                        <span><strong>{course.rating}</strong> ({course.reviewsCount || "1.2k"})</span>
+                      </div>
+                    </div>
+
+                    <h3 className="course-card-title">{course.title}</h3>
+                    <p className="course-card-desc">{course.description}</p>
+
+                    {/* Meta Specs */}
+                    <div className="course-card-specs">
+                      <div className="course-spec-item">
+                        <Clock size={13} />
+                        <span>{course.duration ? course.duration.split("•")[0] : "8 Weeks"}</span>
+                      </div>
+                      <div className="course-spec-item">
+                        <GraduationCap size={13} />
+                        <span>{course.studentsCount || "10k+"} enrolled</span>
+                      </div>
+                      <span className="course-spec-level">{course.level}</span>
+                    </div>
+
+                    {/* Skills Pills */}
+                    <div className="course-card-skills-row">
+                      {(course.skills || []).slice(0, 3).map((skill, i) => (
+                        <span key={i} className="course-skill-tag">
+                          {skill}
+                        </span>
+                      ))}
+                      {course.skills && course.skills.length > 3 && (
+                        <span className="course-skill-tag more">+{course.skills.length - 3}</span>
+                      )}
+                    </div>
+
+                    {/* Action Footer */}
+                    <div className="course-card-action-footer" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        className="course-action-btn primary"
+                        onClick={() => handleEnrollCourse(course)}
+                      >
+                        {isEnrolled ? (
+                          <>
+                            <Check size={14} /> Resume Course
+                          </>
+                        ) : course.price > 0 ? (
+                          `Enroll for ₹${course.price}`
+                        ) : (
+                          "Start Free Now"
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        className="course-action-btn secondary"
+                        onClick={() => setSelectedPreviewCourse(course)}
+                        title="View Full Curriculum"
+                      >
+                        <Info size={14} /> Syllabus
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="courses-empty-state">
+            <BookOpen size={48} color="#fbb03b" />
+            <h3>No masterclasses found</h3>
+            <p>Try adjusting your search keywords or clearing filters.</p>
+            <button
+              className="courses-cat-btn active"
+              style={{ marginTop: "1rem" }}
+              onClick={() => {
+                setSearchQuery("");
+                setSelectedCategory("all");
+                setSelectedLevel("all");
+                setSelectedPrice("all");
+              }}
+            >
+              Clear All Filters
+            </button>
+          </div>
+        )}
+      </main>
+
+      {/* Course Preview Modal */}
+      {selectedPreviewCourse && (
+        <CoursePreviewModal
+          course={selectedPreviewCourse}
+          onClose={() => setSelectedPreviewCourse(null)}
+          isEnrolled={enrolledCourseIds.includes(selectedPreviewCourse.id)}
+          onEnroll={handleEnrollCourse}
+        />
+      )}
     </div>
-    </>
   );
 };
 

@@ -5,7 +5,8 @@ import GenreFilterNav from './components/OTT/GenreFilterNav';
 import OTTCourseRow from './components/OTT/OTTCourseRow';
 import CoursePreviewModal from './components/OTT/CoursePreviewModal';
 import MentorProfileSlider from './components/Mentors/MentorProfileSlider';
-import AIToolsShowcase from './components/AIToolsShowcase';
+import AIToolsSlider from './components/AIToolsSlider';
+import FeaturedJobsSection from './components/FeaturedJobsSection';
 import CombinedSections from './components/CombinedSections';
 import { ottCoursesData } from './components/OTT/ottCoursesData';
 import './components/OTT/OTTHome.css';
@@ -90,8 +91,9 @@ const HomePage = () => {
         onSelectCategory={setActiveCategory} 
       />
 
-      {/* 3. Course Rows by Genre */}
+      {/* Main Content Area */}
       <main style={{ position: 'relative', zIndex: 2 }}>
+        {/* 3. Top Masterclasses with Mentor Profiles in Thumbnail */}
         {(activeCategory === 'all' || activeCategory === 'trending') && (
           <OTTCourseRow
             title="Top 10 Trending Masterclasses"
@@ -104,6 +106,12 @@ const HomePage = () => {
           />
         )}
 
+        {/* 4. AI-Powered Tools Slider */}
+        <AIToolsSlider />
+
+        {/* 5. Featured Jobs & Hiring Opportunities */}
+        <FeaturedJobsSection />
+
         {(activeCategory === 'all' || activeCategory === 'ai') && (
           <OTTCourseRow
             title="AI, LLMs & Machine Learning Originals"
@@ -114,9 +122,6 @@ const HomePage = () => {
             onEnroll={handleEnrollCourse}
           />
         )}
-
-        {/* 4. Dedicated AI-Powered Tools Suite Section */}
-        <AIToolsShowcase />
 
         {(activeCategory === 'all' || activeCategory === 'web') && (
           <OTTCourseRow
@@ -151,14 +156,14 @@ const HomePage = () => {
           />
         )}
 
-        {/* 5. Interactive Mentor Profile Slider */}
+        {/* 6. Interactive Mentor Profile Slider */}
         <MentorProfileSlider />
 
-        {/* 6. Community & Learning Ecosystem */}
+        {/* 7. Ecosystem & Community Showcase */}
         <CombinedSections />
       </main>
 
-      {/* 7. Course Preview Modal */}
+      {/* 8. Course Preview Modal */}
       {selectedPreviewCourse && (
         <CoursePreviewModal
           course={selectedPreviewCourse}
