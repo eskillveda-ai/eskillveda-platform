@@ -64,12 +64,23 @@ const CoursePreviewModal = ({ course, onClose, isEnrolled, onEnroll }) => {
               <button 
                 className="ott-btn-play"
                 onClick={() => {
+                  navigate(`/roadmap/${course.id}`);
+                  onClose();
+                }}
+              >
+                🗺️ Open Visual Roadmap
+              </button>
+
+              <button 
+                className="ott-btn-play"
+                style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', border: '1px solid rgba(255,255,255,0.3)' }}
+                onClick={() => {
                   onEnroll(course);
                   onClose();
                 }}
               >
-                <Play size={20} fill="#080b12" />
-                {isEnrolled ? "Continue Learning" : course.price > 0 ? `Enroll for ₹${course.price}` : "Start Free Learning"}
+                <Play size={18} fill="#fff" />
+                {isEnrolled ? "Resume Masterclass" : course.price > 0 ? `Enroll for ₹${course.price}` : "Watch Masterclass"}
               </button>
 
               <button className="ott-btn-icon-round" onClick={handleMyList} title="Add to My List">

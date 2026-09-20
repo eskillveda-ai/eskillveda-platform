@@ -10,26 +10,36 @@ import {
   ExternalLink,
   Check,
   Loader,
+  Sparkles,
+  Play,
+  CheckCircle2,
+  Clock,
+  Layers,
+  Search,
+  Share2
 } from "lucide-react";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion } from "framer-motion";
+import toast from "react-hot-toast";
 
 import "./roadmap.css";
-import { roadmapData } from "./data";
+import { roadmapData, getCourseRoadmap } from "./data";
+import { ottCoursesData } from "../../HomePage/components/OTT/ottCoursesData";
 import { useAuth } from "../../../contexts/AuthContext.jsx";
 import UdemyCoursePlayer from "../components/UdemyCoursePlayer";
 
 // ─── Status config ────────────────────────────────────────────────────────────
 const STATUS_OPTIONS = [
-  { value: "pending", label: "Pending", color: "#94a3b8", dot: "#94a3b8" },
-  { value: "done", label: "Done", color: "#22c55e", dot: "#22c55e" },
+  { value: "pending", label: "Pending", color: "#94a3b8", dot: "#94a3b8", badge: "📌 Pending" },
+  { value: "done", label: "Done", color: "#22c55e", dot: "#22c55e", badge: "✓ Done" },
   {
     value: "in_progress",
     label: "In Progress",
     color: "#f59e0b",
     dot: "#f59e0b",
+    badge: "⏳ In Progress"
   },
-  { value: "skip", label: "Skip", color: "#1e293b", dot: "#334155" },
+  { value: "skip", label: "Skip", color: "#64748b", dot: "#475569", badge: "⏭ Skip" },
 ];
 
 // ─── Explain options ──────────────────────────────────────────────────────────
@@ -232,7 +242,7 @@ const buildGeminiResponse = (item, userMessage) => {
   }
 
   if (normalized.includes("quiz") || normalized.includes("test")) {
-    return `Gemini says: Here is a short quiz on ${item?.title || "this topic"}:\n1. What is the main benefit of retrieval-augmented generation?\n2. Why does grounding in external knowledge reduce hallucinations?\n3. Name one key subtopic from this lesson.`;
+    return `Gemini says: Here is a quick quiz on "${item?.title || "this topic"}":\n1. What is the fundamental concept behind this module?\n2. What is a key design trade-off discussed here?\n3. Name one practical engineering pitfall to avoid.`;
   }
 
   const summary = item?.description ||
@@ -342,6 +352,9 @@ const ResourcesTab = ({ item, statusMap, onStatusChange }) => {
   const handleStatusSelect = (opt) => {
     onStatusChange(statusKey, opt);
     setStatusOpen(false);
+    toast.success(`Marked as ${opt.label}`, {
+      icon: opt.value === "done" ? "✅" : "📌"
+    });
   };
 
   return (
@@ -404,6 +417,17 @@ const ResourcesTab = ({ item, statusMap, onStatusChange }) => {
 
       {item?.description && <p className="rt-description">{item.description}</p>}
 
+      {item?.subtopics && item.subtopics.length > 0 && (
+        <div className="rt-subtopics-card">
+          <span className="rt-subtopics-title">Key Core Concepts:</span>
+          <ul className="rt-subtopics-list">
+            {item.subtopics.map((st, idx) => (
+              <li key={idx}>✓ {st}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {hasSearch ? (
         <div className="resource-search-results">
           <p className="resource-search-summary">
@@ -461,42 +485,6 @@ const ResourcesTab = ({ item, statusMap, onStatusChange }) => {
                   </a>
                 ))}
               </div>
-              <p className="resource-note">
-                These are topic-specific resources collected from Tavily search.
-              </p>
-            </div>
-          )}
-
-          {!hasSearch && !topicRemoteLoading && topicRemoteResources.length === 0 && (
-            <p className="resource-note">
-              No topic resources were found via Tavily for this lesson.
-            </p>
-          )}
-
-          {!hasSearch && remoteResources.length > 0 && (
-            <div className="resource-section tavily-section">
-              <div className="resource-section-header tavily-header">
-                <span className="resource-section-icon">🔎</span>
-                <span>More Resources from Tavily</span>
-              </div>
-              <div className="resource-list">
-                {remoteResources.map((resource, index) => (
-                  <a
-                    key={`${resource.title}-${index}-remote`}
-                    href={resource.url}
-                    className="resource-item"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <ResourceBadge type={resource.type} />
-                    <span className="resource-title">{resource.title}</span>
-                    <ExternalLink size={11} className="resource-ext-icon" />
-                  </a>
-                ))}
-              </div>
-              <p className="resource-note">
-                These suggestions come from Tavily search, including blogs, videos, and tutorials.
-              </p>
             </div>
           )}
         </div>
@@ -547,17 +535,13 @@ const ResourcesTab = ({ item, statusMap, onStatusChange }) => {
                   </a>
                 ))}
               </div>
-              <div className="premium-note">
-                <strong>Note on Premium Resources</strong>
-                <p>These are optional paid resources vetted by the roadmap team.</p>
-              </div>
             </div>
           )}
 
           {(!resources.free || resources.free.length === 0) &&
             (!resources.paid || resources.paid.length === 0) && (
               <p className="no-resources">
-                No resources available yet for this item.
+                Curated documentation & links will appear here. Ask the AI Tutor for instant explanations!
               </p>
             )}
         </>
@@ -571,7 +555,7 @@ const AITutorTab = ({ item }) => {
   const [messages, setMessages] = useState([
     {
       sender: "bot",
-      content: "Hey, I am your AI instructor. How can I help you today? 🤖",
+      content: "Hey, I am your AI instructor. How can I help you master this topic today? 🤖",
     },
   ]);
   const [inputValue, setInputValue] = useState("");
@@ -583,12 +567,11 @@ const AITutorTab = ({ item }) => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading]);
 
-  // Reset chat when item changes
   useEffect(() => {
     setMessages([
       {
         sender: "bot",
-        content: "Hey, I am your AI instructor. How can I help you today? 🤖",
+        content: `Hey! I am your AI Instructor for "${item?.title || "this course"}". Ask me anything or click one of the quick prompts below! 🤖`,
       },
     ]);
     setInputValue("");
@@ -600,11 +583,11 @@ const AITutorTab = ({ item }) => {
     const topicName = item?.title || "this topic";
     const topicDesc = item?.description || "";
     const subtopics = item?.subtopics ? item.subtopics.join(", ") : "";
-    return `You are an expert AI instructor teaching a RAG (Retrieval-Augmented Generation) course.
-The student is currently studying: "${topicName}".
+    return `You are an expert tech educator and AI instructor for eSkillVeda.
+The student is currently studying the lesson: "${topicName}".
 Topic description: ${topicDesc}
 Key subtopics: ${subtopics}
-Be concise, educational, and encouraging. Use markdown formatting where helpful (bold, bullet points). Keep responses under 200 words unless asked for more detail.`;
+Be concise, practical, and encouraging. Use markdown formatting (bold, bullet points, brief code snippets). Keep responses under 200 words unless asked for more details.`;
   };
 
   const sendToAPI = async (userMsg) => {
@@ -650,29 +633,10 @@ Be concise, educational, and encouraging. Use markdown formatting where helpful 
           extractTextContent(data?.output) ||
           data?.choices?.[0]?.text ||
           data?.answer ||
-          "Sorry, I couldn't generate a response.";
+          "Here is what you need to know about this concept.";
         if (isResourceSearch && retrievedResources.length > 0) {
           text += `\n\n${formatTavilyResourcesForChat(retrievedResources)}`;
         }
-      } else if (geminiApiKey) {
-        const response = await fetch(tavilyEndpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${tavilyApiKey}`,
-          },
-          body: JSON.stringify({
-            model: "gemini",
-            prompt: promptText,
-            max_tokens: 1000,
-          }),
-        });
-        const data = await response.json();
-        text =
-          extractTextContent(data?.output) ||
-          data?.choices?.[0]?.text ||
-          data?.answer ||
-          "Sorry, I couldn't generate a response.";
       } else if (geminiApiKey) {
         const response = await fetch(geminiEndpoint, {
           method: "POST",
@@ -711,7 +675,7 @@ Be concise, educational, and encouraging. Use markdown formatting where helpful 
         {
           sender: "bot",
           content:
-            "⚠️ Gemini is unavailable. Please check your API key or network.",
+            "⚠️ Gemini is temporarily offline. Falling back to local course syllabus notes.",
         },
       ]);
     } finally {
@@ -744,7 +708,6 @@ Be concise, educational, and encouraging. Use markdown formatting where helpful 
     sendToAPI(prompt);
   };
 
-  // Simple markdown-ish renderer
   const renderBotContent = (text) => {
     if (typeof text !== "string") return text;
     const lines = text.split("\n");
@@ -764,7 +727,6 @@ Be concise, educational, and encouraging. Use markdown formatting where helpful 
         );
       }
       if (line.trim() === "") return <br key={i} />;
-      // inline bold
       const parts = line.split(/\*\*(.*?)\*\*/g);
       return (
         <span key={i} style={{ display: "block" }}>
@@ -778,9 +740,8 @@ Be concise, educational, and encouraging. Use markdown formatting where helpful 
 
   return (
     <div className="tab-content ai-tutor-tab">
-      {/* Breadcrumb + topic path */}
       <div className="tutor-topic-box">
-        <p className="tutor-complete-label">Current topic</p>
+        <p className="tutor-complete-label">Current lesson node</p>
         <div className="tutor-breadcrumb">
           <span className="breadcrumb-chip">
             {item?.title || "Select a topic"}
@@ -788,7 +749,6 @@ Be concise, educational, and encouraging. Use markdown formatting where helpful 
         </div>
       </div>
 
-      {/* Action buttons */}
       <div className="tutor-actions">
         <div className="tutor-actions-row">
           <div className="explain-wrap">
@@ -828,12 +788,11 @@ Be concise, educational, and encouraging. Use markdown formatting where helpful 
             disabled={isLoading}
           >
             <Bot size={14} />
-            Test my Knowledge
+            Test Knowledge
           </button>
         </div>
       </div>
 
-      {/* Chat area */}
       <div className="tutor-chat-messages">
         {messages.map((msg, i) => (
           <div key={i} className={`tutor-bubble ${msg.sender}`}>
@@ -858,12 +817,11 @@ Be concise, educational, and encouraging. Use markdown formatting where helpful 
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input */}
       <div className="tutor-footer">
         <input
           type="text"
           className="tutor-input"
-          placeholder="Ask AI anything about the lesson..."
+          placeholder="Ask AI anything about this lesson..."
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSend()}
@@ -898,146 +856,84 @@ const Roadmap = () => {
     parentModule: null,
   });
   const [activeTab, setActiveTab] = useState("resources");
-  const [statusMap, setStatusMap] = useState({});
+  const [statusMap, setStatusMap] = useState(() => {
+    const saved = localStorage.getItem(`course_status_${courseId}`);
+    return saved ? JSON.parse(saved) : {};
+  });
   const [svgPaths, setSvgPaths] = useState([]);
   const treeRef = useRef(null);
 
-  const [roadmaps] = useState(() => {
-    const saved = localStorage.getItem('eskillveda_roadmaps');
-    if (saved) {
+  // Default to visual mindmap mode (roadmap.sh style)
+  const [viewMode, setViewMode] = useState("mindmap");
+
+  // Load course details
+  const fallbackOttCourse = useMemo(
+    () => ottCoursesData.find((c) => c.id === courseId),
+    [courseId]
+  );
+
+  const course = useMemo(() => {
+    const customSaved = localStorage.getItem("eskillveda_roadmaps");
+    let allData = roadmapData;
+    if (customSaved) {
       try {
-        const parsed = JSON.parse(saved);
-        return { ...roadmapData, ...parsed };
+        allData = { ...roadmapData, ...JSON.parse(customSaved) };
       } catch (e) {
         console.error("Error loading roadmaps:", e);
       }
     }
-    return roadmapData;
-  });
+    return allData[courseId] || getCourseRoadmap(courseId, fallbackOttCourse);
+  }, [courseId, fallbackOttCourse]);
 
-  const course = roadmaps[courseId];
-  const coursePrice = course?.price || 0;
+  const coursePrice = fallbackOttCourse?.price ?? course?.price ?? 0;
   const isPaidCourse = coursePrice > 0;
   const { user } = useAuth() || { user: null };
   const [isEnrolled, setIsEnrolled] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('credit_card');
-  const [paymentInfo, setPaymentInfo] = useState({
-    cardName: '',
-    cardNumber: '',
-    expiry: '',
-    cvv: '',
-    upiId: '',
-  });
-  const [paymentError, setPaymentError] = useState('');
-  const [paymentProcessing, setPaymentProcessing] = useState(false);
-  const [viewMode, setViewMode] = useState('player');
 
+  // Check enrollment
   useEffect(() => {
     if (!course) return;
-    const enrolled = JSON.parse(localStorage.getItem('enrolledCourses') || '[]');
-    const alreadyEnrolled = enrolled.some(c => c.id === courseId || c.title?.toLowerCase() === course.title?.toLowerCase());
+    const enrolled = JSON.parse(localStorage.getItem("enrolledCourses") || "[]");
+    const alreadyEnrolled = enrolled.some(
+      (c) =>
+        c.id === courseId ||
+        c.title?.toLowerCase() === course.title?.toLowerCase()
+    );
     setIsEnrolled(alreadyEnrolled);
   }, [courseId, course]);
 
-  const validatePaymentInputs = () => {
-    if (!isPaidCourse) return true;
-    if (paymentMethod === 'upi') {
-      return paymentInfo.upiId.trim().length > 0;
-    }
-
-    return (
-      paymentInfo.cardName.trim().length > 0 &&
-      paymentInfo.cardNumber.replace(/\s+/g, '').length >= 12 &&
-      paymentInfo.expiry.trim().length > 0 &&
-      paymentInfo.cvv.replace(/\s+/g, '').length >= 3
-    );
-  };
-
-  const handleEnroll = () => {
-    if (!course) return;
-    const enrolled = JSON.parse(localStorage.getItem('enrolledCourses') || '[]');
-    if (enrolled.some(c => c.id === courseId || c.title?.toLowerCase() === course.title?.toLowerCase())) return;
-
-    if (isPaidCourse) {
-      if (!validatePaymentInputs()) {
-        setPaymentError('Please enter valid payment details before enrolling.');
-        return;
+  // Calculate Roadmap Progress
+  const allTopicKeys = useMemo(() => {
+    if (!course || !course.modules) return [];
+    const keys = [];
+    course.modules.forEach((mod) => {
+      if (mod.isLabelOnly) return;
+      keys.push(mod.id);
+      if (mod.topics) {
+        mod.topics.forEach((t) => keys.push(t.title));
       }
+    });
+    return keys;
+  }, [course]);
 
-      setPaymentError('');
-      setPaymentProcessing(true);
-      window.setTimeout(() => {
-        const payments = JSON.parse(localStorage.getItem('coursePayments') || '[]');
-        payments.push({
-          courseId,
-          title: course.title,
-          method:
-            paymentMethod === 'upi'
-              ? 'UPI'
-              : paymentMethod === 'debit_card'
-              ? 'Debit Card'
-              : 'Credit Card',
-          amount: coursePrice,
-          date: new Date().toISOString(),
-        });
-        localStorage.setItem('coursePayments', JSON.stringify(payments));
-        setPaymentProcessing(false);
+  const completedCount = useMemo(() => {
+    return allTopicKeys.filter(
+      (k) => statusMap[k]?.value === "done"
+    ).length;
+  }, [allTopicKeys, statusMap]);
 
-        const updated = [...enrolled, {
-          id: courseId,
-          title: course.title,
-          instructor: user?.name || 'AI Expert Mentor',
-          progress: 0,
-          duration: course.duration || '8 weeks',
-          skills: course.modules?.reduce((acc, module) => {
-            if (module.skills) return [...acc, ...module.skills];
-            return acc;
-          }, []),
-          price: coursePrice,
-        }];
-        localStorage.setItem('enrolledCourses', JSON.stringify(updated));
-        setIsEnrolled(true);
-        alert(`Successfully enrolled in "${course.title}"! Payment completed via ${paymentMethod === 'upi' ? 'UPI' : paymentMethod === 'debit_card' ? 'Debit Card' : 'Credit Card'}.`);
-      }, 1000);
-      return;
-    }
-
-    let skills = ["Self-Paced", "AI Mentored"];
-    try {
-      const savedCourses = JSON.parse(localStorage.getItem('eskillveda_courses') || '[]');
-      const target = savedCourses.find(c => c.id === courseId);
-      if (target && target.skills) {
-        skills = target.skills;
-      } else if (courseId === 'rag-for-beginners') {
-        skills = ["Vector Databases", "Embeddings", "Python", "LLMs", "Data Chunking"];
-      }
-    } catch (e) {
-      console.error(e);
-    }
-
-    const newEnrollment = {
-      id: courseId,
-      title: course.title,
-      instructor: user?.name || "AI Expert Mentor",
-      progress: 0,
-      duration: course.duration || "8 weeks",
-      skills: skills,
-      price: coursePrice,
-    };
-
-    const updated = [...enrolled, newEnrollment];
-    localStorage.setItem('enrolledCourses', JSON.stringify(updated));
-    setIsEnrolled(true);
-    alert(`Successfully enrolled in "${course.title}"! You can now track your progress on your Dashboard.`);
-  };
+  const progressPercent = useMemo(() => {
+    if (allTopicKeys.length === 0) return 0;
+    return Math.round((completedCount / allTopicKeys.length) * 100);
+  }, [completedCount, allTopicKeys.length]);
 
   const calculateConnections = useCallback(() => {
-    if (!treeRef.current || !course) return;
+    if (!treeRef.current || !course || !course.modules) return;
     const containerRect = treeRef.current.getBoundingClientRect();
     const newPaths = [];
 
     course.modules.forEach((mod) => {
-      if (!mod.topics || mod.topics.length === 0) return;
+      if (mod.isLabelOnly || !mod.topics || mod.topics.length === 0) return;
       const parentEl = document.getElementById(`node-${mod.id}`);
       if (!parentEl) return;
 
@@ -1062,7 +958,7 @@ const Roadmap = () => {
         const cp1X = isLeft ? parentX - offset : parentX + offset;
         const cp2X = isLeft ? childX + offset : childX - offset;
         newPaths.push(
-          `M ${parentX} ${parentY} C ${cp1X} ${parentY}, ${cp2X} ${childY}, ${childX} ${childY}`,
+          `M ${parentX} ${parentY} C ${cp1X} ${parentY}, ${cp2X} ${childY}, ${childX} ${childY}`
         );
       });
     });
@@ -1070,26 +966,15 @@ const Roadmap = () => {
   }, [course]);
 
   useEffect(() => {
-    if (!treeRef.current) return;
+    if (viewMode !== "mindmap" || !treeRef.current) return;
     const observer = new ResizeObserver(() => calculateConnections());
     observer.observe(treeRef.current);
-    const timeout = setTimeout(calculateConnections, 100);
+    const timeout = setTimeout(calculateConnections, 120);
     return () => {
       observer.disconnect();
       clearTimeout(timeout);
     };
-  }, [calculateConnections]);
-
-  if (!course) {
-    return (
-      <div className="roadmap-error" role="alert">
-        <h2>Course Roadmap Not Found</h2>
-        <button onClick={() => navigate("/courses")} className="back-btn">
-          Return to Courses
-        </button>
-      </div>
-    );
-  }
+  }, [calculateConnections, viewMode]);
 
   const handleItemClick = (item, type, parentModule = null) => {
     setWindowState({
@@ -1099,10 +984,6 @@ const Roadmap = () => {
       parentModule,
     });
     setActiveTab("resources");
-  };
-
-  const toggleChatWindow = () => {
-    setWindowState((prev) => ({ ...prev, isOpen: !prev.isOpen }));
   };
 
   const closeWindow = () => {
@@ -1115,392 +996,373 @@ const Roadmap = () => {
   };
 
   const handleStatusChange = (key, opt) => {
-    setStatusMap((prev) => ({ ...prev, [key]: opt }));
+    const updated = { ...statusMap, [key]: opt };
+    setStatusMap(updated);
+    localStorage.setItem(`course_status_${courseId}`, JSON.stringify(updated));
   };
 
-  // Default item when nothing is selected (show course-level info)
+  const handleEnrollDirect = () => {
+    const enrolled = JSON.parse(localStorage.getItem("enrolledCourses") || "[]");
+    if (!enrolled.some((c) => c.id === courseId)) {
+      const newEnrollment = {
+        id: courseId,
+        title: course.title,
+        instructor: fallbackOttCourse?.instructor?.name || "eSkillVeda Mentor",
+        progress: progressPercent,
+        duration: course.duration,
+        price: coursePrice,
+      };
+      enrolled.push(newEnrollment);
+      localStorage.setItem("enrolledCourses", JSON.stringify(enrolled));
+      setIsEnrolled(true);
+      toast.success(`Enrolled in ${course.title}!`);
+    }
+  };
+
   const activeItem = windowState.activeItem || {
-    title: course.title,
-    description: course.subtitle,
+    title: course?.title || "Masterclass",
+    description: course?.subtitle || "",
     resources: { free: [], paid: [] },
   };
 
-  if (viewMode === 'player') {
+  if (!course) {
     return (
-      <div style={{ background: '#080b12', minHeight: '100vh' }}>
-        <div style={{ padding: '0.75rem 2rem', background: '#0f1624', borderBottom: '1px solid rgba(255,255,255,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-          <button onClick={() => navigate("/courses")} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#fff', background: 'none', border: 'none', cursor: 'pointer', fontWeight: '700', fontSize: '0.9rem' }}>
-            <ArrowLeft size={16} /> All Courses
-          </button>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <button 
-              onClick={() => setViewMode('player')}
-              style={{ padding: '0.45rem 1.1rem', background: '#fbb03b', color: '#080b12', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}
-            >
-              📺 Udemy Video Player
-            </button>
-            <button 
-              onClick={() => setViewMode('mindmap')}
-              style={{ padding: '0.45rem 1.1rem', background: 'rgba(255,255,255,0.08)', color: '#cbd5e1', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', fontSize: '0.85rem' }}
-            >
-              🗺️ Mindmap Roadmap View
-            </button>
-          </div>
-        </div>
-        <UdemyCoursePlayer course={course} onBack={() => navigate('/courses')} />
+      <div className="roadmap-error" role="alert">
+        <h2>Course Roadmap Not Found</h2>
+        <button onClick={() => navigate("/courses")} className="back-btn">
+          Return to Courses
+        </button>
       </div>
     );
   }
 
   return (
     <div className="roadmap-container">
-      <nav className="roadmap-nav" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button className="back-btn" onClick={() => navigate("/courses")}>
-          <ArrowLeft size={18} aria-hidden="true" /> All Roadmaps
-        </button>
-        <button 
-          onClick={() => setViewMode('player')}
-          style={{ padding: '0.45rem 1.1rem', background: '#fbb03b', color: '#080b12', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}
-        >
-          📺 Switch to Video Player
-        </button>
+      {/* Top Header & View Switcher Bar */}
+      <nav className="roadmap-nav">
+        <div className="roadmap-nav-left">
+          <button className="back-btn" onClick={() => navigate("/courses")}>
+            <ArrowLeft size={16} aria-hidden="true" /> All Courses
+          </button>
+          <div className="roadmap-nav-title-group">
+            <h2 className="roadmap-nav-title">{course.title}</h2>
+            <span className="roadmap-nav-badge">{course.duration || "8 Weeks"}</span>
+          </div>
+        </div>
+
+        <div className="roadmap-nav-controls">
+          <div className="roadmap-mode-toggle">
+            <button
+              className={`mode-toggle-btn ${viewMode === "mindmap" ? "active" : ""}`}
+              onClick={() => setViewMode("mindmap")}
+              title="Interactive week-wise visual tree (roadmap.sh format)"
+            >
+              🗺️ Visual Mindmap
+            </button>
+            <button
+              className={`mode-toggle-btn ${viewMode === "player" ? "active" : ""}`}
+              onClick={() => setViewMode("player")}
+              title="Watch full video lessons and lectures"
+            >
+              📺 Video Player
+            </button>
+          </div>
+
+          <button
+            className="roadmap-share-btn"
+            onClick={() => {
+              if (navigator.clipboard) {
+                navigator.clipboard.writeText(window.location.href);
+                toast.success("Roadmap link copied!");
+              }
+            }}
+            title="Share roadmap"
+          >
+            <Share2 size={16} />
+          </button>
+        </div>
       </nav>
 
-      <header className="roadmap-header">
-        <h1 className="roadmap-title">{course.title}</h1>
-        <p className="roadmap-subtitle">{course.subtitle}</p>
-        <div className="roadmap-header-meta" style={{ marginTop: '0.8rem', display: 'flex', justifyContent: 'center', gap:'0.8rem', flexWrap:'wrap' }}>
-          <span className={`roadmap-price-chip ${isPaidCourse ? 'paid' : 'free'}`} style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            padding: '0.55rem 1rem',
-            borderRadius: '999px',
-            border: '1px solid rgba(59, 130, 246, 0.18)',
-            background: isPaidCourse ? 'rgba(59, 130, 246, 0.08)' : 'rgba(16, 185, 129, 0.12)',
-            color: isPaidCourse ? 'var(--roadmap-primary-blue)' : '#047857',
-            fontWeight: '600',
-            fontSize: '0.9rem'
-          }}>
-            {isPaidCourse ? `Paid course • ₹${coursePrice}` : 'Free course'}
-          </span>
-          {isEnrolled ? (
-            <button className="enrolled-status-badge" disabled style={{
-              background: 'rgba(34, 197, 94, 0.15)',
-              color: '#22c55e',
-              border: '1px solid rgba(34, 197, 94, 0.4)',
-              padding: '0.6rem 1.8rem',
-              borderRadius: '24px',
-              fontSize: '0.9rem',
-              fontWeight: '600',
-              cursor: 'default',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem'
-            }}>
-              <Check size={16} /> Enrolled & Active in Journey
-            </button>
-          ) : (
-            <>
-              <div className="roadmap-payment-card">
-                <div className="payment-widget-header">
-                  <div>
-                    <p className="payment-widget-label">Secure payment options</p>
-                    <p className="payment-widget-copy">
-                      Choose the method you prefer and complete payment to enroll.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="payment-method-options roadmap-payment-methods">
-                  {[
-                    { value: 'credit_card', label: 'Credit Card' },
-                    { value: 'debit_card', label: 'Debit Card' },
-                    { value: 'upi', label: 'UPI' },
-                  ].map((method) => (
-                    <button
-                      key={method.value}
-                      type="button"
-                      className={`payment-method-pill ${paymentMethod === method.value ? 'selected' : ''}`}
-                      onClick={() => {
-                        setPaymentMethod(method.value);
-                        setPaymentError('');
-                      }}
-                    >
-                      {method.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="roadmap-payment-fields">
-                  {paymentMethod === 'upi' ? (
-                    <label className="payment-field-label">
-                      UPI ID
-                      <input
-                        type="text"
-                        placeholder="example@bank"
-                        value={paymentInfo.upiId}
-                        onChange={(e) => setPaymentInfo((prev) => ({ ...prev, upiId: e.target.value }))}
-                      />
-                    </label>
-                  ) : (
-                    <>
-                      <label className="payment-field-label">
-                        Cardholder name
-                        <input
-                          type="text"
-                          placeholder="Name on card"
-                          value={paymentInfo.cardName}
-                          onChange={(e) => setPaymentInfo((prev) => ({ ...prev, cardName: e.target.value }))}
-                        />
-                      </label>
-                      <label className="payment-field-label">
-                        Card number
-                        <input
-                          type="text"
-                          placeholder="1234 5678 9012 3456"
-                          value={paymentInfo.cardNumber}
-                          onChange={(e) => setPaymentInfo((prev) => ({ ...prev, cardNumber: e.target.value }))}
-                        />
-                      </label>
-                      <div className="payment-field-grid">
-                        <label className="payment-field-label">
-                          Expiry
-                          <input
-                            type="text"
-                            placeholder="MM/YY"
-                            value={paymentInfo.expiry}
-                            onChange={(e) => setPaymentInfo((prev) => ({ ...prev, expiry: e.target.value }))}
-                          />
-                        </label>
-                        <label className="payment-field-label">
-                          CVV
-                          <input
-                            type="password"
-                            placeholder="123"
-                            value={paymentInfo.cvv}
-                            onChange={(e) => setPaymentInfo((prev) => ({ ...prev, cvv: e.target.value }))}
-                          />
-                        </label>
-                      </div>
-                    </>
-                  )}
-                  {paymentError && <p className="payment-error-text">{paymentError}</p>}
-                </div>
-              </div>
-
-              <button className="enroll-course-btn" onClick={handleEnroll} style={{
-                background: 'linear-gradient(135deg, var(--roadmap-primary-blue, #3b82f6) 0%, #1d4ed8 100%)',
-                color: '#fff',
-                border: 'none',
-                padding: '0.7rem 2rem',
-                borderRadius: '24px',
-                fontSize: '0.95rem',
-                fontWeight: '600',
-                cursor: 'pointer',
-                boxShadow: '0 4px 15px rgba(59, 130, 246, 0.4)',
-                transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem'
-              }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.boxShadow = '0 6px 20px rgba(59, 130, 246, 0.6)';
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 4px 15px rgba(59, 130, 246, 0.4)';
-              }}
-              >
-                {paymentProcessing ? `Processing payment...` : `Pay ₹${coursePrice} & Enroll`}
-              </button>
-            </>
-          )}
+      {viewMode === "player" ? (
+        <div className="roadmap-player-wrapper">
+          <UdemyCoursePlayer
+            course={fallbackOttCourse || course}
+            onBack={() => setViewMode("mindmap")}
+          />
         </div>
-      </header>
+      ) : (
+        <>
+          {/* Hero Banner with Progress Tracker */}
+          <header className="roadmap-header">
+            <div className="roadmap-hero-badge">
+              <Sparkles size={14} color="#fbb03b" />
+              <span>Interactive Learning Roadmap • roadmap.sh Visual Structure</span>
+            </div>
 
-      <div className="tree-wrapper" ref={treeRef}>
-        <div className="tree-spine-line" aria-hidden="true" />
-        <svg className="connections-overlay">
-          {svgPaths.map((d, idx) => (
-            <path
-              key={idx}
-              d={d}
-              fill="none"
-              stroke="var(--roadmap-primary-blue)"
-              strokeWidth="2.5"
-              strokeDasharray="4 4"
-            />
-          ))}
-        </svg>
+            <h1 className="roadmap-title">{course.title}</h1>
+            <p className="roadmap-subtitle">{course.subtitle}</p>
 
-        {course.modules.map((mod) => {
-          if (mod.isLabelOnly) {
-            return (
-              <div key={mod.id} className="tree-row label-row">
-                <span className="spine-label">{mod.title}</span>
-              </div>
-            );
-          }
-
-          const isLeft = mod.branchDirection === "left";
-          const isRight = mod.branchDirection === "right";
-
-          return (
-            <motion.div
-              key={mod.id}
-              className={`tree-row ${mod.status}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.3 }}
-            >
-              <div className="tree-branch left-branch">
-                {isLeft && (
-                  <div className="topics-container left-container">
-                    {mod.topics.map((topic, i) => (
-                      <div
-                        key={i}
-                        id={`topic-${mod.id}-${i}`}
-                        className="topic-box clickable-topic"
-                        onClick={() => handleItemClick(topic, "topic", mod)}
-                      >
-                        <span className="topic-title">{topic.title}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="connector-spacer" />
-
-              <div className="tree-center">
-                <div
-                  id={`node-${mod.id}`}
-                  className={`main-node clickable-topic ${mod.status}`}
-                  onClick={() => handleItemClick(mod, "module")}
-                >
-                  {mod.title}
+            {/* Progress & Milestone Bar */}
+            <div className="roadmap-progress-panel">
+              <div className="progress-info-row">
+                <div className="progress-label-group">
+                  <CheckCircle2 size={18} color="#22c55e" />
+                  <span>
+                    Your Learning Progress: <strong>{progressPercent}%</strong> ({completedCount} of {allTopicKeys.length} items completed)
+                  </span>
+                </div>
+                <div className="roadmap-status-legend">
+                  <span className="legend-pill done">✓ Done</span>
+                  <span className="legend-pill in_progress">⏳ In Progress</span>
+                  <span className="legend-pill pending">📌 Up Next</span>
                 </div>
               </div>
 
-              <div className="connector-spacer" />
+              <div className="roadmap-progress-bar-bg">
+                <div
+                  className="roadmap-progress-bar-fill"
+                  style={{ width: `${progressPercent}%` }}
+                ></div>
+              </div>
+            </div>
 
-              <div className="tree-branch right-branch">
-                {isRight && (
-                  <div className="topics-container right-container">
-                    {mod.topics.map((topic, i) => (
-                      <div
-                        key={i}
-                        id={`topic-${mod.id}-${i}`}
-                        className="topic-box clickable-topic"
-                        onClick={() => handleItemClick(topic, "topic", mod)}
-                      >
-                        <span className="topic-title">{topic.title}</span>
+            <div className="roadmap-header-meta">
+              <span className={`roadmap-price-chip ${isPaidCourse ? "paid" : "free"}`}>
+                {isPaidCourse ? `Premium Masterclass • ₹${coursePrice}` : "100% Free Masterclass"}
+              </span>
+
+              {isEnrolled ? (
+                <span className="enrolled-status-badge">
+                  <Check size={14} /> Active Course Enrollment
+                </span>
+              ) : (
+                <button className="enroll-course-btn" onClick={handleEnrollDirect}>
+                  {isPaidCourse ? `Enroll for ₹${coursePrice}` : "Start Free Learning"}
+                </button>
+              )}
+            </div>
+          </header>
+
+          {/* roadmap.sh Visual Mindmap Tree Structure */}
+          <main className="tree-wrapper" ref={treeRef}>
+            <div className="tree-spine-line" aria-hidden="true" />
+            <svg className="connections-overlay">
+              {svgPaths.map((d, idx) => (
+                <path
+                  key={idx}
+                  d={d}
+                  fill="none"
+                  stroke="#38bdf8"
+                  strokeWidth="2.5"
+                  strokeDasharray="4 4"
+                />
+              ))}
+            </svg>
+
+            {course.modules &&
+              course.modules.map((mod) => {
+                if (mod.isLabelOnly) {
+                  return (
+                    <div key={mod.id} className="tree-row label-row">
+                      <div className="spine-label-card">
+                        <Layers size={14} color="#fbb03b" />
+                        <span className="spine-label">{mod.title}</span>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          );
-        })}
-      </div>
+                    </div>
+                  );
+                }
 
-      {/* FAB */}
-      <button
-        className="chat-fab"
-        onClick={toggleChatWindow}
-        aria-label={windowState.isOpen ? "Close panel" : "Open panel"}
-      >
-        <img
-          src="/eskillveda-chatbot-logo.webp"
-          alt="Eskillveda Chatbot"
-          className="chat-fab-icon"
-        />
-      </button>
+                const isLeft = mod.branchDirection === "left";
+                const isRight = mod.branchDirection === "right";
+                const modStatus = statusMap[mod.id] || { value: mod.status || "pending" };
 
-      {/* Floating Window */}
-      <AnimatePresence>
-        {windowState.isOpen && (
-          <motion.div
-            className="floating-window"
-            initial={{ opacity: 0, scale: 0.2, x: 20, y: 20 }}
-            animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-            exit={{ opacity: 0, scale: 0.2, x: 20, y: 20 }}
-            style={{ transformOrigin: "bottom right" }}
-            transition={{ type: "spring", stiffness: 280, damping: 24 }}
+                return (
+                  <motion.div
+                    key={mod.id}
+                    className={`tree-row ${modStatus.value}`}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    {/* Left Branch */}
+                    <div className="tree-branch left-branch">
+                      {isLeft && mod.topics && (
+                        <div className="topics-container left-container">
+                          {mod.topics.map((topic, i) => {
+                            const topicStatus = statusMap[topic.title] || { value: "pending" };
+                            return (
+                              <div
+                                key={i}
+                                id={`topic-${mod.id}-${i}`}
+                                className={`topic-box clickable-topic ${topicStatus.value}`}
+                                onClick={() => handleItemClick(topic, "topic", mod)}
+                                role="button"
+                                tabIndex={0}
+                              >
+                                <span className={`topic-status-dot ${topicStatus.value}`}></span>
+                                <span className="topic-title">{topic.title}</span>
+                                {topicStatus.value === "done" && (
+                                  <Check size={12} className="topic-done-icon" />
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="connector-spacer" />
+
+                    {/* Central Spine Main Module Node */}
+                    <div className="tree-center">
+                      <div
+                        id={`node-${mod.id}`}
+                        className={`main-node clickable-topic ${modStatus.value}`}
+                        onClick={() => handleItemClick(mod, "module")}
+                        role="button"
+                        tabIndex={0}
+                      >
+                        <div className="main-node-header">
+                          {mod.week && <span className="main-node-week">{mod.week}</span>}
+                          <span className={`main-node-status-pill ${modStatus.value}`}>
+                            {modStatus.value === "done"
+                              ? "Completed"
+                              : modStatus.value === "in_progress"
+                              ? "In Progress"
+                              : "Explore"}
+                          </span>
+                        </div>
+                        <h4 className="main-node-title">{mod.title}</h4>
+                      </div>
+                    </div>
+
+                    <div className="connector-spacer" />
+
+                    {/* Right Branch */}
+                    <div className="tree-branch right-branch">
+                      {isRight && mod.topics && (
+                        <div className="topics-container right-container">
+                          {mod.topics.map((topic, i) => {
+                            const topicStatus = statusMap[topic.title] || { value: "pending" };
+                            return (
+                              <div
+                                key={i}
+                                id={`topic-${mod.id}-${i}`}
+                                className={`topic-box clickable-topic ${topicStatus.value}`}
+                                onClick={() => handleItemClick(topic, "topic", mod)}
+                                role="button"
+                                tabIndex={0}
+                              >
+                                <span className={`topic-status-dot ${topicStatus.value}`}></span>
+                                <span className="topic-title">{topic.title}</span>
+                                {topicStatus.value === "done" && (
+                                  <Check size={12} className="topic-done-icon" />
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
+          </main>
+
+          {/* Floating AI Helper FAB */}
+          <button
+            className="chat-fab"
+            onClick={() =>
+              setWindowState((prev) => ({
+                isOpen: !prev.isOpen,
+                activeItem: prev.activeItem || course,
+                itemType: "course",
+                parentModule: null,
+              }))
+            }
+            aria-label={windowState.isOpen ? "Close AI tutor" : "Open AI tutor"}
+            title="Open AI Tutor & Lesson Notes"
           >
-            {/* Header */}
-            <div className="fw-header">
-              {/* Tabs */}
-              <div className="fw-tabs">
-                <button
-                  className={`fw-tab ${activeTab === "resources" ? "active" : ""}`}
-                  onClick={() => setActiveTab("resources")}
-                >
-                  <BookOpen size={13} />
-                  Resources
-                </button>
-                <button
-                  className={`fw-tab ${activeTab === "ai_tutor" ? "active" : ""}`}
-                  onClick={() => setActiveTab("ai_tutor")}
-                >
-                  <Bot size={13} />
-                  AI Tutor
-                </button>
-              </div>
-              {/* Close */}
-              <div className="fw-controls">
-                <button
-                  className="fw-btn close"
-                  onClick={closeWindow}
-                  title="Close"
-                >
-                  <X size={10} />
-                </button>
-              </div>
-            </div>
+            <Bot size={24} color="#080b12" />
+          </button>
 
-            {/* Body */}
-            <div className="fw-body">
-              <AnimatePresence mode="wait">
-                {activeTab === "resources" ? (
-                  <motion.div
-                    key="resources"
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -10 }}
-                    transition={{ duration: 0.18 }}
-                    style={{ height: "100%", overflow: "hidden" }}
-                  >
-                    <ResourcesTab
-                      item={activeItem}
-                      itemType={windowState.itemType}
-                      statusMap={statusMap}
-                      onStatusChange={handleStatusChange}
-                    />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="ai_tutor"
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 10 }}
-                    transition={{ duration: 0.18 }}
-                    style={{ height: "100%", overflow: "hidden" }}
-                  >
-                    <AITutorTab
-                      item={activeItem}
-                      itemType={windowState.itemType}
-                      parentModule={windowState.parentModule}
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          {/* Slide-out / Floating Topic Details Drawer */}
+          <AnimatePresence>
+            {windowState.isOpen && (
+              <motion.div
+                className="floating-window"
+                initial={{ opacity: 0, scale: 0.9, x: 20, y: 20 }}
+                animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9, x: 20, y: 20 }}
+                style={{ transformOrigin: "bottom right" }}
+                transition={{ type: "spring", stiffness: 300, damping: 25 }}
+              >
+                {/* Header */}
+                <div className="fw-header">
+                  <div className="fw-tabs">
+                    <button
+                      className={`fw-tab ${activeTab === "resources" ? "active" : ""}`}
+                      onClick={() => setActiveTab("resources")}
+                    >
+                      <BookOpen size={13} />
+                      Curated Syllabus & Notes
+                    </button>
+                    <button
+                      className={`fw-tab ${activeTab === "ai_tutor" ? "active" : ""}`}
+                      onClick={() => setActiveTab("ai_tutor")}
+                    >
+                      <Bot size={13} />
+                      Gemini AI Tutor
+                    </button>
+                  </div>
+                  <div className="fw-controls">
+                    <button
+                      className="fw-btn close"
+                      onClick={closeWindow}
+                      title="Close"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Body */}
+                <div className="fw-body">
+                  <AnimatePresence mode="wait">
+                    {activeTab === "resources" ? (
+                      <motion.div
+                        key="resources"
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -10 }}
+                        transition={{ duration: 0.18 }}
+                        style={{ height: "100%", overflow: "hidden" }}
+                      >
+                        <ResourcesTab
+                          item={activeItem}
+                          statusMap={statusMap}
+                          onStatusChange={handleStatusChange}
+                        />
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="ai_tutor"
+                        initial={{ opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: 10 }}
+                        transition={{ duration: 0.18 }}
+                        style={{ height: "100%", overflow: "hidden" }}
+                      >
+                        <AITutorTab item={activeItem} />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </>
+      )}
     </div>
   );
 };

@@ -367,17 +367,9 @@ const Courses = () => {
                       <button
                         type="button"
                         className="course-action-btn primary"
-                        onClick={() => handleEnrollCourse(course)}
+                        onClick={() => navigate(`/roadmap/${course.id}`)}
                       >
-                        {isEnrolled ? (
-                          <>
-                            <Check size={14} /> Resume Course
-                          </>
-                        ) : course.price > 0 ? (
-                          `Enroll for ₹${course.price}`
-                        ) : (
-                          "Start Free Now"
-                        )}
+                        <Layers size={14} /> View Roadmap
                       </button>
 
                       <button
@@ -386,7 +378,7 @@ const Courses = () => {
                         onClick={() => setSelectedPreviewCourse(course)}
                         title="View Full Curriculum"
                       >
-                        <Info size={14} /> Syllabus
+                        <Info size={14} /> Overview
                       </button>
                     </div>
                   </div>
