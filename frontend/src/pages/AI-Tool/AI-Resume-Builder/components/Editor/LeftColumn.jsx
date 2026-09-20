@@ -1,5 +1,5 @@
 import React from 'react';
-import { LucideCheckCircle, LucideDownload, LucideTrash2, LucideEye, LucideEdit, LucideRotateCcw } from "lucide-react";
+import { LucideCheckCircle, LucideDownload, LucideTrash2, LucideEye, LucideEdit, LucideRotateCcw, Sparkles, Bot } from "lucide-react";
 import CustomDropdown from './CustomDropdown'; // Import the custom component
 
 const LeftColumn = ({
@@ -14,7 +14,8 @@ const LeftColumn = ({
   onReset,
   onDelete,
   showPreview,
-  onTogglePreview
+  onTogglePreview,
+  onOpenAIStudio
 }) => {
   // Convert the simple array of template strings into the object format the dropdown expects
   const templateOptions = templates.map(t => ({
@@ -27,7 +28,7 @@ const LeftColumn = ({
       <div className="resume-builder-header">
         <h1 className="resume-builder-title">Resume Builder</h1>
         <p className="resume-builder-subtitle">
-          Build and customize your resume.
+          Build and customize your resume with Gemini 3.6 AI.
         </p>
       </div>
 
@@ -55,6 +56,24 @@ const LeftColumn = ({
           disabled={isDownloading}
         >
           <LucideTrash2 size={18} />
+        </button>
+      </div>
+
+      {/* AI Agent Studio Launcher */}
+      <div className="ai-studio-launcher-card">
+        <button
+          className="ai-studio-launch-btn"
+          onClick={onOpenAIStudio}
+          title="Open Gemini 3.6 AI Resume Agent Studio"
+        >
+          <div className="ai-launcher-icon">
+            <Sparkles size={18} className="animate-spin" />
+          </div>
+          <div className="ai-launcher-text">
+            <span className="ai-launcher-heading">AI Resume Agent Studio</span>
+            <span className="ai-launcher-sub">Gemini 3.6 • GenAI Styles • ATS Audit</span>
+          </div>
+          <Bot size={18} className="ai-launcher-arrow" />
         </button>
       </div>
 

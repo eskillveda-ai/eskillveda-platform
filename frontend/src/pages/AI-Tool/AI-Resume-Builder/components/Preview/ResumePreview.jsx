@@ -4,7 +4,7 @@ import { generateResumePDF, toBackendResumePayload } from "../../../../../servic
 import { fetchTemplateSource } from "../../../../../services/templateAPI";
 import nunjucks from "nunjucks";
 
-const ResumePreview = ({ templateName }) => {
+const ResumePreview = ({ templateName, customCss = "" }) => {
     const { resumeData } = useResume();
     const [viewHtml, setViewHtml] = useState("");
     const [pdfUrl, setPdfUrl] = useState("");
@@ -116,7 +116,7 @@ const ResumePreview = ({ templateName }) => {
                     </script>
                 `;
 
-                const htmlDoc = `<!doctype html><html><head><meta charset="utf-8"><style>body { margin: 0; } ${tmplCacheRef.current.css || ""}</style></head><body>${cleaned}${commsScript}</body></html>`;
+                const htmlDoc = `<!doctype html><html><head><meta charset="utf-8"><style>body { margin: 0; } ${tmplCacheRef.current.css || ""} ${customCss || ""}</style></head><body>${cleaned}${commsScript}</body></html>`;
 
                 if (currentReqId !== reqIdRef.current) return;
 
@@ -134,7 +134,7 @@ const ResumePreview = ({ templateName }) => {
         return () => {
             if (debounceRef.current) clearTimeout(debounceRef.current);
         };
-    }, [resumeData, templateName]);
+    }, [resumeData, templateName, customCss]);
 
     useEffect(() => () => {
         if (urlRef.current) URL.revokeObjectURL(urlRef.current);
