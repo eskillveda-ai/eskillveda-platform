@@ -5,10 +5,8 @@ import {
   HelpCircle,
   TrendingUp,
   Award,
-  Compass,
   CheckCircle2,
   XCircle,
-  ChevronRight,
   Send,
   RefreshCw,
   Sliders,
@@ -16,10 +14,8 @@ import {
   BrainCircuit,
   GraduationCap,
   Layers,
-  ArrowRight,
   Lightbulb,
   FileText,
-  Clock,
   Key,
   Flame,
   Check,
@@ -30,7 +26,8 @@ import {
   Languages,
   Volume2,
   UploadCloud,
-  Paperclip
+  Paperclip,
+  ChevronDown
 } from 'lucide-react';
 import {
   BOARDS,
@@ -59,10 +56,10 @@ export default function AISchoolPage() {
   const [selectedChapterIndex, setSelectedChapterIndex] = useState(0);
   const [selectedLanguage, setSelectedLanguage] = useState('en');
 
-  // Active Mode: 'tutor' | 'quiz' | 'gap' | 'homework' | 'image' | 'translate' | 'teacher'
+  // Active Mode: 'tutor' | 'image' | 'translate' | 'quiz' | 'gap' | 'homework' | 'teacher'
   const [activeMode, setActiveMode] = useState('tutor');
 
-  // Model Engine Settings
+  // Model Engine Settings (Modal closed by default)
   const [selectedModel, setSelectedModel] = useState('gemini-3.7-flash');
   const [apiKey, setApiKey] = useState(() => localStorage.getItem('vidyai_gemini_key') || '');
   const [showSettingsModal, setShowSettingsModal] = useState(false);
@@ -80,17 +77,15 @@ export default function AISchoolPage() {
     CURRICULUM_DATA['CBSE-10-science'] ||
     Object.values(CURRICULUM_DATA)[0];
 
-  const currentChapter =
-    currentCurriculum?.chapters?.[selectedChapterIndex] ||
-    currentCurriculum?.chapters?.[0] ||
-    null;
+  const chaptersList = currentCurriculum?.chapters || [];
+  const currentChapter = chaptersList[selectedChapterIndex] || chaptersList[0] || null;
 
   // Socratic Tutor Chat State
   const [chatMessages, setChatMessages] = useState([
     {
       id: 'welcome',
       sender: 'ai',
-      text: `Namaste! I am **VidyAI**, your Socratic AI Tutor powered by **Google Gemini 3.7 Flash (Medium Reasoning)**.\n\nI am synced with the **${selectedBoard} Class ${selectedClass} ${selectedSubject}** syllabus (${currentChapter?.title || 'Active Topic'}).\n\nAsk me any concept, formula, problem, or attach an image diagram for step-by-step guidance!`,
+      text: `Hello and Welcome to **VidyAI**! 🎓\n\nI am your AI study companion for **${selectedBoard} Class ${selectedClass} ${selectedSubject}**.\n\nCurrent Topic: **${currentChapter?.title || 'General'}**.\n\nAsk me anything! I will explain concepts step-by-step with real-life examples, formulas, and diagrams.`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
   ]);
@@ -108,8 +103,8 @@ export default function AISchoolPage() {
   const [quizScore, setQuizScore] = useState(0);
 
   // Skill Gap State
-  const [weaknessInput, setWeaknessInput] = useState('Struggling with chemical reaction balancing, redox concepts, and word problems in quadratic equations.');
-  const [targetScoreInput, setTargetScoreInput] = useState('90%+ (Board Exam Preparation)');
+  const [weaknessInput, setWeaknessInput] = useState('Chemical equation balancing, redox reactions, and word problems in quadratic equations.');
+  const [targetScoreInput, setTargetScoreInput] = useState('90%+ in Board Exams');
   const [gapPlanResult, setGapPlanResult] = useState(null);
   const [gapLoading, setGapLoading] = useState(false);
 
@@ -121,7 +116,7 @@ export default function AISchoolPage() {
   // Multimodal Image / Vision Solver State (gemini-3.1-flash-lite-image)
   const [visionImage, setVisionImage] = useState(null);
   const [visionImageBase64, setVisionImageBase64] = useState(null);
-  const [visionPrompt, setVisionPrompt] = useState('Transcribe and solve this textbook question step-by-step with concept breakdown.');
+  const [visionPrompt, setVisionPrompt] = useState('Transcribe and solve this textbook question step-by-step with formulas and clear explanation.');
   const [visionResult, setVisionResult] = useState(null);
   const [visionLoading, setVisionLoading] = useState(false);
   const visionFileInputRef = useRef(null);
@@ -129,14 +124,14 @@ export default function AISchoolPage() {
   // Live Multilingual Translate State (gemini-3.5-live-translate-preview)
   const [transSourceLang, setTransSourceLang] = useState('en');
   const [transTargetLang, setTransTargetLang] = useState('as');
-  const [textToTranslate, setTextToTranslate] = useState('Newton\'s First Law states that every object will remain at rest or in uniform motion unless acted upon by an external force. In Assamese, inertia is known as জড়তা (Jarata).');
+  const [textToTranslate, setTextToTranslate] = useState('Newton\'s First Law states that every object will continue in its state of rest or uniform motion unless an external force acts on it. In Assamese, inertia is called জড়তা.');
   const [translatedResult, setTranslatedResult] = useState(null);
   const [transLoading, setTransLoading] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
   // Teacher Studio State
   const [teacherTaskType, setTeacherTaskType] = useState('lesson_plan');
-  const [teacherInstructions, setTeacherInstructions] = useState('Include 45-min period breakdown, Bloom taxonomy learning goals, and board exam marking rubrics.');
+  const [teacherInstructions, setTeacherInstructions] = useState('Include 45-min period schedule, key learning outcomes, and assessment questions.');
   const [teacherResult, setTeacherResult] = useState(null);
   const [teacherLoading, setTeacherLoading] = useState(false);
 
@@ -152,7 +147,7 @@ export default function AISchoolPage() {
         {
           id: 'welcome',
           sender: 'ai',
-          text: `Namaste! I am **VidyAI**, your Socratic AI Tutor powered by **Google Gemini 3.7 Flash**.\n\nActive Context: **${selectedBoard} Class ${selectedClass} ${selectedSubject}** → *${currentChapter?.title || 'General'}*.\n\nHow can I help you understand this chapter today?`,
+          text: `Welcome to **VidyAI**! 🎓\n\nWe are currently studying **${selectedBoard} Class ${selectedClass} ${selectedSubject}** → *${currentChapter?.title || 'General'}*.\n\nHow can I help you understand this chapter today?`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
@@ -192,7 +187,7 @@ export default function AISchoolPage() {
     const userMsg = {
       id: Date.now().toString(),
       sender: 'user',
-      text: query || 'Analyze attached diagram/image.',
+      text: query || 'Explain the attached question/diagram step-by-step.',
       imagePreview: chatImage?.preview,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
@@ -208,11 +203,10 @@ export default function AISchoolPage() {
     try {
       let response;
       if (imageToProcess) {
-        // Use gemini-3.1-flash-lite-image for image understanding
         response = await analyzeImageWithGemini({
           base64Data: imageToProcess.data,
           mimeType: imageToProcess.type,
-          promptText: query || 'Explain this question and diagram step-by-step for my curriculum.',
+          promptText: query || 'Explain this question and diagram step-by-step for school syllabus.',
           curriculumContext: {
             board: selectedBoard,
             classLevel: selectedClass,
@@ -223,7 +217,6 @@ export default function AISchoolPage() {
           apiKey: apiKey || null
         });
       } else {
-        // Use gemini-3.7-flash for Socratic text reasoning
         response = await askSocraticTutor({
           message: query,
           curriculumContext: {
@@ -265,7 +258,7 @@ export default function AISchoolPage() {
         {
           id: (Date.now() + 1).toString(),
           sender: 'ai',
-          text: `⚠️ **VidyAI Communication Notice**: ${err.message}\n\nPlease verify your network or configure a valid Google Gemini API key in the Model Engine settings.`,
+          text: `⚠️ **VidyAI Notice**: ${err.message}\n\nPlease check your internet connection or configure an API key in settings.`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
@@ -460,7 +453,7 @@ export default function AISchoolPage() {
       setGapPlanResult(res.text);
     } catch (err) {
       console.error(err);
-      setGapPlanResult(`Error generating skill gap plan: ${err.message}`);
+      setGapPlanResult(`Error generating study plan: ${err.message}`);
     } finally {
       setGapLoading(false);
     }
@@ -536,36 +529,32 @@ export default function AISchoolPage() {
 
   return (
     <div className="vidyai-container">
-      {/* --- TOP HERO & CONTEXT BAR --- */}
-      <header className="vidyai-hero">
-        <div className="hero-brand">
-          <div className="hero-logo-box">
-            <GraduationCap className="hero-icon" size={28} />
+      {/* --- TOP CLASSROOM HEADER --- */}
+      <header className="vidyai-header-card">
+        <div className="header-left">
+          <div className="header-icon-badge">
+            <GraduationCap size={28} />
           </div>
-          <div>
-            <div className="hero-title-row">
-              <h1 className="hero-title">VidyAI</h1>
-              <span className="hero-badge">AI School</span>
-              <span className="hero-model-badge">
-                <Sparkles size={13} className="sparkle-icon" />
-                Gemini 3.7 Flash & 3.1 Vision
-              </span>
+          <div className="header-text-block">
+            <div className="header-title-row">
+              <h1 className="header-main-title">VidyAI Smart Classroom</h1>
+              <span className="header-tag">AI School</span>
             </div>
-            <p className="hero-subtitle">
-              Syllabus-aware • Multilingual (Assamese & English) • Vision OCR & Live Translation
+            <p className="header-desc-text">
+              Syllabus-grounded AI learning assistant for school students in English, Assamese, and Hindi.
             </p>
           </div>
         </div>
 
-        {/* Global Selectors & Telemetry */}
-        <div className="hero-controls">
+        {/* Global Selectors */}
+        <div className="header-right-controls">
           {/* Language Selector */}
-          <div className="control-group">
-            <Globe size={16} className="control-icon" />
+          <div className="lang-picker-box">
+            <Globe size={16} className="picker-icon" />
             <select
               value={selectedLanguage}
               onChange={(e) => setSelectedLanguage(e.target.value)}
-              className="control-select"
+              className="lang-select-elem"
               aria-label="Select Language"
             >
               {LANGUAGES.map((l) => (
@@ -576,983 +565,999 @@ export default function AISchoolPage() {
             </select>
           </div>
 
-          {/* Model Engine Badge & Settings */}
+          {/* Model Engine Settings Pill */}
           <button
             onClick={() => setShowSettingsModal(true)}
-            className="engine-pill-btn"
-            title="Configure AI Model & Keys"
+            className="model-settings-btn"
+            title="Configure AI Models & Keys"
           >
-            <BrainCircuit size={15} />
-            <span className="engine-name">Gemini Models</span>
-            <Sliders size={13} className="settings-cog" />
+            <BrainCircuit size={16} />
+            <span>Gemini 3.7 & 3.1</span>
+            <Sliders size={13} />
           </button>
         </div>
       </header>
 
-      {/* --- CURRICULUM SELECTOR RIBBON --- */}
-      <nav className="curriculum-ribbon" aria-label="Curriculum Selector">
-        <div className="ribbon-item">
-          <label className="ribbon-label">Board</label>
-          <div className="ribbon-pills">
-            {BOARDS.map((b) => (
-              <button
-                key={b.id}
-                onClick={() => {
-                  setSelectedBoard(b.id);
-                  setSelectedChapterIndex(0);
-                }}
-                className={`ribbon-pill ${selectedBoard === b.id ? 'active' : ''}`}
-              >
-                {b.name.split(' ')[0]}
-              </button>
-            ))}
+      {/* --- SYLLABUS & CHAPTER CONTROLS BAR --- */}
+      <section className="syllabus-control-bar" aria-label="Syllabus and Chapter Controls">
+        <div className="control-filter-row">
+          {/* Board Selector */}
+          <div className="filter-group">
+            <span className="filter-label">Board:</span>
+            <div className="filter-pills-list">
+              {BOARDS.map((b) => (
+                <button
+                  key={b.id}
+                  onClick={() => {
+                    setSelectedBoard(b.id);
+                    setSelectedChapterIndex(0);
+                  }}
+                  className={`filter-pill ${selectedBoard === b.id ? 'active' : ''}`}
+                >
+                  {b.name.split(' ')[0]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Class Selector */}
+          <div className="filter-group">
+            <span className="filter-label">Class:</span>
+            <div className="filter-pills-list">
+              {CLASSES.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => {
+                    setSelectedClass(c.id);
+                    setSelectedChapterIndex(0);
+                  }}
+                  className={`filter-pill ${selectedClass === c.id ? 'active' : ''}`}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Subject Selector */}
+          <div className="filter-group">
+            <span className="filter-label">Subject:</span>
+            <div className="filter-pills-list">
+              {['Science', 'Mathematics', 'AI'].map((sub) => (
+                <button
+                  key={sub}
+                  onClick={() => {
+                    setSelectedSubject(sub);
+                    setSelectedChapterIndex(0);
+                  }}
+                  className={`filter-pill ${selectedSubject === sub ? 'active' : ''}`}
+                >
+                  {sub}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="ribbon-item">
-          <label className="ribbon-label">Class</label>
-          <div className="ribbon-pills">
-            {CLASSES.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => {
-                  setSelectedClass(c.id);
-                  setSelectedChapterIndex(0);
-                }}
-                className={`ribbon-pill ${selectedClass === c.id ? 'active' : ''}`}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="ribbon-item">
-          <label className="ribbon-label">Subject</label>
-          <div className="ribbon-pills">
-            {['Science', 'Mathematics', 'AI'].map((sub) => (
-              <button
-                key={sub}
-                onClick={() => {
-                  setSelectedSubject(sub);
-                  setSelectedChapterIndex(0);
-                }}
-                className={`ribbon-pill ${selectedSubject === sub ? 'active' : ''}`}
-              >
-                {sub}
-              </button>
-            ))}
-          </div>
-        </div>
-      </nav>
-
-      {/* --- MAIN WORKSPACE GRID --- */}
-      <div className="workspace-layout">
-        {/* LEFT SIDEBAR: Chapter & Topics Explorer */}
-        <aside className="chapter-sidebar">
-          <div className="sidebar-header">
-            <BookMarked size={18} className="sidebar-header-icon" />
-            <h2 className="sidebar-title">Chapters & Syllabus</h2>
+        {/* Chapter Selection Dropdown & Info */}
+        <div className="chapter-selector-strip">
+          <div className="chapter-dropdown-wrap">
+            <BookMarked size={18} className="strip-icon" />
+            <label className="strip-label">Select Chapter:</label>
+            <select
+              value={selectedChapterIndex}
+              onChange={(e) => setSelectedChapterIndex(Number(e.target.value))}
+              className="chapter-dropdown-select"
+            >
+              {chaptersList.map((ch, idx) => (
+                <option key={ch.id || idx} value={idx}>
+                  Chapter {ch.number}: {ch.title} {ch.title_as ? `(${ch.title_as})` : ''}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="chapter-list">
-            {currentCurriculum?.chapters?.map((ch, idx) => (
-              <button
-                key={ch.id || idx}
-                onClick={() => setSelectedChapterIndex(idx)}
-                className={`chapter-card-btn ${selectedChapterIndex === idx ? 'active' : ''}`}
-              >
-                <div className="chapter-num-badge">Ch {ch.number}</div>
-                <div className="chapter-meta">
-                  <div className="chapter-card-title">{ch.title}</div>
-                  {ch.title_as && (
-                    <div className="chapter-card-as">{ch.title_as}</div>
-                  )}
-                  <div className="chapter-card-tag">{ch.difficulty}</div>
-                </div>
-              </button>
-            )) || (
-              <div className="empty-state-text">No chapters found for this selection.</div>
-            )}
-          </div>
-
-          {/* Active Chapter Details Box */}
           {currentChapter && (
-            <div className="active-chapter-summary">
-              <div className="chapter-summary-header">
-                <Lightbulb size={16} />
-                <span>Chapter Focus: {currentChapter.title}</span>
-              </div>
-              <p className="chapter-desc">{currentChapter.description}</p>
-              {currentChapter.keyFormulas?.length > 0 && (
-                <div className="formula-box">
-                  <div className="formula-label">Key Formulas:</div>
-                  {currentChapter.keyFormulas.map((f, i) => (
-                    <code key={i} className="formula-tag">{f}</code>
-                  ))}
-                </div>
+            <div className="chapter-meta-pills">
+              <span className="meta-pill difficulty">Level: {currentChapter.difficulty}</span>
+              {currentChapter.keyFormulas?.[0] && (
+                <span className="meta-pill formula" title={currentChapter.keyFormulas.join(' | ')}>
+                  Formula: {currentChapter.keyFormulas[0]}
+                </span>
               )}
             </div>
           )}
-        </aside>
+        </div>
+      </section>
 
-        {/* RIGHT CONTENT: Mode Workspaces */}
-        <main className="main-workspace">
-          {/* Workspace Mode Tabs */}
-          <div className="mode-nav-bar" role="tablist">
-            <button
-              onClick={() => setActiveMode('tutor')}
-              className={`mode-tab-btn ${activeMode === 'tutor' ? 'active' : ''}`}
-              role="tab"
-              aria-selected={activeMode === 'tutor'}
-            >
-              <BrainCircuit size={17} />
-              <span>🧠 Socratic AI Tutor</span>
-            </button>
-
-            <button
-              onClick={() => setActiveMode('image')}
-              className={`mode-tab-btn ${activeMode === 'image' ? 'active' : ''}`}
-              role="tab"
-              aria-selected={activeMode === 'image'}
-            >
-              <Camera size={17} />
-              <span>📷 Image & Diagram Vision</span>
-              <span className="tab-pill-badge">3.1 Lite</span>
-            </button>
-
-            <button
-              onClick={() => setActiveMode('translate')}
-              className={`mode-tab-btn ${activeMode === 'translate' ? 'active' : ''}`}
-              role="tab"
-              aria-selected={activeMode === 'translate'}
-            >
-              <Languages size={17} />
-              <span>🌐 Live Translator</span>
-              <span className="tab-pill-badge">3.5 Live</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveMode('quiz');
-                if (!quizData && !quizLoading) handleGenerateQuiz();
-              }}
-              className={`mode-tab-btn ${activeMode === 'quiz' ? 'active' : ''}`}
-              role="tab"
-              aria-selected={activeMode === 'quiz'}
-            >
-              <HelpCircle size={17} />
-              <span>📝 AI Quiz</span>
-            </button>
-
-            <button
-              onClick={() => setActiveMode('gap')}
-              className={`mode-tab-btn ${activeMode === 'gap' ? 'active' : ''}`}
-              role="tab"
-              aria-selected={activeMode === 'gap'}
-            >
-              <TrendingUp size={17} />
-              <span>🎯 Skill Gap</span>
-            </button>
-
-            <button
-              onClick={() => setActiveMode('homework')}
-              className={`mode-tab-btn ${activeMode === 'homework' ? 'active' : ''}`}
-              role="tab"
-              aria-selected={activeMode === 'homework'}
-            >
-              <Flame size={17} />
-              <span>⚡ Homework Helper</span>
-            </button>
-
-            <button
-              onClick={() => setActiveMode('teacher')}
-              className={`mode-tab-btn ${activeMode === 'teacher' ? 'active' : ''}`}
-              role="tab"
-              aria-selected={activeMode === 'teacher'}
-            >
-              <Layers size={17} />
-              <span>👩‍🏫 Teacher Studio</span>
-            </button>
+      {/* --- STUDENT-FRIENDLY WORKSPACE MODES --- */}
+      <nav className="student-mode-cards-grid" aria-label="Study Modes">
+        <button
+          onClick={() => setActiveMode('tutor')}
+          className={`student-mode-card ${activeMode === 'tutor' ? 'active' : ''}`}
+        >
+          <div className="mode-card-icon-box tutor-icon">
+            <BrainCircuit size={22} />
           </div>
-
-          {/* TELEMETRY BAR */}
-          <div className="telemetry-bar">
-            <div className="telemetry-item">
-              <span className="telemetry-label">Active Model:</span>
-              <span className="telemetry-value highlight">{telemetry.model}</span>
-            </div>
-            <div className="telemetry-item">
-              <span className="telemetry-label">Curriculum Grounding:</span>
-              <span className="telemetry-value grounded">
-                <CheckCircle2 size={13} style={{ display: 'inline', marginRight: '3px' }} />
-                {selectedBoard} Class {selectedClass}
-              </span>
-            </div>
-            {telemetry.latencyMs > 0 && (
-              <div className="telemetry-item">
-                <span className="telemetry-label">Response Time:</span>
-                <span className="telemetry-value">{telemetry.latencyMs}ms</span>
-              </div>
-            )}
+          <div className="mode-card-info">
+            <div className="mode-card-title">Ask AI Tutor</div>
+            <div className="mode-card-desc">Socratic concept learning & examples</div>
           </div>
+        </button>
 
-          {/* --- TAB 1: SOCRATIC AI TUTOR --- */}
-          {activeMode === 'tutor' && (
-            <div className="workspace-tab-content tutor-tab">
-              {/* Sample Prompt Chips */}
-              <div className="prompt-chips-row">
-                <span className="chips-label">Try Asking:</span>
-                {SAMPLE_PROMPTS.tutor.map((sp, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => handleSendMessage(sp.prompt)}
-                    className="prompt-chip-btn"
-                  >
-                    {sp.title}
-                  </button>
-                ))}
-              </div>
+        <button
+          onClick={() => setActiveMode('image')}
+          className={`student-mode-card ${activeMode === 'image' ? 'active' : ''}`}
+        >
+          <div className="mode-card-icon-box vision-icon">
+            <Camera size={22} />
+          </div>
+          <div className="mode-card-info">
+            <div className="mode-card-title">Snap & Solve</div>
+            <div className="mode-card-desc">Upload textbook photo or diagram</div>
+          </div>
+          <span className="mode-badge-pill">3.1 Vision</span>
+        </button>
 
-              {/* Chat Message Stream */}
-              <div className="chat-stream-box" role="log" aria-live="polite">
-                {chatMessages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`chat-bubble-wrap ${msg.sender === 'user' ? 'user-msg' : 'ai-msg'}`}
-                  >
-                    <div className="chat-avatar">
-                      {msg.sender === 'user' ? (
-                        <div className="avatar-user">You</div>
-                      ) : (
-                        <div className="avatar-ai">
-                          <GraduationCap size={16} />
-                        </div>
-                      )}
+        <button
+          onClick={() => setActiveMode('translate')}
+          className={`student-mode-card ${activeMode === 'translate' ? 'active' : ''}`}
+        >
+          <div className="mode-card-icon-box translate-icon">
+            <Languages size={22} />
+          </div>
+          <div className="mode-card-info">
+            <div className="mode-card-title">Live Translator</div>
+            <div className="mode-card-desc">English ⇄ Assamese ⇄ Hindi with audio</div>
+          </div>
+          <span className="mode-badge-pill">3.5 Live</span>
+        </button>
+
+        <button
+          onClick={() => {
+            setActiveMode('quiz');
+            if (!quizData && !quizLoading) handleGenerateQuiz();
+          }}
+          className={`student-mode-card ${activeMode === 'quiz' ? 'active' : ''}`}
+        >
+          <div className="mode-card-icon-box quiz-icon">
+            <HelpCircle size={22} />
+          </div>
+          <div className="mode-card-info">
+            <div className="mode-card-title">Practice Quiz</div>
+            <div className="mode-card-desc">Test yourself & get instant score</div>
+          </div>
+        </button>
+
+        <button
+          onClick={() => setActiveMode('gap')}
+          className={`student-mode-card ${activeMode === 'gap' ? 'active' : ''}`}
+        >
+          <div className="mode-card-icon-box plan-icon">
+            <TrendingUp size={22} />
+          </div>
+          <div className="mode-card-info">
+            <div className="mode-card-title">Study Roadmap</div>
+            <div className="mode-card-desc">4-week exam recovery plan</div>
+          </div>
+        </button>
+
+        <button
+          onClick={() => setActiveMode('homework')}
+          className={`student-mode-card ${activeMode === 'homework' ? 'active' : ''}`}
+        >
+          <div className="mode-card-icon-box hw-icon">
+            <Flame size={22} />
+          </div>
+          <div className="mode-card-info">
+            <div className="mode-card-title">Homework Help</div>
+            <div className="mode-card-desc">Step-by-step hints for tough problems</div>
+          </div>
+        </button>
+
+        <button
+          onClick={() => setActiveMode('teacher')}
+          className={`student-mode-card ${activeMode === 'teacher' ? 'active' : ''}`}
+        >
+          <div className="mode-card-icon-box teacher-icon">
+            <Layers size={22} />
+          </div>
+          <div className="mode-card-info">
+            <div className="mode-card-title">Teacher Studio</div>
+            <div className="mode-card-desc">Lesson plans, rubrics & test sheets</div>
+          </div>
+        </button>
+      </nav>
+
+      {/* --- ACTIVE MAIN WORKSPACE CARD --- */}
+      <main className="student-workspace-card">
+        {/* Status & Model Banner */}
+        <div className="workspace-status-header">
+          <div className="status-item">
+            <span className="status-dot"></span>
+            <span className="status-label">Active Lesson:</span>
+            <strong className="status-highlight">
+              {selectedBoard} Class {selectedClass} • {currentChapter?.title || selectedSubject}
+            </strong>
+          </div>
+          <div className="status-item right">
+            <span className="engine-tag">{telemetry.model}</span>
+            {telemetry.latencyMs > 0 && <span className="latency-tag">{telemetry.latencyMs}ms</span>}
+          </div>
+        </div>
+
+        {/* ================= MODE 1: SOCRATIC AI TUTOR ================= */}
+        {activeMode === 'tutor' && (
+          <div className="tutor-workspace-view">
+            {/* Helpful Prompt Chips */}
+            <div className="helpful-chips-row">
+              <span className="chips-title">💡 Quick Questions:</span>
+              {SAMPLE_PROMPTS.tutor.map((sp, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleSendMessage(sp.prompt)}
+                  className="quick-chip-btn"
+                >
+                  {sp.title}
+                </button>
+              ))}
+            </div>
+
+            {/* Chat Stream Box */}
+            <div className="student-chat-stream" role="log" aria-live="polite">
+              {chatMessages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={`chat-bubble-container ${msg.sender === 'user' ? 'from-student' : 'from-ai'}`}
+                >
+                  <div className="bubble-sender-avatar">
+                    {msg.sender === 'user' ? (
+                      <div className="student-avatar">You</div>
+                    ) : (
+                      <div className="ai-avatar">
+                        <GraduationCap size={18} />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="bubble-message-box">
+                    <div className="bubble-top-meta">
+                      <span className="bubble-author">
+                        {msg.sender === 'user' ? 'Student' : 'VidyAI Tutor'}
+                      </span>
+                      <span className="bubble-time">{msg.timestamp}</span>
                     </div>
-                    <div className="chat-content-card">
-                      <div className="chat-header-info">
-                        <span className="chat-sender-name">
-                          {msg.sender === 'user' ? 'Student' : 'VidyAI Socratic Tutor'}
-                        </span>
-                        <span className="chat-timestamp">{msg.timestamp}</span>
+
+                    {msg.imagePreview && (
+                      <div className="chat-uploaded-preview">
+                        <img src={msg.imagePreview} alt="Uploaded attachment" />
                       </div>
-                      {msg.imagePreview && (
-                        <div className="chat-msg-img-preview">
-                          <img src={msg.imagePreview} alt="Uploaded attachment" />
-                        </div>
-                      )}
-                      <div className="chat-text-body">
-                        {msg.text.split('\n').map((line, lIdx) => {
-                          if (line.startsWith('### ')) {
-                            return <h3 key={lIdx} className="chat-h3">{line.replace('### ', '')}</h3>;
-                          }
-                          if (line.startsWith('## ')) {
-                            return <h2 key={lIdx} className="chat-h2">{line.replace('## ', '')}</h2>;
-                          }
-                          if (line.startsWith('> ')) {
-                            return (
-                              <blockquote key={lIdx} className="chat-quote">
-                                {line.replace('> ', '')}
-                              </blockquote>
-                            );
-                          }
-                          if (line.startsWith('- ') || line.startsWith('* ')) {
-                            return <li key={lIdx} className="chat-li">{line.replace(/^[-*]\s*/, '')}</li>;
-                          }
-                          if (/^\d+\.\s/.test(line)) {
-                            return <div key={lIdx} className="chat-num-step">{line}</div>;
-                          }
-                          if (!line.trim()) {
-                            return <div key={lIdx} className="chat-spacer" />;
-                          }
-                          return <p key={lIdx} className="chat-p">{line}</p>;
-                        })}
-                      </div>
+                    )}
+
+                    <div className="bubble-rendered-text">
+                      {msg.text.split('\n').map((line, lIdx) => {
+                        if (line.startsWith('### ')) {
+                          return <h3 key={lIdx} className="student-h3">{line.replace('### ', '')}</h3>;
+                        }
+                        if (line.startsWith('## ')) {
+                          return <h2 key={lIdx} className="student-h2">{line.replace('## ', '')}</h2>;
+                        }
+                        if (line.startsWith('> ')) {
+                          return (
+                            <blockquote key={lIdx} className="student-quote">
+                              {line.replace('> ', '')}
+                            </blockquote>
+                          );
+                        }
+                        if (line.startsWith('- ') || line.startsWith('* ')) {
+                          return <li key={lIdx} className="student-li">{line.replace(/^[-*]\s*/, '')}</li>;
+                        }
+                        if (/^\d+\.\s/.test(line)) {
+                          return <div key={lIdx} className="student-num-step">{line}</div>;
+                        }
+                        if (!line.trim()) {
+                          return <div key={lIdx} className="student-spacer" />;
+                        }
+                        return <p key={lIdx} className="student-p">{line}</p>;
+                      })}
                     </div>
                   </div>
-                ))}
+                </div>
+              ))}
 
-                {isAiLoading && (
-                  <div className="chat-bubble-wrap ai-msg loading-bubble">
-                    <div className="chat-avatar">
-                      <div className="avatar-ai pulse">
-                        <Sparkles size={16} />
-                      </div>
-                    </div>
-                    <div className="chat-content-card loading-card">
-                      <div className="loading-indicator">
-                        <span className="dot dot-1"></span>
-                        <span className="dot dot-2"></span>
-                        <span className="dot dot-3"></span>
-                        <span className="loading-text">Gemini reasoning through syllabus...</span>
-                      </div>
+              {isAiLoading && (
+                <div className="chat-bubble-container from-ai loading-state">
+                  <div className="bubble-sender-avatar">
+                    <div className="ai-avatar pulse">
+                      <Sparkles size={18} />
                     </div>
                   </div>
-                )}
-                <div ref={chatEndRef} />
-              </div>
-
-              {/* Chat Attachment Preview */}
-              {chatImage && (
-                <div className="chat-attachment-bar">
-                  <ImageIcon size={16} />
-                  <span className="attachment-name">{chatImage.name}</span>
-                  <button onClick={() => setChatImage(null)} className="remove-attach-btn">
-                    <XCircle size={15} />
-                  </button>
+                  <div className="bubble-message-box loading-box">
+                    <div className="loading-spinner-row">
+                      <span className="spinner-dot"></span>
+                      <span className="spinner-dot"></span>
+                      <span className="spinner-dot"></span>
+                      <span className="loading-msg">VidyAI is preparing a step-by-step explanation...</span>
+                    </div>
+                  </div>
                 </div>
               )}
+              <div ref={chatEndRef} />
+            </div>
 
-              {/* Chat Input Bar */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSendMessage();
-                }}
-                className="chat-input-form"
+            {/* Attachment Bar */}
+            {chatImage && (
+              <div className="chat-selected-file-pill">
+                <ImageIcon size={16} />
+                <span className="file-name">{chatImage.name}</span>
+                <button onClick={() => setChatImage(null)} className="remove-file-btn">
+                  <XCircle size={16} />
+                </button>
+              </div>
+            )}
+
+            {/* Chat Input Bar */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSendMessage();
+              }}
+              className="student-chat-input-bar"
+            >
+              <input
+                type="file"
+                ref={chatFileInputRef}
+                onChange={handleChatImageSelect}
+                accept="image/*"
+                style={{ display: 'none' }}
+              />
+              <button
+                type="button"
+                onClick={() => chatFileInputRef.current?.click()}
+                className="attach-camera-btn"
+                title="Attach question image or diagram (Gemini 3.1 Lite Image)"
               >
+                <Camera size={20} />
+              </button>
+
+              <input
+                type="text"
+                value={userInput}
+                onChange={(e) => setUserInput(e.target.value)}
+                placeholder={`Ask anything on ${currentChapter?.title || selectedSubject} (${selectedLanguage === 'as' ? 'অসমীয়াত প্ৰশ্ন সোধক' : 'in English or Assamese'})...`}
+                className="student-text-input"
+                disabled={isAiLoading}
+              />
+
+              <button
+                type="submit"
+                disabled={(!userInput.trim() && !chatImage) || isAiLoading}
+                className="send-message-btn"
+                aria-label="Send message"
+              >
+                <Send size={18} />
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* ================= MODE 2: SNAP & SOLVE (GEMINI 3.1 VISION) ================= */}
+        {activeMode === 'image' && (
+          <div className="vision-workspace-view">
+            <div className="mode-view-header">
+              <div>
+                <h2 className="view-title">📷 Snap & Solve: Textbook & Diagram Solver</h2>
+                <p className="view-subtitle">
+                  Upload a photo of your textbook question, math problem, circuit diagram, or geometry figure.
+                </p>
+              </div>
+              <div className="model-indicator-badge">gemini-3.1-flash-lite-image</div>
+            </div>
+
+            <div className="vision-two-col-layout">
+              {/* Left: Upload Box */}
+              <div className="vision-upload-card">
                 <input
                   type="file"
-                  ref={chatFileInputRef}
-                  onChange={handleChatImageSelect}
+                  ref={visionFileInputRef}
+                  onChange={handleVisionImageUpload}
                   accept="image/*"
                   style={{ display: 'none' }}
                 />
-                <button
-                  type="button"
-                  onClick={() => chatFileInputRef.current?.click()}
-                  className="chat-attach-btn"
-                  title="Attach textbook question or diagram (gemini-3.1-flash-lite-image)"
-                >
-                  <Paperclip size={18} />
-                </button>
-                <input
-                  type="text"
-                  value={userInput}
-                  onChange={(e) => setUserInput(e.target.value)}
-                  placeholder={`Ask a question on ${currentChapter?.title || selectedSubject} (${selectedLanguage === 'as' ? 'অসমীয়াত প্ৰশ্ন সোধক' : 'in English or Assamese'})...`}
-                  className="chat-input-field"
-                  disabled={isAiLoading}
-                />
-                <button
-                  type="submit"
-                  disabled={(!userInput.trim() && !chatImage) || isAiLoading}
-                  className="chat-send-btn"
-                  aria-label="Send message"
-                >
-                  <Send size={18} />
-                </button>
-              </form>
-            </div>
-          )}
 
-          {/* --- TAB 2: MULTIMODAL IMAGE & DIAGRAM VISION SOLVER --- */}
-          {activeMode === 'image' && (
-            <div className="workspace-tab-content vision-tab">
-              <div className="vision-banner">
-                <div>
-                  <h2 className="tab-title">📷 Multimodal Image & Diagram Solver</h2>
-                  <p className="tab-subtitle">
-                    Powered by <strong>gemini-3.1-flash-lite-image</strong> for textbook OCR, circuit diagrams, geometric proofs, and science schematics.
-                  </p>
-                </div>
-                <div className="vision-model-pill">gemini-3.1-flash-lite-image</div>
+                {visionImage ? (
+                  <div className="image-preview-box">
+                    <img src={visionImage.preview} alt="Uploaded problem" className="preview-element" />
+                    <button
+                      onClick={() => {
+                        setVisionImage(null);
+                        setVisionImageBase64(null);
+                      }}
+                      className="change-image-btn"
+                    >
+                      Choose Different Photo
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    className="upload-dropzone-inner"
+                    onClick={() => visionFileInputRef.current?.click()}
+                  >
+                    <UploadCloud size={48} className="upload-icon" />
+                    <h3 className="upload-title">Click to Upload Question Photo</h3>
+                    <p className="upload-hint">Supports PNG, JPG, JPEG from phone or computer</p>
+                    <button className="select-file-btn">Select Image</button>
+                  </div>
+                )}
               </div>
 
-              <div className="vision-upload-grid">
-                {/* Upload & Snapshot Box */}
-                <div className="vision-dropzone-box">
-                  <input
-                    type="file"
-                    ref={visionFileInputRef}
-                    onChange={handleVisionImageUpload}
-                    accept="image/*"
-                    style={{ display: 'none' }}
-                  />
+              {/* Right: Question Directives & Action */}
+              <div className="vision-action-card">
+                <label className="input-label">What should VidyAI help you solve?</label>
+                <textarea
+                  value={visionPrompt}
+                  onChange={(e) => setVisionPrompt(e.target.value)}
+                  rows={4}
+                  className="student-textarea"
+                  placeholder="E.g., Read the question in the image, show step-by-step math working, and explain the formula used..."
+                />
 
-                  {visionImage ? (
-                    <div className="vision-preview-wrap">
-                      <img src={visionImage.preview} alt="Uploaded diagram" className="vision-preview-img" />
-                      <button
-                        onClick={() => {
-                          setVisionImage(null);
-                          setVisionImageBase64(null);
-                        }}
-                        className="vision-change-btn"
-                      >
-                        Change Image
-                      </button>
-                    </div>
+                <button
+                  onClick={handleAnalyzeVisionImage}
+                  disabled={!visionImageBase64 || visionLoading}
+                  className="solve-vision-btn"
+                >
+                  {visionLoading ? (
+                    <>
+                      <RefreshCw size={18} className="spin-icon" />
+                      <span>Reading & Solving Image...</span>
+                    </>
                   ) : (
-                    <div
-                      className="dropzone-inner"
-                      onClick={() => visionFileInputRef.current?.click()}
+                    <>
+                      <Camera size={18} />
+                      <span>Solve Image with Gemini 3.1 Vision</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Vision Output Display */}
+            {visionResult && (
+              <div className="output-result-card">
+                <div className="output-card-header">
+                  <Lightbulb size={20} />
+                  <h3>Step-by-Step Solution & Concept Scaffolding</h3>
+                </div>
+                <div className="output-card-body">
+                  {visionResult.split('\n').map((line, idx) => (
+                    <p key={idx} className="result-p">{line}</p>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ================= MODE 3: LIVE TRANSLATOR (GEMINI 3.5 LIVE) ================= */}
+        {activeMode === 'translate' && (
+          <div className="translate-workspace-view">
+            <div className="mode-view-header">
+              <div>
+                <h2 className="view-title">🌐 Live Multilingual Translation Bridge</h2>
+                <p className="view-subtitle">
+                  Instant live translation between English, Assamese, and Hindi with school science & math glossaries.
+                </p>
+              </div>
+              <div className="model-indicator-badge">gemini-3.5-live-translate-preview</div>
+            </div>
+
+            <div className="translate-two-col-layout">
+              {/* Source Box */}
+              <div className="translate-card source">
+                <div className="trans-header-row">
+                  <label className="trans-label">Translate From:</label>
+                  <select
+                    value={transSourceLang}
+                    onChange={(e) => setTransSourceLang(e.target.value)}
+                    className="trans-dropdown"
+                  >
+                    <option value="en">🇬🇧 English</option>
+                    <option value="as">🇮🇳 Assamese (অসমীয়া)</option>
+                    <option value="hi">🇮🇳 Hindi (हिंदी)</option>
+                    <option value="bn">🇮🇳 Bengali (বাংলা)</option>
+                  </select>
+                </div>
+
+                <textarea
+                  value={textToTranslate}
+                  onChange={(e) => setTextToTranslate(e.target.value)}
+                  rows={6}
+                  className="trans-input-area"
+                  placeholder="Type or paste any textbook paragraph or concept..."
+                />
+
+                <div className="trans-footer-row">
+                  <button
+                    onClick={handleLiveTranslate}
+                    disabled={transLoading || !textToTranslate.trim()}
+                    className="execute-translate-btn"
+                  >
+                    {transLoading ? (
+                      <>
+                        <RefreshCw size={16} className="spin-icon" />
+                        <span>Translating...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Languages size={16} />
+                        <span>Translate Now</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Target Box */}
+              <div className="translate-card target">
+                <div className="trans-header-row">
+                  <label className="trans-label">Translate To:</label>
+                  <select
+                    value={transTargetLang}
+                    onChange={(e) => setTransTargetLang(e.target.value)}
+                    className="trans-dropdown"
+                  >
+                    <option value="as">🇮🇳 Assamese (অসমীয়া)</option>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="hi">🇮🇳 Hindi (हिंदी)</option>
+                    <option value="bn">🇮🇳 Bengali (বাংলা)</option>
+                  </select>
+
+                  {translatedResult && (
+                    <button
+                      onClick={() => handleTextToSpeech(translatedResult)}
+                      className={`audio-speak-btn ${isSpeaking ? 'speaking' : ''}`}
+                      title="Listen to pronunciation"
                     >
-                      <UploadCloud size={40} className="dropzone-icon" />
-                      <h4>Upload or Drop Textbook Snapshot</h4>
-                      <p>Supports PNG, JPG, JPEG (Question papers, circuit diagrams, math equations)</p>
-                      <button className="browse-btn">Browse File</button>
-                    </div>
+                      <Volume2 size={16} />
+                      <span>{isSpeaking ? 'Stop Audio' : 'Speak'}</span>
+                    </button>
                   )}
                 </div>
 
-                {/* Prompt & Solver Actions */}
-                <div className="vision-controls-box">
-                  <label className="form-label">Question Directives / Focus:</label>
-                  <textarea
-                    value={visionPrompt}
-                    onChange={(e) => setVisionPrompt(e.target.value)}
-                    rows={3}
-                    className="form-textarea"
-                    placeholder="E.g., Transcribe question 4, identify the formula, and solve step-by-step..."
-                  />
-
-                  <div className="vision-actions">
-                    <button
-                      onClick={handleAnalyzeVisionImage}
-                      disabled={!visionImageBase64 || visionLoading}
-                      className="analyze-vision-btn"
-                    >
-                      {visionLoading ? (
-                        <>
-                          <RefreshCw size={16} className="spinning" />
-                          <span>Analyzing with Gemini 3.1 Lite Image...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Camera size={16} />
-                          <span>Solve Image with Gemini 3.1 Lite</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Vision Result Card */}
-              {visionResult && (
-                <div className="vision-result-card">
-                  <div className="vision-result-header">
-                    <Lightbulb size={18} />
-                    <h3>Vision Analysis & Step-by-Step Solution</h3>
-                  </div>
-                  <div className="vision-result-body">
-                    {visionResult.split('\n').map((line, idx) => (
-                      <p key={idx} className="vision-p">{line}</p>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* --- TAB 3: LIVE TRANSLATION & TERMINOLOGY BRIDGE --- */}
-          {activeMode === 'translate' && (
-            <div className="workspace-tab-content translate-tab">
-              <div className="translate-banner">
-                <div>
-                  <h2 className="tab-title">🌐 Live Multilingual Translation Bridge</h2>
-                  <p className="tab-subtitle">
-                    Powered by <a href="https://ai.google.dev/gemini-api/docs/models/gemini-3.5-live-translate-preview" target="_blank" rel="noopener noreferrer" className="model-link"><strong>gemini-3.5-live-translate-preview</strong></a> for real-time educational translation with science glossary preservation.
-                  </p>
-                </div>
-                <div className="translate-model-pill">gemini-3.5-live-translate-preview</div>
-              </div>
-
-              <div className="translate-grid">
-                {/* Source Box */}
-                <div className="translate-box source-box">
-                  <div className="trans-box-header">
-                    <label className="trans-lang-label">From:</label>
-                    <select
-                      value={transSourceLang}
-                      onChange={(e) => setTransSourceLang(e.target.value)}
-                      className="trans-select"
-                    >
-                      <option value="en">🇬🇧 English</option>
-                      <option value="as">🇮🇳 Assamese (অসমীয়া)</option>
-                      <option value="hi">🇮🇳 Hindi (हिंदी)</option>
-                      <option value="bn">🇮🇳 Bengali (বাংলা)</option>
-                    </select>
-                  </div>
-                  <textarea
-                    value={textToTranslate}
-                    onChange={(e) => setTextToTranslate(e.target.value)}
-                    rows={5}
-                    className="trans-textarea"
-                    placeholder="Enter science or math lesson text..."
-                  />
-                  <div className="trans-box-footer">
-                    <button
-                      onClick={handleLiveTranslate}
-                      disabled={transLoading || !textToTranslate.trim()}
-                      className="translate-action-btn"
-                    >
-                      {transLoading ? (
-                        <>
-                          <RefreshCw size={15} className="spinning" />
-                          <span>Translating...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Languages size={15} />
-                          <span>Translate Live</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Target Box */}
-                <div className="translate-box target-box">
-                  <div className="trans-box-header">
-                    <label className="trans-lang-label">To:</label>
-                    <select
-                      value={transTargetLang}
-                      onChange={(e) => setTransTargetLang(e.target.value)}
-                      className="trans-select"
-                    >
-                      <option value="as">🇮🇳 Assamese (অসমীয়া)</option>
-                      <option value="en">🇬🇧 English</option>
-                      <option value="hi">🇮🇳 Hindi (हिंदी)</option>
-                      <option value="bn">🇮🇳 Bengali (বাংলা)</option>
-                    </select>
-                    {translatedResult && (
-                      <button
-                        onClick={() => handleTextToSpeech(translatedResult)}
-                        className={`tts-btn ${isSpeaking ? 'speaking' : ''}`}
-                        title="Listen to pronunciation"
-                      >
-                        <Volume2 size={16} />
-                        <span>{isSpeaking ? 'Stop Audio' : 'Speak'}</span>
-                      </button>
-                    )}
-                  </div>
-                  <div className="trans-output-area">
-                    {translatedResult ? (
-                      <div className="trans-output-text">
-                        {translatedResult.split('\n').map((line, idx) => (
-                          <p key={idx} className="trans-p">{line}</p>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="trans-placeholder">
-                        <Languages size={32} />
-                        <p>Live translated educational text with glossary terms will appear here.</p>
-                      </div>
-                    )}
-                  </div>
+                <div className="trans-result-display">
+                  {translatedResult ? (
+                    <div className="trans-rendered-body">
+                      {translatedResult.split('\n').map((line, idx) => (
+                        <p key={idx} className="trans-result-p">{line}</p>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="trans-empty-state">
+                      <Languages size={36} className="empty-icon" />
+                      <p>Click "Translate Now" to view the bilingual translation and scientific glossary.</p>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* --- TAB 4: AI QUIZ & CHAPTER ASSESSMENT --- */}
-          {activeMode === 'quiz' && (
-            <div className="workspace-tab-content quiz-tab">
-              <div className="quiz-header-banner">
-                <div>
-                  <h2 className="tab-title">
-                    {quizData?.quizTitle || `${selectedBoard} Class ${selectedClass} ${currentChapter?.title} Quiz`}
-                  </h2>
-                  <p className="tab-subtitle">
-                    Adaptive diagnostic assessment generated with Google Gemini 3.7 Flash.
-                  </p>
-                </div>
-                <button
-                  onClick={handleGenerateQuiz}
-                  disabled={quizLoading}
-                  className="regenerate-btn"
-                >
-                  <RefreshCw size={15} className={quizLoading ? 'spinning' : ''} />
-                  <span>{quizLoading ? 'Generating...' : 'New Quiz'}</span>
-                </button>
-              </div>
-
-              {quizLoading ? (
-                <div className="quiz-loading-state">
-                  <RefreshCw size={32} className="spinning" />
-                  <p>Synthesizing syllabus-grounded questions with Gemini 3.7 Flash...</p>
-                </div>
-              ) : quizData?.questions?.length > 0 ? (
-                <div className="quiz-questions-list">
-                  {quizData.questions.map((q, qIndex) => {
-                    const selectedOpt = userAnswers[qIndex];
-                    const isCorrect = selectedOpt === q.correctAnswerIndex;
-                    return (
-                      <div key={q.id || qIndex} className="quiz-question-card">
-                        <div className="question-header">
-                          <span className="q-badge">Question {qIndex + 1}</span>
-                          <span className="q-ref">{q.syllabusReference || currentChapter?.title}</span>
-                        </div>
-                        <h3 className="question-text">{q.question}</h3>
-
-                        <div className="options-grid">
-                          {q.options.map((opt, optIndex) => {
-                            let optClass = 'option-btn';
-                            if (selectedOpt === optIndex) optClass += ' selected';
-                            if (isQuizSubmitted) {
-                              if (optIndex === q.correctAnswerIndex) {
-                                optClass += ' correct';
-                              } else if (selectedOpt === optIndex) {
-                                optClass += ' incorrect';
-                              }
-                            }
-                            return (
-                              <button
-                                key={optIndex}
-                                onClick={() => handleSelectAnswer(qIndex, optIndex)}
-                                className={optClass}
-                                disabled={isQuizSubmitted}
-                              >
-                                <span className="opt-letter">
-                                  {String.fromCharCode(65 + optIndex)}
-                                </span>
-                                <span className="opt-text">{opt.replace(/^[A-D]\)\s*/, '')}</span>
-                                {isQuizSubmitted && optIndex === q.correctAnswerIndex && (
-                                  <Check size={16} className="opt-status-icon check" />
-                                )}
-                                {isQuizSubmitted && selectedOpt === optIndex && !isCorrect && (
-                                  <XCircle size={16} className="opt-status-icon cross" />
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        {/* Explanation Box on Submission */}
-                        {isQuizSubmitted && (
-                          <div className={`explanation-box ${isCorrect ? 'correct-bg' : 'incorrect-bg'}`}>
-                            <div className="explanation-title">
-                              {isCorrect ? '✅ Correct Answer' : '❌ Needs Review'}
-                            </div>
-                            <p className="explanation-text">{q.explanation}</p>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-
-                  {/* Submit / Score Summary */}
-                  <div className="quiz-footer-actions">
-                    {!isQuizSubmitted ? (
-                      <button
-                        onClick={handleSubmitQuiz}
-                        disabled={Object.keys(userAnswers).length === 0}
-                        className="submit-quiz-btn"
-                      >
-                        Submit Quiz & Check Mastery
-                      </button>
-                    ) : (
-                      <div className="quiz-score-summary">
-                        <div className="score-badge">
-                          <Award size={24} />
-                          <span>Score: {quizScore} / {quizData.questions.length}</span>
-                        </div>
-                        <p className="score-feedback">
-                          {quizScore === quizData.questions.length
-                            ? '🌟 Outstanding! You have mastered this chapter topic.'
-                            : quizScore >= Math.ceil(quizData.questions.length / 2)
-                            ? '👍 Good understanding. Review the explanations above for missed concepts.'
-                            : '📚 Recommended: Ask VidyAI Socratic Tutor to break down the weak areas!'}
-                        </p>
-                        <button onClick={handleGenerateQuiz} className="retry-btn">
-                          <RotateCcw size={16} />
-                          <span>Try Another Test</span>
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="empty-quiz-box">
-                  <p>Click "New Quiz" to generate a chapter test tailored to {currentChapter?.title}.</p>
-                  <button onClick={handleGenerateQuiz} className="generate-first-quiz-btn">
-                    Generate Quiz with Gemini 3.7 Flash
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* --- TAB 5: SKILL GAP & 4-WEEK ROADMAP --- */}
-          {activeMode === 'gap' && (
-            <div className="workspace-tab-content gap-tab">
-              <div className="gap-input-container">
-                <h2 className="tab-title">Diagnostic Skill Gap & Recovery Planner</h2>
-                <p className="tab-subtitle">
-                  AI-driven learning gap detection with structured 4-week NCERT/SEBA syllabus recovery schedule.
-                </p>
-
-                <div className="form-group">
-                  <label className="form-label">Describe your difficult topics or concepts:</label>
-                  <textarea
-                    value={weaknessInput}
-                    onChange={(e) => setWeaknessInput(e.target.value)}
-                    rows={3}
-                    className="form-textarea"
-                    placeholder="E.g., I find Electric circuits, Ohm's law numericals, and Trigonometric proofs confusing..."
-                  />
-                </div>
-
-                <div className="form-row">
-                  <div className="form-group flex-1">
-                    <label className="form-label">Target Goal:</label>
-                    <input
-                      type="text"
-                      value={targetScoreInput}
-                      onChange={(e) => setTargetScoreInput(e.target.value)}
-                      className="form-input"
-                    />
-                  </div>
-                  <button
-                    onClick={handleAnalyzeGap}
-                    disabled={gapLoading || !weaknessInput.trim()}
-                    className="generate-plan-btn"
-                  >
-                    {gapLoading ? (
-                      <>
-                        <RefreshCw size={16} className="spinning" />
-                        <span>Analyzing with Gemini 3.7...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles size={16} />
-                        <span>Generate 4-Week Roadmap</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Plan Output Display */}
-              {gapPlanResult && (
-                <div className="plan-result-card">
-                  <div className="plan-card-header">
-                    <TrendingUp size={20} className="plan-icon" />
-                    <h3>Your Custom 4-Week Learning Roadmap</h3>
-                  </div>
-                  <div className="plan-body">
-                    {gapPlanResult.split('\n').map((line, idx) => {
-                      if (line.startsWith('### ') || line.startsWith('## ')) {
-                        return <h4 key={idx} className="plan-h4">{line.replace(/^#{2,3}\s*/, '')}</h4>;
-                      }
-                      if (line.startsWith('**Week')) {
-                        return <div key={idx} className="plan-week-tag">{line}</div>;
-                      }
-                      if (line.startsWith('- ') || line.startsWith('* ')) {
-                        return <li key={idx} className="plan-li">{line.replace(/^[-*]\s*/, '')}</li>;
-                      }
-                      return <p key={idx} className="plan-p">{line}</p>;
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* --- TAB 6: HOMEWORK & PROBLEM SOLVER --- */}
-          {activeMode === 'homework' && (
-            <div className="workspace-tab-content homework-tab">
-              <div className="hw-header">
-                <h2 className="tab-title">Socratic Homework & Problem Solver</h2>
-                <p className="tab-subtitle">
-                  Step-by-step guidance, formula scaffolding, and guided clues without giving direct shortcut answers.
+        {/* ================= MODE 4: PRACTICE QUIZ ================= */}
+        {activeMode === 'quiz' && (
+          <div className="quiz-workspace-view">
+            <div className="mode-view-header">
+              <div>
+                <h2 className="view-title">
+                  {quizData?.quizTitle || `${selectedBoard} Class ${selectedClass} ${currentChapter?.title} Quiz`}
+                </h2>
+                <p className="view-subtitle">
+                  Test your understanding with 5 syllabus-grounded questions.
                 </p>
               </div>
 
-              <div className="hw-form">
-                <label className="form-label">Enter Math/Science Homework Question:</label>
-                <textarea
-                  value={homeworkProblem}
-                  onChange={(e) => setHomeworkProblem(e.target.value)}
-                  rows={3}
-                  className="form-textarea"
-                  placeholder="Paste your numerical problem, equation, or theorem..."
-                />
-
-                <div className="hw-actions-row">
-                  <div className="hw-presets">
-                    <span className="preset-label">Quick Examples:</span>
-                    {SAMPLE_PROMPTS.homework.map((hp, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => setHomeworkProblem(hp.prompt)}
-                        className="preset-btn"
-                      >
-                        {hp.title}
-                      </button>
-                    ))}
-                  </div>
-
-                  <button
-                    onClick={handleSolveHomework}
-                    disabled={hwLoading || !homeworkProblem.trim()}
-                    className="solve-hw-btn"
-                  >
-                    {hwLoading ? (
-                      <>
-                        <RefreshCw size={16} className="spinning" />
-                        <span>Analyzing Problem...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Flame size={16} />
-                        <span>Get Step-by-Step Guidance</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {homeworkResult && (
-                <div className="hw-result-box">
-                  <div className="hw-result-header">
-                    <Lightbulb size={18} />
-                    <h3>Guided Solution Scaffolding (Gemini 3.7 Flash)</h3>
-                  </div>
-                  <div className="hw-result-body">
-                    {homeworkResult.split('\n').map((line, idx) => (
-                      <p key={idx} className="hw-p">{line}</p>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* --- TAB 7: TEACHER STUDIO --- */}
-          {activeMode === 'teacher' && (
-            <div className="workspace-tab-content teacher-tab">
-              <div className="teacher-header">
-                <h2 className="tab-title">Teacher & Content Studio</h2>
-                <p className="tab-subtitle">
-                  Automate Lesson Plans, NEP 2020 Pedagogical Rubrics, and Bilingual Exam Worksheets.
-                </p>
-              </div>
-
-              <div className="teacher-controls-card">
-                <div className="form-row">
-                  <div className="form-group flex-1">
-                    <label className="form-label">Resource Type:</label>
-                    <select
-                      value={teacherTaskType}
-                      onChange={(e) => setTeacherTaskType(e.target.value)}
-                      className="form-select"
-                    >
-                      <option value="lesson_plan">45-Min Socratic Lesson Plan</option>
-                      <option value="rubric">NEP 2020 Assessment Rubric</option>
-                      <option value="worksheet">Bilingual Worksheet with Solutions</option>
-                      <option value="glossary">Assamese-English Science Glossary</option>
-                    </select>
-                  </div>
-                  <div className="form-group flex-2">
-                    <label className="form-label">Custom Directives:</label>
-                    <input
-                      type="text"
-                      value={teacherInstructions}
-                      onChange={(e) => setTeacherInstructions(e.target.value)}
-                      className="form-input"
-                    />
-                  </div>
-                  <button
-                    onClick={handleGenerateTeacherContent}
-                    disabled={teacherLoading}
-                    className="generate-teacher-btn"
-                  >
-                    {teacherLoading ? (
-                      <>
-                        <RefreshCw size={16} className="spinning" />
-                        <span>Generating...</span>
-                      </>
-                    ) : (
-                      <>
-                        <FileText size={16} />
-                        <span>Generate Resource</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {teacherResult && (
-                <div className="teacher-result-card">
-                  <div className="teacher-result-header">
-                    <FileText size={18} />
-                    <h3>{teacherTaskType.replace('_', ' ').toUpperCase()} ({currentChapter?.title})</h3>
-                  </div>
-                  <div className="teacher-result-body">
-                    {teacherResult.split('\n').map((line, idx) => (
-                      <p key={idx} className="teacher-p">{line}</p>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </main>
-      </div>
-
-      {/* --- MODEL & API KEY SETTINGS MODAL --- */}
-      {showSettingsModal && (
-        <div className="modal-overlay" onClick={() => setShowSettingsModal(false)}>
-          <div className="settings-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title-wrap">
-                <Sliders size={20} className="modal-icon" />
-                <h3>VidyAI Model Architecture & Engine Settings</h3>
-              </div>
-              <button onClick={() => setShowSettingsModal(false)} className="close-btn">
-                <XCircle size={20} />
+              <button
+                onClick={handleGenerateQuiz}
+                disabled={quizLoading}
+                className="new-quiz-action-btn"
+              >
+                <RefreshCw size={16} className={quizLoading ? 'spin-icon' : ''} />
+                <span>{quizLoading ? 'Generating...' : 'Create New Test'}</span>
               </button>
             </div>
 
-            <div className="modal-body">
-              <div className="modal-section">
-                <label className="modal-label">Google Gemini Models Active in VidyAI:</label>
-                <div className="model-radio-list">
+            {quizLoading ? (
+              <div className="quiz-loading-banner">
+                <RefreshCw size={36} className="spin-icon" />
+                <p>Generating new questions for {currentChapter?.title}...</p>
+              </div>
+            ) : quizData?.questions?.length > 0 ? (
+              <div className="quiz-cards-flow">
+                {quizData.questions.map((q, qIndex) => {
+                  const selectedOpt = userAnswers[qIndex];
+                  const isCorrect = selectedOpt === q.correctAnswerIndex;
+                  return (
+                    <div key={q.id || qIndex} className="quiz-single-question-card">
+                      <div className="q-card-top">
+                        <span className="q-number-pill">Question {qIndex + 1}</span>
+                        <span className="q-topic-ref">{q.syllabusReference || currentChapter?.title}</span>
+                      </div>
+
+                      <h3 className="q-question-heading">{q.question}</h3>
+
+                      <div className="q-options-stack">
+                        {q.options.map((opt, optIndex) => {
+                          let btnClass = 'quiz-option-button';
+                          if (selectedOpt === optIndex) btnClass += ' selected';
+                          if (isQuizSubmitted) {
+                            if (optIndex === q.correctAnswerIndex) {
+                              btnClass += ' correct';
+                            } else if (selectedOpt === optIndex) {
+                              btnClass += ' incorrect';
+                            }
+                          }
+
+                          return (
+                            <button
+                              key={optIndex}
+                              onClick={() => handleSelectAnswer(qIndex, optIndex)}
+                              className={btnClass}
+                              disabled={isQuizSubmitted}
+                            >
+                              <span className="opt-key">{String.fromCharCode(65 + optIndex)}</span>
+                              <span className="opt-title">{opt.replace(/^[A-D]\)\s*/, '')}</span>
+                              {isQuizSubmitted && optIndex === q.correctAnswerIndex && (
+                                <Check size={18} className="status-mark check" />
+                              )}
+                              {isQuizSubmitted && selectedOpt === optIndex && !isCorrect && (
+                                <XCircle size={18} className="status-mark cross" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Explanation on Submission */}
+                      {isQuizSubmitted && (
+                        <div className={`answer-explanation-box ${isCorrect ? 'is-correct' : 'is-incorrect'}`}>
+                          <div className="explanation-header">
+                            {isCorrect ? '✅ Well Done! Correct Answer' : '❌ Review Concept'}
+                          </div>
+                          <p className="explanation-paragraph">{q.explanation}</p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* Submit Actions */}
+                <div className="quiz-submission-bar">
+                  {!isQuizSubmitted ? (
+                    <button
+                      onClick={handleSubmitQuiz}
+                      disabled={Object.keys(userAnswers).length === 0}
+                      className="submit-answers-btn"
+                    >
+                      Submit Answers & View Score
+                    </button>
+                  ) : (
+                    <div className="score-reveal-card">
+                      <div className="score-circle-badge">
+                        <Award size={28} />
+                        <span>Your Score: {quizScore} / {quizData.questions.length}</span>
+                      </div>
+                      <p className="score-summary-feedback">
+                        {quizScore === quizData.questions.length
+                          ? '🌟 Excellent! You scored 100% on this topic.'
+                          : quizScore >= 3
+                          ? '👍 Good job! Review the explanations above to master missed concepts.'
+                          : '📚 Ask VidyAI Socratic Tutor to explain the difficult questions!'}
+                      </p>
+                      <button onClick={handleGenerateQuiz} className="try-another-quiz-btn">
+                        <RotateCcw size={16} />
+                        <span>Try Another Quiz</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="quiz-empty-prompt">
+                <HelpCircle size={40} className="empty-icon" />
+                <h3>Ready to Test Your Knowledge?</h3>
+                <p>Generate a quiz on {currentChapter?.title || selectedSubject}.</p>
+                <button onClick={handleGenerateQuiz} className="start-quiz-btn">
+                  Start Quiz
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ================= MODE 5: STUDY ROADMAP & GAP ================= */}
+        {activeMode === 'gap' && (
+          <div className="gap-workspace-view">
+            <div className="mode-view-header">
+              <div>
+                <h2 className="view-title">🎯 4-Week Study Plan & Learning Gap Recovery</h2>
+                <p className="view-subtitle">
+                  Get a personalized, week-by-week study roadmap to master weak topics and prepare for exams.
+                </p>
+              </div>
+            </div>
+
+            <div className="gap-input-form-card">
+              <div className="input-group">
+                <label className="input-label">Which topics do you find difficult or confusing?</label>
+                <textarea
+                  value={weaknessInput}
+                  onChange={(e) => setWeaknessInput(e.target.value)}
+                  rows={3}
+                  className="student-textarea"
+                  placeholder="E.g., Electricity circuits, Ohm's law numericals, and Trigonometry formulas..."
+                />
+              </div>
+
+              <div className="input-row">
+                <div className="input-group flex-1">
+                  <label className="input-label">Target Exam Goal:</label>
+                  <input
+                    type="text"
+                    value={targetScoreInput}
+                    onChange={(e) => setTargetScoreInput(e.target.value)}
+                    className="student-text-input"
+                  />
+                </div>
+
+                <button
+                  onClick={handleAnalyzeGap}
+                  disabled={gapLoading || !weaknessInput.trim()}
+                  className="generate-roadmap-btn"
+                >
+                  {gapLoading ? (
+                    <>
+                      <RefreshCw size={16} className="spin-icon" />
+                      <span>Creating Roadmap...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={16} />
+                      <span>Generate 4-Week Plan</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {gapPlanResult && (
+              <div className="output-result-card roadmap-card">
+                <div className="output-card-header">
+                  <TrendingUp size={20} />
+                  <h3>Your 4-Week Curriculum Recovery Schedule</h3>
+                </div>
+                <div className="output-card-body">
+                  {gapPlanResult.split('\n').map((line, idx) => {
+                    if (line.startsWith('### ') || line.startsWith('## ')) {
+                      return <h4 key={idx} className="roadmap-h4">{line.replace(/^#{2,3}\s*/, '')}</h4>;
+                    }
+                    if (line.startsWith('**Week')) {
+                      return <div key={idx} className="week-highlight-tag">{line}</div>;
+                    }
+                    if (line.startsWith('- ') || line.startsWith('* ')) {
+                      return <li key={idx} className="roadmap-li">{line.replace(/^[-*]\s*/, '')}</li>;
+                    }
+                    return <p key={idx} className="result-p">{line}</p>;
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ================= MODE 6: HOMEWORK HELPER ================= */}
+        {activeMode === 'homework' && (
+          <div className="homework-workspace-view">
+            <div className="mode-view-header">
+              <div>
+                <h2 className="view-title">⚡ Homework Helper: Step-by-Step Guidance</h2>
+                <p className="view-subtitle">
+                  Get helpful clues, formulas, and hints for tough math or science questions without spoiling the final answer.
+                </p>
+              </div>
+            </div>
+
+            <div className="hw-input-card">
+              <label className="input-label">Type or Paste Homework Question:</label>
+              <textarea
+                value={homeworkProblem}
+                onChange={(e) => setHomeworkProblem(e.target.value)}
+                rows={3}
+                className="student-textarea"
+                placeholder="Paste your numerical or question here..."
+              />
+
+              <div className="hw-quick-presets-row">
+                <span className="presets-label">Examples:</span>
+                {SAMPLE_PROMPTS.homework.map((hp, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setHomeworkProblem(hp.prompt)}
+                    className="preset-sample-btn"
+                  >
+                    {hp.title}
+                  </button>
+                ))}
+              </div>
+
+              <div className="hw-submit-row">
+                <button
+                  onClick={handleSolveHomework}
+                  disabled={hwLoading || !homeworkProblem.trim()}
+                  className="get-hw-help-btn"
+                >
+                  {hwLoading ? (
+                    <>
+                      <RefreshCw size={16} className="spin-icon" />
+                      <span>Analyzing Problem...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Flame size={16} />
+                      <span>Get Guided Hints & Formula</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {homeworkResult && (
+              <div className="output-result-card">
+                <div className="output-card-header">
+                  <Lightbulb size={20} />
+                  <h3>Guided Solution Scaffolding</h3>
+                </div>
+                <div className="output-card-body">
+                  {homeworkResult.split('\n').map((line, idx) => (
+                    <p key={idx} className="result-p">{line}</p>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ================= MODE 7: TEACHER STUDIO ================= */}
+        {activeMode === 'teacher' && (
+          <div className="teacher-workspace-view">
+            <div className="mode-view-header">
+              <div>
+                <h2 className="view-title">👩‍🏫 Teacher & Content Studio</h2>
+                <p className="view-subtitle">
+                  Generate NEP 2020 lesson plans, rubric guides, and bilingual worksheets for class tests.
+                </p>
+              </div>
+            </div>
+
+            <div className="teacher-input-card">
+              <div className="teacher-controls-row">
+                <div className="input-group flex-1">
+                  <label className="input-label">Resource Type:</label>
+                  <select
+                    value={teacherTaskType}
+                    onChange={(e) => setTeacherTaskType(e.target.value)}
+                    className="student-select"
+                  >
+                    <option value="lesson_plan">45-Minute Socratic Lesson Plan</option>
+                    <option value="rubric">NEP 2020 Assessment Rubric</option>
+                    <option value="worksheet">Bilingual Worksheet with Solutions</option>
+                    <option value="glossary">Assamese-English Science Glossary</option>
+                  </select>
+                </div>
+
+                <div className="input-group flex-2">
+                  <label className="input-label">Custom Directives:</label>
+                  <input
+                    type="text"
+                    value={teacherInstructions}
+                    onChange={(e) => setTeacherInstructions(e.target.value)}
+                    className="student-text-input"
+                  />
+                </div>
+
+                <button
+                  onClick={handleGenerateTeacherContent}
+                  disabled={teacherLoading}
+                  className="generate-teacher-btn"
+                >
+                  {teacherLoading ? (
+                    <>
+                      <RefreshCw size={16} className="spin-icon" />
+                      <span>Generating...</span>
+                    </>
+                  ) : (
+                    <>
+                      <FileText size={16} />
+                      <span>Create Resource</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {teacherResult && (
+              <div className="output-result-card">
+                <div className="output-card-header">
+                  <FileText size={20} />
+                  <h3>{teacherTaskType.replace('_', ' ').toUpperCase()} ({currentChapter?.title})</h3>
+                </div>
+                <div className="output-card-body">
+                  {teacherResult.split('\n').map((line, idx) => (
+                    <p key={idx} className="result-p">{line}</p>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+
+      {/* --- AI MODEL SETTINGS MODAL (Controlled by settings button) --- */}
+      {showSettingsModal && (
+        <div className="modal-backdrop" onClick={() => setShowSettingsModal(false)}>
+          <div className="settings-dialog-card" onClick={(e) => e.stopPropagation()}>
+            <div className="dialog-header">
+              <div className="dialog-title-wrap">
+                <Sliders size={20} className="dialog-icon" />
+                <h3>VidyAI Model Configuration</h3>
+              </div>
+              <button onClick={() => setShowSettingsModal(false)} className="dialog-close-btn">
+                <XCircle size={22} />
+              </button>
+            </div>
+
+            <div className="dialog-body">
+              <div className="dialog-section">
+                <label className="dialog-label">Active Gemini Models in VidyAI:</label>
+                <div className="model-options-list">
                   {GEMINI_MODELS.map((m) => (
-                    <label key={m.id} className={`model-radio-item ${selectedModel === m.id ? 'active' : ''}`}>
+                    <label key={m.id} className={`model-option-card ${selectedModel === m.id ? 'active' : ''}`}>
                       <input
                         type="radio"
-                        name="gemini_model"
+                        name="model_choice"
                         value={m.id}
                         checked={selectedModel === m.id}
                         onChange={() => setSelectedModel(m.id)}
                       />
-                      <div className="model-radio-info">
-                        <span className="model-radio-label">
+                      <div className="model-meta-info">
+                        <span className="model-main-name">
                           <strong>{m.label}</strong>
-                          {m.isPrimary && <span className="primary-pill">Primary Socratic</span>}
+                          {m.isPrimary && <span className="primary-pill">Primary</span>}
                         </span>
-                        <span className="model-role-tag">{m.type}</span>
+                        <span className="model-type-pill">{m.type}</span>
                       </div>
                     </label>
                   ))}
                 </div>
               </div>
 
-              <div className="modal-section">
-                <label className="modal-label">
-                  <Key size={15} style={{ display: 'inline', marginRight: '5px' }} />
-                  Custom Google Gemini API Key (Optional Override):
+              <div className="dialog-section">
+                <label className="dialog-label">
+                  <Key size={15} style={{ display: 'inline', marginRight: '6px' }} />
+                  Custom Google Gemini API Key (Optional):
                 </label>
                 <input
                   type="password"
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
                   placeholder="AIzaSy... (leave blank to use default eSkillVeda platform key)"
-                  className="modal-input"
+                  className="dialog-input"
                 />
-                <p className="modal-hint">
-                  Direct connection with Google Generative Language APIs for Gemini 3.7 Flash, 3.1 Flash-Lite Image, and 3.5 Live Translate.
-                </p>
               </div>
 
-              <div className="modal-actions">
-                <button onClick={() => handleSaveApiKey(apiKey)} className="save-btn">
-                  Save & Apply Settings
+              <div className="dialog-footer">
+                <button onClick={() => handleSaveApiKey(apiKey)} className="save-dialog-btn">
+                  Save & Apply
                 </button>
               </div>
             </div>

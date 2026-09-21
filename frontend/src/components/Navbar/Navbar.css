@@ -74,7 +74,7 @@
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 1.75rem;
+  gap: 1.25rem;
 }
 
 .nav-link {
@@ -356,7 +356,7 @@
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 1024px) {
+@media (max-width: 860px) {
   .desktop-nav,
   .desktop-auth {
     display: none;

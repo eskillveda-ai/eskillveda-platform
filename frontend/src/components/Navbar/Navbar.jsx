@@ -21,6 +21,10 @@ const Navbar = ({ toggleTheme, theme }) => {
   ];
 
   useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') setMobileMenuOpen(false);
     };
