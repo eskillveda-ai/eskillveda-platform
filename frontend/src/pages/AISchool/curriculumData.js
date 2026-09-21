@@ -588,10 +588,11 @@ export function getCurriculum(board = 'CBSE', classLevel = '10', subject = 'Scie
 
 export const SAMPLE_PROMPTS = {
   tutor: [
+    { title: '📊 Visual Diagram & Flow', prompt: 'Create a visual ASCII/Box diagram and concept flow chart for this topic in a ```diagram block, with key formulas ($$...$$), variables, and units clearly explained.' },
     { title: 'Explain with Real-world Analogy', prompt: 'Explain the concept of Inertia (Newton\'s 1st Law) using a moving bus analogy and simple everyday examples.' },
-    { title: 'Step-by-Step Derivation', prompt: 'Show the step-by-step graphical derivation of the 2nd Equation of Motion (s = ut + ½at²).' },
-    { title: 'Bilingual Assamese Explanation', prompt: 'পোহৰৰ প্ৰতিসৰণৰ নিয়মকেইটা (Laws of Refraction) আৰু স্নেলৰ নিয়ম সহজ ভাষাত উদাহৰণসহ বুজাই দিয়ক।' },
-    { title: 'Chemical Balancing Practice', prompt: 'Teach me the step-by-step method to balance this chemical equation: Fe + H₂O → Fe₃O₄ + H₂.' }
+    { title: 'Step-by-Step Derivation', prompt: 'Show the step-by-step mathematical derivation of the 2nd Equation of Motion ($$s = ut + \\frac{1}{2}at^2$$) with formulas and variable definitions.' },
+    { title: 'Bilingual Assamese Explanation', prompt: 'পোহৰৰ প্ৰতিসৰণৰ নিয়মকেইটা (Laws of Refraction) আৰু স্নেলৰ নিয়ম ($$\\frac{\\sin i}{\\sin r} = \\text{constant}$$) সহজ ভাষাত উদাহৰণসহ বুজাই দিয়ক।' },
+    { title: 'Chemical Balancing Practice', prompt: 'Teach me the step-by-step method to balance this chemical equation: $$\\text{Fe} + \\text{H}_2\\text{O} \\rightarrow \\text{Fe}_3\\text{O}_4 + \\text{H}_2$$.' }
   ],
   quiz: [
     { title: 'Concept Check (5 Questions)', count: 5, difficulty: 'Medium' },

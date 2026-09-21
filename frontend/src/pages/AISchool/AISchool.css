@@ -1468,6 +1468,55 @@
   align-items: center;
   padding-bottom: 0.45rem;
   border-bottom: 1px solid var(--stitch-border);
+  gap: 0.5rem;
+}
+
+.stitch-panel-tab-group {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--stitch-surface-subtle);
+  padding: 0.2rem;
+  border-radius: 6px;
+  border: 1px solid var(--stitch-border);
+}
+
+.stitch-panel-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: var(--stitch-text-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.stitch-panel-tab:hover {
+  color: var(--stitch-text-main);
+}
+
+.stitch-panel-tab.active {
+  background: var(--stitch-surface);
+  color: var(--stitch-primary);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.stitch-action-btn.primary-action {
+  background: rgba(2, 132, 199, 0.12);
+  border-color: rgba(2, 132, 199, 0.3);
+  color: var(--stitch-primary);
+  font-weight: 600;
+}
+
+.stitch-action-btn.primary-action:hover {
+  background: var(--stitch-primary);
+  color: #ffffff;
+  border-color: var(--stitch-primary);
 }
 
 .stitch-canvas-heading {

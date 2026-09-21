@@ -8,23 +8,29 @@ import {
     Mail,
     Phone,
     MapPin,
-    Heart
+    Heart,
+    Sparkles,
+    ArrowUpRight
 } from 'lucide-react';
 import './Footer.css';
 
 const Footer = ({ theme }) => {
     const currentYear = new Date().getFullYear();
 
-    const footerLinks = [
-        { name: 'AI School (VidyAI)', path: '/ai-school' },
-        { name: 'About Us', path: '/about' },
-        { name: 'AI Curriculum', path: '/curriculum' },
-        { name: 'Teacher Training', path: '/training' },
-        { name: 'Features', path: '/features' },
-        { name: 'Pricing', path: '/pricing' },
-        { name: 'Contact', path: '/contact' },
-        { name: 'Privacy Policy', path: '/privacy' },
-        { name: 'Terms of Service', path: '/terms' }
+    const platformLinks = [
+        { name: 'AI School (VidyAI)', path: '/ai-school', badge: 'New' },
+        { name: 'AI Tools Suite', path: '/tools' },
+        { name: 'AI Resume Builder', path: '/resume-homepage' },
+        { name: 'AI Short Reel Studio', path: '/reel-generator' },
+        { name: 'AI Mock Interview', path: '/mock-interview' }
+    ];
+
+    const exploreLinks = [
+        { name: 'Explore Courses', path: '/courses' },
+        { name: 'Hiring Platform', path: '/hiring-platform' },
+        { name: 'Tech & AI Blogs', path: '/blogs' },
+        { name: 'Platform Features', path: '/features' },
+        { name: 'Contact Support', path: '/contact' }
     ];
 
     const socialLinks = [
@@ -34,48 +40,26 @@ const Footer = ({ theme }) => {
         { icon: Instagram, href: 'https://www.instagram.com/eskillveda.ai', name: 'Instagram' }
     ];
 
-    // Inline styles for navbar-style brand
-    const brandContainerStyle = {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '0.5rem',
-        marginBottom: '1.5rem'
-    };
-
-    const logoImageStyle = {
-        width: '40px',
-        height: '40px',
-        borderRadius: '8px',
-        objectFit: 'cover'
-    };
-
-    const brandTextStyle = {
-        fontSize: 'clamp(1.5rem, 1.5vw, 1.8rem)',
-        fontWeight: '700',
-    };
-
     return (
-        <footer className={`footer ${theme}`}>
+        <footer className={`footer ${theme || 'dark'}`} id="main-footer">
             <div className="footer-content">
-                {/* Company Info Section */}
-                <div className="company-info">  
-                  <div className="footer-logo" style={brandContainerStyle}>
-                        {/* Logo Image from public folder */}
+                {/* 1. Brand Column */}
+                <div className="company-info">
+                    <Link to="/" className="footer-logo">
                         <img 
                             src="/logo.png" 
                             alt="eSkillVeda Logo" 
-                            style={logoImageStyle}
+                            className="footer-logo-img"
+                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
                         />
-                        
-                        {/* Title Text with navbar styling */}
-                        <div style={brandTextStyle}>
-                                  <span className="font-aligarh italic text-es-yellow leading-tight">e</span>
-                                  <span className="font-platoon text-es-white leading-tight uppercase">SkillVeda</span>
+                        <div className="footer-brand-title">
+                            <span className="font-aligarh italic text-es-yellow leading-tight">e</span>
+                            <span className="font-platoon text-es-white leading-tight uppercase">SkillVeda</span>
                         </div>
-                    </div>                  
-                  <p className="company-description">
-                        Empowering Northeast schools for the future through AI skill development partnership. 
-                        Bridging the classroom-industry gap with innovative AI education solutions.
+                    </Link>
+
+                    <p className="company-description">
+                        Empowering Northeast schools and learners with next-gen AI education, Socratic tutors, and industry-grade skill development.
                     </p>
 
                     <div className="social-links">
@@ -87,60 +71,85 @@ const Footer = ({ theme }) => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={link.name}
+                                title={link.name}
                             >
-                                <link.icon size={20} />
+                                <link.icon size={16} />
                             </a>
                         ))}
                     </div>
                 </div>
 
-                {/* Quick Links Section */}
+                {/* 2. AI Learning & Tools Column */}
                 <div className="footer-section">
-                    <h4>Quick Links</h4>
+                    <h4>AI Learning Suite</h4>
                     <ul className="footer-links">
-                        {footerLinks.map((link, index) => (
+                        {platformLinks.map((link, index) => (
                             <li key={index}>
-                                <Link to={link.path}>{link.name}</Link>
+                                <Link to={link.path}>
+                                    <span>{link.name}</span>
+                                    {link.badge && <span className="footer-badge">{link.badge}</span>}
+                                </Link>
                             </li>
                         ))}
                     </ul>
                 </div>
 
-                {/* Contact Information */}
+                {/* 3. Explore & Company Column */}
+                <div className="footer-section">
+                    <h4>Explore Platform</h4>
+                    <ul className="footer-links">
+                        {exploreLinks.map((link, index) => (
+                            <li key={index}>
+                                <Link to={link.path}>
+                                    <span>{link.name}</span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+                {/* 4. Contact Information Column */}
                 <div className="contact-info">
-                    <h4>Contact Us</h4>
+                    <h4>Get in Touch</h4>
                     <div className="contact-items">
                         <div className="contact-item">
-                            <MapPin size={18} />
+                            <MapPin size={16} className="contact-icon" />
                             <span>
                                 Ground Floor, Vedant Complex<br />
                                 Sontola, Assam, India
                             </span>
                         </div>
                         <div className="contact-item">
-                            <Phone size={18} />
-                            <a href="tel:8792179152" style={{ color: 'inherit', textDecoration: 'none' }}>8792179152</a>
+                            <Phone size={16} className="contact-icon" />
+                            <a href="tel:8792179152">8792179152</a>
                         </div>
                         <div className="contact-item">
-                            <Mail size={18} />
-                            <a href="mailto:contact@eskillveda.com" style={{ color: 'inherit', textDecoration: 'none' }}>contact@eskillveda.com</a>
+                            <Mail size={16} className="contact-icon" />
+                            <a href="mailto:contact@eskillveda.com">contact@eskillveda.com</a>
                         </div>
                     </div>
                 </div>
             </div>
 
+            {/* Standard Footer Bottom Bar */}
             <div className="footer-bottom">
                 <div className="footer-bottom-content">
                     <div className="copyright">
                         <p>
-                            © {currentYear} Eskillveda Edtech Private Limited. All rights reserved. 
-                            Empowering Northeast India through AI Education.
+                            © {currentYear} <strong>eSkillVeda Edtech Private Limited</strong>. All rights reserved.
                         </p>
+                    </div>
+                    <div className="footer-bottom-links">
+                        <Link to="/features">Privacy</Link>
+                        <span>•</span>
+                        <Link to="/features">Terms</Link>
+                        <span>•</span>
+                        <Link to="/contact">Support</Link>
                     </div>
                     <div className="made-with-love">
                         <span>Made with</span>
-                        <Heart size={16} />
-                        <span>for Northeast Schools</span>
+                        <Heart size={14} />
+                        <span>for Northeast India</span>
                     </div>
                 </div>
             </div>

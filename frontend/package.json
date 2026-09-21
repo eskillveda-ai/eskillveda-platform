@@ -17,6 +17,7 @@
     "dompurify": "^3.2.6",
     "firebase": "^11.9.0",
     "framer-motion": "^12.23.11",
+    "katex": "^0.18.7",
     "lottie-react": "^2.4.1",
     "lucide-react": "^0.525.0",
     "nunjucks": "^3.2.4",
@@ -28,6 +29,9 @@
     "react-infinite-scroll-component": "^6.1.0",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.6.3",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
     "tailwindcss": "^4.1.11",
     "vite": "^6.3.5"
   },

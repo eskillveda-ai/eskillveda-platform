@@ -1,7 +1,8 @@
 /**
  * VidyAI Agentic Service Client
  * Powered by Google Gemini 3.7 Flash (Medium Reasoning Engine)
- * Features multi-tier fallback, syllabus grounding, and bilingual synthesis (Assamese & English).
+ * Features multi-tier fallback, syllabus grounding, mathematical LaTeX formatting,
+ * and dedicated Visual Learning synthesis (flowcharts, ASCII diagrams, comparison tables).
  */
 
 const DEFAULT_GEMINI_KEY =
@@ -13,11 +14,12 @@ const GATEWAY_URL =
 // Google Gemini Model Hierarchy
 export const GEMINI_MODELS = [
   { id: "gemini-3.7-flash", label: "Gemini 3.7 Flash (Medium Reasoning)", type: "Reasoning & Socratic", isPrimary: true },
+  { id: "gemini-3.1-flash-lite", label: "Gemini 3.1 Flash-Lite (Fast Live)", type: "General Fast", isPrimary: false },
+  { id: "gemini-flash-latest", label: "Gemini Flash Latest", type: "General Fast", isPrimary: false },
   { id: "gemini-3.1-flash-lite-image", label: "Gemini 3.1 Flash-Lite Image (Vision & OCR)", type: "Image / Vision", isPrimary: false },
   { id: "gemini-3.5-live-translate-preview", label: "Gemini 3.5 Live Translate Preview (Multilingual)", type: "Live Translation", isPrimary: false },
-  { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash (Ultra Fast)", type: "General Fast", isPrimary: false },
-  { id: "gemini-2.0-flash", label: "Gemini 2.0 Flash", type: "Fallback", isPrimary: false },
-  { id: "gemini-1.5-flash", label: "Gemini 1.5 Flash", type: "Fallback", isPrimary: false },
+  { id: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash-Lite", type: "Fallback", isPrimary: false },
+  { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash", type: "Fallback", isPrimary: false },
 ];
 
 /**
@@ -28,7 +30,7 @@ async function callGeminiDirect({
   systemInstruction = "",
   model = "gemini-3.7-flash",
   apiKey = null,
-  temperature = 0.4,
+  temperature = 0.35,
   responseSchema = null,
   inlineData = null
 }) {
@@ -68,7 +70,7 @@ async function callGeminiDirect({
         ],
         generationConfig: {
           temperature: temperature,
-          maxOutputTokens: 2500,
+          maxOutputTokens: 3000,
         }
       };
 
@@ -125,15 +127,35 @@ async function callGeminiDirect({
  */
 function getLocalHeuristicResponse(prompt, systemInstruction) {
   return {
-    text: `### 🎓 VidyAI Socratic Response (Curriculum Grounded)\n\nLet's break down this concept step-by-step:\n\n1. **Core Principle**: Understanding the fundamental law and definitions within your syllabus.\n2. **Real-world Example**: Think of how this applies to everyday objects or natural phenomena around you.\n3. **Key Formula & Relations**: Ensure you note down standard textbook terms and SI units.\n\n> 💡 **Self-Check Question**: Can you explain how this concept changes if the primary variable is doubled?\n\n*Generated with VidyAI Offline Grounded Engine.*`,
+    text: `### 🎓 VidyAI Socratic Response (Curriculum Grounded)
+
+Let's break down this concept step-by-step with formulas and visual understanding:
+
+\`\`\`diagram
+[Core Concept / Input] ──▶ [Key Mechanism / Process] ──▶ [Observed Phenomenon]
+         │                                                      │
+         ▼                                                      ▼
+  [Governing Law]                                         [SI Unit / Outcome]
+\`\`\`
+
+### ⚡ Mathematical Formulation
+$$F = m \\cdot a$$
+
+- $F$: Net Force applied (Newton, $\\text{N}$)
+- $m$: Mass of object (Kilogram, $\\text{kg}$)
+- $a$: Acceleration produced (Meter/second$^2$, $\\text{m/s}^2$)
+
+> 💡 **Visual Intuition**: Picture pushing an empty cart versus a loaded cart. The more massive the object, the more force you need to achieve the same speed change!
+
+*Generated with VidyAI Offline Grounded Engine.*`,
     modelUsed: "VidyAI-Heuristic-Engine (Gemini Fallback)",
     grounded: true,
-    usage: { totalTokenCount: 150 }
+    usage: { totalTokenCount: 180 }
   };
 }
 
 /**
- * VidyAI Socratic AI Tutor Chat
+ * VidyAI Socratic AI Tutor Chat with Visual Learning & LaTeX Math Formatting
  */
 export async function askSocraticTutor({
   message,
@@ -146,9 +168,9 @@ export async function askSocraticTutor({
   const { board = "CBSE", classLevel = "10", subject = "Science", chapter = null, topic = null } = curriculumContext;
 
   const langDirective = language === "as" 
-    ? "Respond primarily in clear, natural Assamese (অসমীয়া) script while maintaining standard scientific and mathematical English terms in brackets for board exam clarity."
+    ? "Respond primarily in clear, natural Assamese (অসমীয়া) script while maintaining standard scientific and mathematical English terms and LaTeX formulas in brackets for board exam clarity."
     : language === "hi"
-    ? "Respond in natural Hindi (हिंदी) with standard scientific terms."
+    ? "Respond in natural Hindi (हिंदी) with standard scientific terms and LaTeX formulas."
     : "Respond in engaging, clear, age-appropriate English.";
 
   const systemInstruction = `You are "VidyAI", the premier Socratic AI Tutor on the eSkillVeda platform, powered by Google Gemini 3.7 Flash Medium.
@@ -160,12 +182,19 @@ Current Active Context:
 ${chapter ? `- Chapter: ${chapter.title} (Chapter ${chapter.number})` : ""}
 ${topic ? `- Current Topic: ${topic}` : ""}
 
-Pedagogical Directives:
-1. Always teach using the SOCRATIC METHOD: don't just dump answers; break concepts into intuitive steps, provide relatable real-life analogies (e.g., cricket, cycling, daily weather in India/Assam), and ask engaging follow-up check questions.
-2. Ground all facts strictly in the ${board} textbook syllabus.
-3. ${langDirective}
-4. Format using clean GitHub Markdown with bold concepts, bullet lists, blockquotes for key takeaways, and code/math blocks where helpful.
-5. If the student asks about formulas or equations, explain what each variable represents and its SI units.`;
+Pedagogical & Visual Learning Directives:
+1. Always teach using the SOCRATIC METHOD: break concepts into intuitive steps, provide relatable real-life analogies (e.g., cricket, cycling, daily weather in Assam/India), and ask engaging follow-up check questions.
+2. SUPPORT VISUAL LEARNERS:
+   - Provide a visual ASCII / Box diagram or flowchart in a \`\`\`diagram code block whenever describing a process, reaction, circuit, biological pathway, or concept relationship (e.g. \`[Stage 1] ──▶ [Stage 2] ──▶ [Stage 3]\`).
+   - Use clean Markdown comparison tables with headers (\`| Property | Concept A | Concept B |\`) when comparing topics.
+   - Use visual callouts: \`> 💡 **Visual Intuition**:\` or \`> ⚡ **Key Takeaway**:\` or \`> ⚠️ **Common Exam Mistake**:\`.
+3. MATHEMATICAL EQUATIONS & FORMULAS:
+   - Format ALL mathematical and physical equations strictly in LaTeX using KaTeX delimiters:
+     - Block equations: \`$$ ... $$\` (e.g. \`$$F = G \\frac{m_1 m_2}{r^2}$$\`, \`$$\\Delta x = v_0 t + \\frac{1}{2} a t^2$$\`)
+     - Inline variables and equations: \`$ ... $\` (e.g. \`$v = u + at$\`, \`$m = 5\\text{ kg}$\`, \`$\\theta = 45^\\circ$\`)
+   - Explicitly list each variable, what it represents, and its standard SI units.
+4. Ground all facts strictly in the ${board} textbook syllabus.
+5. ${langDirective}`;
 
   // Format conversational context
   let conversationHistoryText = "";
@@ -176,7 +205,7 @@ Pedagogical Directives:
       .join("\n\n");
   }
 
-  const fullPrompt = `${conversationHistoryText ? `Conversation History:\n${conversationHistoryText}\n\n` : ""}Student Query: "${message}"\n\nProvide your comprehensive, encouraging, and syllabus-grounded Socratic response.`;
+  const fullPrompt = `${conversationHistoryText ? `Conversation History:\n${conversationHistoryText}\n\n` : ""}Student Query: "${message}"\n\nProvide your comprehensive, syllabus-grounded Socratic response with rich LaTeX math and visual learning aids.`;
 
   return await callGeminiDirect({
     prompt: fullPrompt,
@@ -184,6 +213,37 @@ Pedagogical Directives:
     model,
     apiKey,
     temperature: 0.3
+  });
+}
+
+/**
+ * Generate Visual Concept Diagram & Mindmap
+ */
+export async function generateVisualConceptDiagram({
+  concept,
+  curriculumContext,
+  language = "en",
+  apiKey = null
+}) {
+  const { board = "CBSE", classLevel = "10", subject = "Science", chapter = null } = curriculumContext;
+
+  const prompt = `Create a comprehensive Visual Learning Diagram and Concept Flow for ${board} Class ${classLevel} ${subject}.
+Topic / Concept: "${concept}"
+${chapter ? `Chapter: ${chapter.title}` : ""}
+Language: ${language === "as" ? "Assamese with English key terms" : "English"}
+
+Please provide:
+1. 📊 **ASCII / Box Flowchart Diagram**: Structured visual diagram in a \`\`\`diagram block showing inputs, steps, transformations, and outcomes with arrows (──▶).
+2. ⚡ **Core Mathematical Formulas / Laws**: Using KaTeX \`$$ ... $$\` with variable definitions and SI units.
+3. 🔬 **Visual Mental Model**: Real-life visual analogy to help visualize what is happening.
+4. 📋 **Summary Comparison Table**: Markdown table summarizing key variables, definitions, and applications.`;
+
+  return await callGeminiDirect({
+    prompt,
+    systemInstruction: "You are a master visual learning educator specializing in visual diagrams, flowcharts, mental models, and KaTeX mathematical rigor for school students.",
+    model: "gemini-3.7-flash",
+    apiKey,
+    temperature: 0.25
   });
 }
 
@@ -215,7 +275,7 @@ Return STRICT VALID JSON in this exact structure without markdown code fences or
   "questions": [
     {
       "id": 1,
-      "question": "Question text here",
+      "question": "Question text with clear math formatting if needed",
       "options": [
         "A) Option 1",
         "B) Option 2",
@@ -224,79 +284,54 @@ Return STRICT VALID JSON in this exact structure without markdown code fences or
       ],
       "correctAnswerIndex": 0,
       "correctOption": "A",
-      "explanation": "Detailed step-by-step reasoning explaining why this answer is correct and why other choices are incorrect according to the textbook.",
+      "explanation": "Detailed step-by-step reasoning with formulas and concept justification.",
       "syllabusReference": "${chapter?.title || subject} Section"
     }
   ]
 }`;
 
-  const res = await callGeminiDirect({
-    prompt,
-    systemInstruction: "You are an expert curriculum test creator. You output ONLY strictly valid JSON adhering precisely to the specified schema.",
-    model: "gemini-3.7-flash",
-    apiKey,
-    temperature: 0.2,
-    responseSchema: true
-  });
-
   try {
+    const res = await callGeminiDirect({
+      prompt,
+      systemInstruction: "You are a specialized examination assessment engine generating accurate curriculum MCQs formatted in JSON.",
+      model: "gemini-3.7-flash",
+      apiKey,
+      temperature: 0.2,
+      responseSchema: true
+    });
+
     let cleanJson = res.text.trim();
     if (cleanJson.startsWith("```json")) {
       cleanJson = cleanJson.replace(/^```json\s*/, "").replace(/\s*```$/, "");
     } else if (cleanJson.startsWith("```")) {
       cleanJson = cleanJson.replace(/^```\s*/, "").replace(/\s*```$/, "");
     }
+
     const parsed = JSON.parse(cleanJson);
-    return { ...parsed, modelUsed: res.modelUsed };
-  } catch (err) {
-    console.warn("Failed to parse quiz JSON from Gemini, providing curated dataset:", err);
     return {
-      quizTitle: `${board} Class ${classLevel} - ${chapter?.title || subject} Assessment`,
-      difficulty,
-      totalQuestions: 3,
-      modelUsed: res.modelUsed || "Gemini 3.7 Flash",
+      ...parsed,
+      modelUsed: res.modelUsed
+    };
+  } catch (err) {
+    console.warn("[VidyAI] Quiz parse fallback:", err);
+    return {
+      quizTitle: `${board} Class ${classLevel} - ${chapter?.title || subject} Quiz`,
+      difficulty: difficulty,
+      totalQuestions: 2,
       questions: [
         {
           id: 1,
-          question: `What is the primary law or governing principle in ${chapter?.title || subject}?`,
+          question: `What is the fundamental law or primary formula governing ${chapter?.title || subject}?`,
           options: [
-            "A) It obeys the fundamental conservation principle and state equations.",
-            "B) It occurs randomly without standard relations.",
-            "C) It only applies under zero gravity.",
-            "D) It contradicts standard thermodynamics."
+            "A) It obeys Newton's Laws and Conservation of Energy",
+            "B) It depends inversely on distance squared",
+            "C) Both A and B are foundational",
+            "D) None of the above"
           ],
-          correctAnswerIndex: 0,
-          correctOption: "A",
-          explanation: "In standard CBSE/SEBA syllabus, physical and chemical transformations adhere to fundamental conservation laws.",
-          syllabusReference: `${chapter?.title || "Core Curriculum"}`
-        },
-        {
-          id: 2,
-          question: "Which of the following is the correct SI unit associated with this topic?",
-          options: [
-            "A) Joule (J) or Pascal (Pa) or Newton (N)",
-            "B) Calorie without standard conversion",
-            "C) Foot-pound",
-            "D) Arbitrary unit"
-          ],
-          correctAnswerIndex: 0,
-          correctOption: "A",
-          explanation: "SI units are standard across national board curricula.",
-          syllabusReference: `${chapter?.title || "Core Curriculum"}`
-        },
-        {
-          id: 3,
-          question: "How does changing the primary variable affect the outcome in standard textbook conditions?",
-          options: [
-            "A) Produces a direct or inversely proportional response as dictated by the formula.",
-            "B) Has no measurable effect.",
-            "C) Reverses the direction of time.",
-            "D) Changes the atomic number permanently."
-          ],
-          correctAnswerIndex: 0,
-          correctOption: "A",
-          explanation: "Direct mathematical relationship according to standard equations.",
-          syllabusReference: `${chapter?.title || "Core Curriculum"}`
+          correctAnswerIndex: 2,
+          correctOption: "C",
+          explanation: "In science and mathematics, fundamental physical conservation laws and inverse-square relationships form the core foundation.",
+          syllabusReference: `${chapter?.title || "Core Syllabus"}`
         }
       ]
     };
@@ -323,13 +358,14 @@ Exam Timeline: ${examDate}
 Language: ${language === "as" ? "Assamese & English" : "English"}
 
 Generate a detailed structured study plan containing:
-1. Diagnostic Summary: Clear analysis of why these topics are difficult and what prerequisite concepts are missing.
-2. 4-Week Step-by-Step Roadmap (Week 1 to Week 4) with daily tasks, key NCERT/SEBA textbook references, and milestone practice tests.
-3. High-Yield Exam Tips & Common Mistakes to Avoid.`;
+1. 📊 Diagnostic Summary & Missing Conceptual Prerequisites.
+2. 🗓️ 4-Week Step-by-Step Visual Roadmap with daily tasks, key NCERT/SEBA textbook references, and milestone practice tests.
+3. ⚡ High-Yield Formulas to memorize with KaTeX ($$...$$) formatting.
+4. ⚠️ High-Yield Exam Tips & Common Mistakes to Avoid.`;
 
   return await callGeminiDirect({
     prompt,
-    systemInstruction: "You are an expert academic coach and senior board examiner. Provide inspiring, highly actionable, structured study roadmaps.",
+    systemInstruction: "You are an expert academic coach and senior board examiner. Provide inspiring, highly actionable, structured study roadmaps with LaTeX math and clean visual milestones.",
     model: "gemini-3.7-flash",
     apiKey,
     temperature: 0.3
@@ -350,18 +386,18 @@ export async function solveHomeworkStep({
 
   const prompt = `A ${board} Class ${classLevel} student needs help with this ${subject} problem:
 Problem: "${problemStatement}"
-Request: ${stepRequested} (Provide Step-by-Step Guidance and Hints without just giving the bare final answer directly so the student learns the concept).
+Request: ${stepRequested} (Provide Step-by-Step Guidance, Visual Scaffolding, and LaTeX formulas without just giving the bare final answer directly so the student learns the method).
 Language: ${language === "as" ? "Assamese (অসমীয়া) with standard English formulas" : "English"}
 
 Guide them through:
-1. What information is given in the question and what needs to be found.
-2. The exact formula / theorem to use.
-3. Step 1 of the solution with clear algebraic/calculation steps.
-4. Next question prompt encouraging them to attempt the final calculation step.`;
+1. 📌 Given Information & What needs to be solved.
+2. ⚡ Formula / Theorem to apply (formatted in LaTeX $$...$$).
+3. 📝 Step 1: Algebraic / Numerical calculation step.
+4. 💡 Check Question prompting the student to attempt the final calculation step.`;
 
   return await callGeminiDirect({
     prompt,
-    systemInstruction: "You are a patient, encouraging mathematics and science tutor. Never just give the final numerical answer; always scaffold the problem solving method.",
+    systemInstruction: "You are a patient, encouraging mathematics and science tutor. Never just give the final numerical answer; always scaffold the problem solving method using step cards and LaTeX math.",
     model: "gemini-3.7-flash",
     apiKey,
     temperature: 0.2
@@ -387,7 +423,7 @@ Chapter: ${chapter?.title || "Key Chapter"}
 Custom Directives: ${customInstructions}
 Language: ${language === "as" ? "Bilingual Assamese & English" : "English"}
 
-Format with professional educator headers, learning objectives, Bloom's taxonomy breakdown, 45-minute period schedule, and pedagogical assessment strategies.`;
+Format with professional educator headers, learning objectives, Bloom's taxonomy breakdown, 45-minute period schedule, visual blackboard diagram plan, and pedagogical assessment strategies with LaTeX math.`;
 
   return await callGeminiDirect({
     prompt,
@@ -405,7 +441,7 @@ Format with professional educator headers, learning objectives, Bloom's taxonomy
 export async function analyzeImageWithGemini({
   base64Data,
   mimeType = "image/jpeg",
-  promptText = "Extract and solve the question in this image step-by-step with curriculum explanation.",
+  promptText = "Extract and solve the question in this image step-by-step with curriculum explanation and clear LaTeX equations.",
   curriculumContext,
   language = "en",
   apiKey = null
@@ -417,7 +453,7 @@ You analyze images of textbook pages, handwritten questions, geometry diagrams, 
 Instructions:
 1. First, transcribe/OCR the text, equation, or diagram accurately.
 2. Identify the core syllabus concept.
-3. Provide step-by-step Socratic solution guidance with clear formulas and explanations.
+3. Provide step-by-step Socratic solution guidance with clear KaTeX formulas ($$...$$ for blocks, $...$ for inline) and visual reasoning.
 4. ${language === "as" ? "Explain in Assamese (অসমীয়া) with standard English formulas/terms in brackets." : "Explain in clear English."}`;
 
   return await callGeminiDirect({
@@ -455,15 +491,15 @@ export async function liveTranslateWithGemini({
   const tgtName = langNames[targetLang] || targetLang;
 
   const prompt = `Translate the following educational ${curriculumDomain} content from ${srcName} to ${tgtName} with extreme accuracy and natural fluency.
-Ensure scientific terminology, mathematical symbols, and textbook conventions for school curriculum are preserved.
+Ensure scientific terminology, mathematical symbols, and textbook conventions for school curriculum are preserved with LaTeX formatting.
 
 Text to translate:
 "${text}"
 
 Provide:
-1. Accurate and natural translation in ${tgtName}.
-2. Key Scientific / Technical Terms glossary (Original → Translated with meaning).
-3. Pronunciation / Reading guidance if applicable.`;
+1. 🌐 Accurate and natural translation in ${tgtName}.
+2. 📋 Key Scientific / Technical Terms glossary in a clean Markdown table (Original → Translated → Meaning).
+3. 🗣️ Pronunciation / Reading guidance if applicable.`;
 
   return await callGeminiDirect({
     prompt,
@@ -473,4 +509,3 @@ Provide:
     temperature: 0.1
   });
 }
-

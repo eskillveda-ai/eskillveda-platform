@@ -45,7 +45,10 @@ import {
   Clock,
   Compass,
   Filter,
-  Settings2
+  Settings2,
+  Tv,
+  Presentation,
+  FileDown
 } from 'lucide-react';
 import {
   BOARDS,
@@ -65,125 +68,9 @@ import {
   liveTranslateWithGemini,
   GEMINI_MODELS
 } from '../../services/vidyaiService';
+import GeminiMarkdownRenderer from '../../components/GeminiRenderer/GeminiMarkdownRenderer';
+import InteractiveCanvasStudio from '../../components/InteractiveCanvas/InteractiveCanvasStudio';
 import './AISchool.css';
-
-/**
- * Google Stitch AI Rich Markdown Formatter for VidyAI
- * Formats headers, step-by-step numbered cards, blockquotes, bold concepts, formula pills, and lists
- */
-function RichMarkdownRenderer({ text }) {
-  if (!text) return null;
-
-  const lines = text.split('\n');
-  const elements = [];
-  let inList = false;
-  let listItems = [];
-
-  const flushList = (keyPrefix) => {
-    if (listItems.length > 0) {
-      elements.push(
-        <ul key={`${keyPrefix}-list`} className="md-ul">
-          {listItems.map((item, idx) => (
-            <li key={idx} className="md-li">
-              {formatInlineText(item)}
-            </li>
-          ))}
-        </ul>
-      );
-      listItems = [];
-      inList = false;
-    }
-  };
-
-  const formatInlineText = (raw) => {
-    const parts = [];
-    const regex = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
-    let lastIdx = 0;
-    let match;
-
-    while ((match = regex.exec(raw)) !== null) {
-      if (match.index > lastIdx) {
-        parts.push(raw.substring(lastIdx, match.index));
-      }
-      const token = match[0];
-      if (token.startsWith('**') && token.endsWith('**')) {
-        parts.push(
-          <strong key={match.index} className="md-bold-highlight">
-            {token.slice(2, -2)}
-          </strong>
-        );
-      } else if (token.startsWith('*') && token.endsWith('*')) {
-        parts.push(<em key={match.index}>{token.slice(1, -1)}</em>);
-      } else if (token.startsWith('`') && token.endsWith('`')) {
-        parts.push(
-          <code key={match.index} className="md-inline-formula">
-            {token.slice(1, -1)}
-          </code>
-        );
-      }
-      lastIdx = regex.lastIndex;
-    }
-    if (lastIdx < raw.length) {
-      parts.push(raw.substring(lastIdx));
-    }
-    return parts.length > 0 ? parts : raw;
-  };
-
-  lines.forEach((line, index) => {
-    const trimmed = line.trim();
-
-    if (trimmed.startsWith('### ')) {
-      flushList(index);
-      elements.push(
-        <h3 key={index} className="md-h3">
-          <Hash size={14} style={{ display: 'inline', marginRight: '4px', verticalAlign: 'middle', opacity: 0.7 }} />
-          {formatInlineText(trimmed.replace(/^###\s*/, ''))}
-        </h3>
-      );
-    } else if (trimmed.startsWith('## ') || trimmed.startsWith('# ')) {
-      flushList(index);
-      elements.push(
-        <h2 key={index} className="md-h2">
-          {formatInlineText(trimmed.replace(/^#+\s*/, ''))}
-        </h2>
-      );
-    } else if (trimmed.startsWith('> ')) {
-      flushList(index);
-      elements.push(
-        <blockquote key={index} className="md-quote">
-          {formatInlineText(trimmed.replace(/^>\s*/, ''))}
-        </blockquote>
-      );
-    } else if (/^\d+\.\s/.test(trimmed)) {
-      flushList(index);
-      const stepMatch = trimmed.match(/^(\d+)\.\s*(.*)/);
-      const stepNum = stepMatch ? stepMatch[1] : '';
-      const stepBody = stepMatch ? stepMatch[2] : trimmed;
-      elements.push(
-        <div key={index} className="md-step-box">
-          <span className="step-badge">Step {stepNum}</span>
-          <span className="step-body-text">{formatInlineText(stepBody)}</span>
-        </div>
-      );
-    } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-      inList = true;
-      listItems.push(trimmed.replace(/^[-*]\s*/, ''));
-    } else if (trimmed.length === 0) {
-      flushList(index);
-      elements.push(<div key={index} className="md-spacer" />);
-    } else {
-      flushList(index);
-      elements.push(
-        <p key={index} className="md-p">
-          {formatInlineText(trimmed)}
-        </p>
-      );
-    }
-  });
-
-  flushList('final');
-  return <div className="stitch-markdown-box">{elements}</div>;
-}
 
 export default function AISchoolPage() {
   // Curriculum Context State
@@ -257,6 +144,18 @@ export default function AISchoolPage() {
   const [userAnswers, setUserAnswers] = useState({});
   const [isQuizSubmitted, setIsQuizSubmitted] = useState(false);
   const [quizScore, setQuizScore] = useState(0);
+
+  // Interactive Canvas Studio State (SmartBoard / Slides / PDF Worksheet)
+  const [canvasContent, setCanvasContent] = useState('');
+  const [canvasStudioMode, setCanvasStudioMode] = useState('smartboard'); // 'smartboard' | 'slides' | 'pdf'
+  const [rightPanelTab, setRightPanelTab] = useState('studio'); // 'studio' | 'inspector'
+
+  const openInCanvasStudio = (text, mode = 'smartboard') => {
+    if (text) setCanvasContent(text);
+    setCanvasStudioMode(mode);
+    setRightPanelTab('studio');
+    setIsRightCanvasOpen(true);
+  };
 
   // Skill Gap State
   const [weaknessInput, setWeaknessInput] = useState('Chemical reaction balancing, redox equations, and word problems in quadratic equations.');
@@ -417,6 +316,8 @@ export default function AISchoolPage() {
         tokens: response.usage?.totalTokenCount || Math.round(response.text.length / 3.5),
         grounded: true
       });
+
+      setCanvasContent(response.text);
 
       const aiMsg = {
         id: (Date.now() + 1).toString(),
@@ -1116,11 +1017,45 @@ export default function AISchoolPage() {
                       )}
 
                       {/* Google Stitch Rich Markdown Box */}
-                      <RichMarkdownRenderer text={msg.text} />
+                      <GeminiMarkdownRenderer text={msg.text} />
 
                       {/* Interactive Actions below AI Messages */}
                       {msg.sender === 'ai' && (
                         <div className="stitch-action-bar">
+                          <button
+                            type="button"
+                            onClick={() => openInCanvasStudio(msg.text, 'smartboard')}
+                            className="stitch-action-btn primary-action"
+                            title="Open in Interactive Digital SmartBoard"
+                          >
+                            <Tv size={12} />
+                            <span>SmartBoard</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openInCanvasStudio(msg.text, 'slides')}
+                            className="stitch-action-btn primary-action"
+                            title="View as Interactive Presentation Slides"
+                          >
+                            <Presentation size={12} />
+                            <span>Slides</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openInCanvasStudio(msg.text, 'pdf')}
+                            className="stitch-action-btn primary-action"
+                            title="Export as Printable PDF Study Sheet"
+                          >
+                            <FileDown size={12} />
+                            <span>PDF Sheet</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleSendMessage(`Create a visual ASCII/Box concept diagram and flowchart for this in a \`\`\`diagram block with formulas ($$...$$) and variable explanations.`)}
+                            className="stitch-action-btn"
+                          >
+                            📊 Visual Diagram
+                          </button>
                           <button
                             type="button"
                             onClick={() => handleSendMessage(`Can you explain this with a simple real-life everyday example for Class ${selectedClass}?`)}
@@ -1130,7 +1065,7 @@ export default function AISchoolPage() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleSendMessage(`What is the step-by-step formula derivation for this in ${currentChapter?.title}?`)}
+                            onClick={() => handleSendMessage(`What is the step-by-step formula derivation for this in ${currentChapter?.title}? Format equations with LaTeX ($$...$$).`)}
                             className="stitch-action-btn"
                           >
                             ⚡ Derive Formula
@@ -1314,7 +1249,7 @@ export default function AISchoolPage() {
                     <span>Vision Analysis & Socratic Solution</span>
                   </div>
                   <div className="stitch-result-body">
-                    <RichMarkdownRenderer text={visionResult} />
+                    <GeminiMarkdownRenderer text={visionResult} />
                   </div>
                 </div>
               )}
@@ -1388,7 +1323,7 @@ export default function AISchoolPage() {
 
                   <div className="stitch-trans-output">
                     {translatedResult ? (
-                      <RichMarkdownRenderer text={translatedResult} />
+                      <GeminiMarkdownRenderer text={translatedResult} />
                     ) : (
                       <div style={{ textAlign: 'center', padding: '1.5rem 0', color: 'var(--stitch-text-muted)', fontSize: '0.82rem' }}>
                         Live translation and scientific glossary definitions will appear here.
@@ -1545,7 +1480,7 @@ export default function AISchoolPage() {
                     <span>Your Personalized 4-Week Study Roadmap</span>
                   </div>
                   <div className="stitch-result-body">
-                    <RichMarkdownRenderer text={gapPlanResult} />
+                    <GeminiMarkdownRenderer text={gapPlanResult} />
                   </div>
                 </div>
               )}
@@ -1597,7 +1532,7 @@ export default function AISchoolPage() {
                     <span>Guided Homework Scaffolding</span>
                   </div>
                   <div className="stitch-result-body">
-                    <RichMarkdownRenderer text={homeworkResult} />
+                    <GeminiMarkdownRenderer text={homeworkResult} />
                   </div>
                 </div>
               )}
@@ -1653,7 +1588,7 @@ export default function AISchoolPage() {
                     <span>{teacherTaskType.replace('_', ' ').toUpperCase()} ({currentChapter?.title})</span>
                   </div>
                   <div className="stitch-result-body">
-                    <RichMarkdownRenderer text={teacherResult} />
+                    <GeminiMarkdownRenderer text={teacherResult} />
                   </div>
                 </div>
               )}
@@ -1668,9 +1603,23 @@ export default function AISchoolPage() {
             <div className="stitch-canvas-scroll">
               
               <div className="stitch-canvas-top">
-                <div className="stitch-canvas-heading">
-                  <Sparkles size={15} style={{ color: 'var(--stitch-warning)' }} />
-                  <span>Agent Thinking Canvas</span>
+                <div className="stitch-panel-tab-group">
+                  <button
+                    type="button"
+                    onClick={() => setRightPanelTab('studio')}
+                    className={`stitch-panel-tab ${rightPanelTab === 'studio' ? 'active' : ''}`}
+                  >
+                    <Tv size={13} />
+                    <span>Canvas Studio</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRightPanelTab('inspector')}
+                    className={`stitch-panel-tab ${rightPanelTab === 'inspector' ? 'active' : ''}`}
+                  >
+                    <BrainCircuit size={13} />
+                    <span>Syllabus Inspector</span>
+                  </button>
                 </div>
                 <button
                   type="button"
@@ -1682,130 +1631,145 @@ export default function AISchoolPage() {
                 </button>
               </div>
 
-              {/* CANVAS VIEW 1: IMAGE / VISION TRACE */}
-              {(activeMode === 'image' || visionThinkingTrace || visionImage) ? (
+              {rightPanelTab === 'studio' ? (
+                /* INTERACTIVE CANVAS STUDIO (SMARTBOARD / SLIDES / PDF) */
+                <InteractiveCanvasStudio
+                  responseContent={canvasContent || chatMessages[chatMessages.length - 1]?.text || ''}
+                  chapter={currentChapter}
+                  subject={selectedSubject}
+                  classLevel={selectedClass}
+                  board={selectedBoard}
+                  initialMode={canvasStudioMode}
+                />
+              ) : (
+                /* SYLLABUS & REASONING INSPECTOR */
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                  <span className="stitch-widget-tag">Gemini 3.1 Flash-Lite Image</span>
+                  {/* CANVAS VIEW 1: IMAGE / VISION TRACE */}
+                  {(activeMode === 'image' || visionThinkingTrace || visionImage) ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                      <span className="stitch-widget-tag">Gemini 3.1 Flash-Lite Image</span>
 
-                  {visionImage && (
-                    <div className="stitch-widget-card">
-                      <span className="stitch-section-title">Diagram Snapshot:</span>
-                      <img src={visionImage.preview} alt="Focus" style={{ maxHeight: '140px', width: '100%', objectFit: 'contain', borderRadius: '6px' }} />
+                      {visionImage && (
+                        <div className="stitch-widget-card">
+                          <span className="stitch-section-title">Diagram Snapshot:</span>
+                          <img src={visionImage.preview} alt="Focus" style={{ maxHeight: '140px', width: '100%', objectFit: 'contain', borderRadius: '6px' }} />
+                        </div>
+                      )}
+
+                      {visionThinkingTrace ? (
+                        <div className="stitch-widget-card">
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem', fontWeight: 800, color: 'var(--stitch-primary)' }}>
+                            <BrainCircuit size={14} />
+                            <span>Step-by-Step Reasoning Trace:</span>
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                            {visionThinkingTrace.steps.map((st, idx) => (
+                              <div key={idx} className="stitch-trace-item">{st}</div>
+                            ))}
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.72rem', color: 'var(--stitch-success)', fontWeight: 700 }}>
+                            <CheckCircle2 size={13} />
+                            <span>Syllabus Grounded: {selectedBoard} Class {selectedClass}</span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div style={{ textAlign: 'center', padding: '2rem 0', color: 'var(--stitch-text-muted)', fontSize: '0.78rem' }}>
+                          <Camera size={28} style={{ color: 'var(--stitch-primary)', margin: '0 auto 6px', display: 'block', opacity: 0.6 }} />
+                          Upload a diagram to inspect live OCR and visual thinking trace.
+                        </div>
+                      )}
                     </div>
-                  )}
+                  ) : activeMode === 'translate' ? (
+                    /* CANVAS VIEW 2: TRANSLATION GLOSSARY */
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                      <span className="stitch-widget-tag">Gemini 3.5 Live Translate</span>
 
-                  {visionThinkingTrace ? (
-                    <div className="stitch-widget-card">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem', fontWeight: 800, color: 'var(--stitch-primary)' }}>
-                        <BrainCircuit size={14} />
-                        <span>Step-by-Step Reasoning Trace:</span>
+                      <div className="stitch-widget-card">
+                        <span className="stitch-section-title">Scientific Glossary ({selectedSubject}):</span>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                          {transGlossary.length > 0 ? (
+                            transGlossary.map((g, gIdx) => (
+                              <div key={gIdx} style={{ padding: '0.45rem 0.6rem', background: 'var(--stitch-surface)', borderRadius: '6px', border: '1px solid var(--stitch-border)', fontSize: '0.78rem' }}>
+                                <div><strong>{g.term}</strong> ⇄ <span style={{ color: 'var(--stitch-primary)', fontWeight: 700 }}>{g.trans}</span></div>
+                                <div style={{ color: 'var(--stitch-text-muted)', fontSize: '0.72rem', marginTop: '1px' }}>{g.desc}</div>
+                              </div>
+                            ))
+                          ) : (
+                            <div style={{ textAlign: 'center', padding: '1.5rem 0', color: 'var(--stitch-text-muted)', fontSize: '0.76rem' }}>
+                              Click "Translate Live" to generate bilingual scientific terminology pairs.
+                            </div>
+                          )}
+                        </div>
                       </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                        {visionThinkingTrace.steps.map((st, idx) => (
-                          <div key={idx} className="stitch-trace-item">{st}</div>
-                        ))}
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.72rem', color: 'var(--stitch-success)', fontWeight: 700 }}>
-                        <CheckCircle2 size={13} />
-                        <span>Syllabus Grounded: {selectedBoard} Class {selectedClass}</span>
+                    </div>
+                  ) : activeMode === 'quiz' ? (
+                    /* CANVAS VIEW 3: QUIZ MASTERY SCORECARD */
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                      <span className="stitch-widget-tag">Diagnostic Mastery Meter</span>
+
+                      <div className="stitch-widget-card">
+                        <span className="stitch-section-title">Chapter Mastery:</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.5rem', background: 'var(--stitch-surface)', borderRadius: '8px', border: '1px solid var(--stitch-border)' }}>
+                          <div className="stitch-mastery-circle">
+                            {isQuizSubmitted ? `${Math.round((quizScore / (quizData?.questions?.length || 1)) * 100)}%` : '0%'}
+                          </div>
+                          <div style={{ fontSize: '0.78rem' }}>
+                            <strong>{currentChapter?.title}</strong>
+                            <div style={{ color: 'var(--stitch-text-muted)' }}>Answered: {Object.keys(userAnswers).length} / {quizData?.questions?.length || 5}</div>
+                          </div>
+                        </div>
+
+                        <div style={{ padding: '0.5rem 0.65rem', background: 'var(--stitch-warning-light)', borderRadius: '6px', fontSize: '0.75rem' }}>
+                          <strong style={{ color: '#92400e', display: 'block' }}>💡 Revision Focus:</strong>
+                          Practice {currentChapter?.topics?.[0] || 'core concepts'} and step-by-step numerical equations.
+                        </div>
                       </div>
                     </div>
                   ) : (
-                    <div style={{ textAlign: 'center', padding: '2rem 0', color: 'var(--stitch-text-muted)', fontSize: '0.78rem' }}>
-                      <Camera size={28} style={{ color: 'var(--stitch-primary)', margin: '0 auto 6px', display: 'block', opacity: 0.6 }} />
-                      Upload a diagram to inspect live OCR and visual thinking trace.
-                    </div>
-                  )}
-                </div>
-              ) : activeMode === 'translate' ? (
-                /* CANVAS VIEW 2: TRANSLATION GLOSSARY */
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                  <span className="stitch-widget-tag">Gemini 3.5 Live Translate</span>
+                    /* CANVAS VIEW 4: DEFAULT CONCEPT BOARD */
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                      <span className="stitch-widget-tag">Chapter Concept Board</span>
 
-                  <div className="stitch-widget-card">
-                    <span className="stitch-section-title">Scientific Glossary ({selectedSubject}):</span>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-                      {transGlossary.length > 0 ? (
-                        transGlossary.map((g, gIdx) => (
-                          <div key={gIdx} style={{ padding: '0.45rem 0.6rem', background: 'var(--stitch-surface)', borderRadius: '6px', border: '1px solid var(--stitch-border)', fontSize: '0.78rem' }}>
-                            <div><strong>{g.term}</strong> ⇄ <span style={{ color: 'var(--stitch-primary)', fontWeight: 700 }}>{g.trans}</span></div>
-                            <div style={{ color: 'var(--stitch-text-muted)', fontSize: '0.72rem', marginTop: '1px' }}>{g.desc}</div>
-                          </div>
-                        ))
-                      ) : (
-                        <div style={{ textAlign: 'center', padding: '1.5rem 0', color: 'var(--stitch-text-muted)', fontSize: '0.76rem' }}>
-                          Click "Translate Live" to generate bilingual scientific terminology pairs.
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ) : activeMode === 'quiz' ? (
-                /* CANVAS VIEW 3: QUIZ MASTERY SCORECARD */
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                  <span className="stitch-widget-tag">Diagnostic Mastery Meter</span>
+                      {currentChapter && (
+                        <div className="stitch-widget-card">
+                          <strong style={{ fontSize: '0.86rem' }}>📖 {currentChapter.title}</strong>
+                          <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--stitch-text-sub)', lineHeight: 1.4 }}>{currentChapter.description}</p>
 
-                  <div className="stitch-widget-card">
-                    <span className="stitch-section-title">Chapter Mastery:</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.5rem', background: 'var(--stitch-surface)', borderRadius: '8px', border: '1px solid var(--stitch-border)' }}>
-                      <div className="stitch-mastery-circle">
-                        {isQuizSubmitted ? `${Math.round((quizScore / (quizData?.questions?.length || 1)) * 100)}%` : '0%'}
-                      </div>
-                      <div style={{ fontSize: '0.78rem' }}>
-                        <strong>{currentChapter?.title}</strong>
-                        <div style={{ color: 'var(--stitch-text-muted)' }}>Answered: {Object.keys(userAnswers).length} / {quizData?.questions?.length || 5}</div>
-                      </div>
-                    </div>
+                          {currentChapter.keyFormulas?.length > 0 && (
+                            <div style={{ marginTop: '0.35rem' }}>
+                              <span className="stitch-section-title">📐 Key Formulas:</span>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', marginTop: '0.2rem' }}>
+                                {currentChapter.keyFormulas.map((fm, idx) => (
+                                  <code
+                                    key={idx}
+                                    onClick={() => setUserInput((prev) => (prev ? `${prev} ${fm}` : `Explain formula: ${fm}`))}
+                                    style={{ cursor: 'pointer', padding: '0.25rem 0.5rem', background: 'var(--stitch-surface)', border: '1px solid var(--stitch-border)', borderRadius: '4px', fontFamily: 'JetBrains Mono, monospace', fontSize: '0.74rem', color: 'var(--stitch-primary)' }}
+                                    title="Click to insert into chat"
+                                  >
+                                    {fm}
+                                  </code>
+                                ))}
+                              </div>
+                            </div>
+                          )}
 
-                    <div style={{ padding: '0.5rem 0.65rem', background: 'var(--stitch-warning-light)', borderRadius: '6px', fontSize: '0.75rem' }}>
-                      <strong style={{ color: '#92400e', display: 'block' }}>💡 Revision Focus:</strong>
-                      Practice {currentChapter?.topics?.[0] || 'core concepts'} and step-by-step numerical equations.
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                /* CANVAS VIEW 4: DEFAULT CONCEPT BOARD */
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                  <span className="stitch-widget-tag">Chapter Concept Board</span>
-
-                  {currentChapter && (
-                    <div className="stitch-widget-card">
-                      <strong style={{ fontSize: '0.86rem' }}>📖 {currentChapter.title}</strong>
-                      <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--stitch-text-sub)', lineHeight: 1.4 }}>{currentChapter.description}</p>
-
-                      {currentChapter.keyFormulas?.length > 0 && (
-                        <div style={{ marginTop: '0.35rem' }}>
-                          <span className="stitch-section-title">📐 Key Formulas:</span>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', marginTop: '0.2rem' }}>
-                            {currentChapter.keyFormulas.map((fm, idx) => (
-                              <code
-                                key={idx}
-                                onClick={() => setUserInput((prev) => (prev ? `${prev} ${fm}` : `Explain formula: ${fm}`))}
-                                style={{ cursor: 'pointer', padding: '0.25rem 0.5rem', background: 'var(--stitch-surface)', border: '1px solid var(--stitch-border)', borderRadius: '4px', fontFamily: 'JetBrains Mono, monospace', fontSize: '0.74rem', color: 'var(--stitch-primary)' }}
-                                title="Click to insert into chat"
-                              >
-                                {fm}
-                              </code>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {currentChapter.topics?.length > 0 && (
-                        <div style={{ marginTop: '0.35rem' }}>
-                          <span className="stitch-section-title">🎯 Topics (Click to Ask):</span>
-                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.2rem' }}>
-                            {currentChapter.topics.map((tp, idx) => (
-                              <button
-                                key={idx}
-                                type="button"
-                                onClick={() => handleSendMessage(`Teach me the concept of "${tp}" in ${currentChapter.title} with step-by-step clarity.`)}
-                                className="stitch-chip-btn"
-                              >
-                                {tp}
-                              </button>
-                            ))}
-                          </div>
+                          {currentChapter.topics?.length > 0 && (
+                            <div style={{ marginTop: '0.35rem' }}>
+                              <span className="stitch-section-title">🎯 Topics (Click to Ask):</span>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.2rem' }}>
+                                {currentChapter.topics.map((tp, idx) => (
+                                  <button
+                                    key={idx}
+                                    type="button"
+                                    onClick={() => handleSendMessage(`Teach me the concept of "${tp}" in ${currentChapter.title} with step-by-step clarity.`)}
+                                    className="stitch-chip-btn"
+                                  >
+                                    {tp}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>

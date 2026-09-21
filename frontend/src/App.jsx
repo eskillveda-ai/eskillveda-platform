@@ -33,7 +33,7 @@ import './styles/index.css';
 function App() {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
-  const noFooterPaths = ['/auth', '/dashboard', '/resume-builder'];
+  const noFooterPaths = ['/auth', '/dashboard', '/resume-builder', '/ai-school', '/vidyai'];
 
   const shouldShowFooter = !noFooterPaths.some(path => location.pathname.startsWith(path));
 
