@@ -27,6 +27,8 @@ import {
   Volume2,
   UploadCloud,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Cpu,
   Calculator,
@@ -34,12 +36,16 @@ import {
   Globe2,
   PanelRightClose,
   PanelRightOpen,
+  PanelLeftClose,
+  PanelLeftOpen,
   ArrowRight,
   Hash,
   Activity,
   Terminal,
   Clock,
-  Compass
+  Compass,
+  Filter,
+  Settings2
 } from 'lucide-react';
 import {
   BOARDS,
@@ -187,11 +193,13 @@ export default function AISchoolPage() {
   const [selectedChapterIndex, setSelectedChapterIndex] = useState(0);
   const [selectedLanguage, setSelectedLanguage] = useState('en');
 
+  // Expandable Panels & Minimizable Filters State
+  const [isLeftPanelOpen, setIsLeftPanelOpen] = useState(true);
+  const [isFilterExpanded, setIsFilterExpanded] = useState(false); // Class/Grade/Board minimized by default for clean chapter focus
+  const [isRightCanvasOpen, setIsRightCanvasOpen] = useState(true);
+
   // Active Mode: 'tutor' | 'image' | 'translate' | 'quiz' | 'gap' | 'homework' | 'teacher'
   const [activeMode, setActiveMode] = useState('tutor');
-
-  // Right Side Canvas Panel
-  const [isRightCanvasOpen, setIsRightCanvasOpen] = useState(true);
   const [copiedId, setCopiedId] = useState(null);
 
   // Model Engine Settings
@@ -274,7 +282,7 @@ export default function AISchoolPage() {
     }
   }, [chaptersList.length, selectedChapterIndex]);
 
-  // Update initial welcome cleanly when curriculum changes without scroll
+  // Update initial welcome cleanly when curriculum changes without scroll jump
   useEffect(() => {
     if (chatMessages.length <= 1) {
       setChatMessages([
@@ -732,6 +740,17 @@ export default function AISchoolPage() {
       {/* ================= 1. TOP COMMAND HEADER ================= */}
       <header className="stitch-top-header">
         <div className="stitch-brand-cluster">
+          {/* Left Panel Expand/Collapse Trigger */}
+          <button
+            type="button"
+            onClick={() => setIsLeftPanelOpen(!isLeftPanelOpen)}
+            className={`stitch-tool-btn ${!isLeftPanelOpen ? 'active-toggle' : ''}`}
+            title={isLeftPanelOpen ? 'Collapse Left Syllabus Panel' : 'Expand Left Syllabus Panel'}
+          >
+            {isLeftPanelOpen ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
+            <span>Syllabus</span>
+          </button>
+
           <div className="stitch-brand-logo">
             <GraduationCap size={20} />
           </div>
@@ -781,7 +800,7 @@ export default function AISchoolPage() {
           <button
             type="button"
             onClick={() => setIsRightCanvasOpen(!isRightCanvasOpen)}
-            className={`stitch-tool-btn canvas-btn ${isRightCanvasOpen ? 'active' : ''}`}
+            className={`stitch-tool-btn ${isRightCanvasOpen ? 'active-toggle' : ''}`}
             title={isRightCanvasOpen ? 'Hide Studio Canvas' : 'Show Studio Canvas'}
           >
             {isRightCanvasOpen ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />}
@@ -878,102 +897,167 @@ export default function AISchoolPage() {
       </nav>
 
       {/* ================= 3. MAIN 3-PANEL GRID ================= */}
-      <div className={`stitch-main-grid ${isRightCanvasOpen ? 'canvas-open' : 'canvas-closed'}`}>
+      <div className={`stitch-main-grid ${isLeftPanelOpen ? 'left-open' : 'left-closed'} ${isRightCanvasOpen ? 'canvas-open' : 'canvas-closed'}`}>
         
-        {/* ================= LEFT PANEL: SYLLABUS NAVIGATOR ================= */}
-        <aside className="stitch-left-panel" aria-label="Syllabus Navigation">
-          <div className="stitch-left-scroll">
-            
-            {/* 1. Education Board */}
-            <div className="stitch-section-block">
-              <span className="stitch-section-title">1. Education Board</span>
-              <div className="stitch-grid-2">
-                {BOARDS.map((b) => (
-                  <button
-                    key={b.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedBoard(b.id);
-                      setSelectedChapterIndex(0);
-                    }}
-                    className={`stitch-choice-btn ${selectedBoard === b.id ? 'active' : ''}`}
-                  >
-                    {b.name.split(' ')[0]}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* 2. Class / Grade */}
-            <div className="stitch-section-block">
-              <span className="stitch-section-title">2. Class / Grade</span>
-              <div className="stitch-grid-5">
-                {CLASSES.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedClass(c.id);
-                      setSelectedChapterIndex(0);
-                    }}
-                    className={`stitch-pill-btn ${selectedClass === c.id ? 'active' : ''}`}
-                  >
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* 3. Subject */}
-            <div className="stitch-section-block">
-              <span className="stitch-section-title">3. Subject</span>
-              <div className="stitch-grid-2">
-                {SUBJECTS.map((sub) => (
-                  <button
-                    key={sub.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedSubject(sub.label);
-                      setSelectedChapterIndex(0);
-                    }}
-                    className={`stitch-choice-btn ${selectedSubject === sub.label ? 'active' : ''}`}
-                  >
-                    {sub.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* 4. Dynamic Chapters List */}
-            <div className="stitch-chapters-wrapper">
-              <div className="stitch-chapters-header">
-                <span className="stitch-section-title" style={{ margin: 0 }}>
-                  Chapters ({chaptersList.length})
-                </span>
-                <span className="stitch-tag-badge">{selectedBoard} • Cl {selectedClass}</span>
+        {/* ================= LEFT PANEL: SYLLABUS NAVIGATOR (EXPANDABLE & MINIMIZABLE) ================= */}
+        {isLeftPanelOpen && (
+          <aside className="stitch-left-panel" aria-label="Syllabus Navigation">
+            <div className="stitch-left-scroll">
+              
+              {/* Panel Top Title with Collapse Action */}
+              <div className="stitch-panel-top-row">
+                <div className="stitch-panel-heading">
+                  <BookMarked size={15} style={{ color: 'var(--stitch-primary)' }} />
+                  <span>Syllabus Navigator</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsLeftPanelOpen(false)}
+                  className="stitch-icon-toggle-btn"
+                  title="Collapse Left Panel"
+                >
+                  <PanelLeftClose size={15} />
+                </button>
               </div>
 
-              <div className="stitch-chap-feed">
-                {chaptersList.map((ch, idx) => (
-                  <button
-                    key={ch.id || idx}
-                    type="button"
-                    onClick={() => setSelectedChapterIndex(idx)}
-                    className={`stitch-chap-item ${selectedChapterIndex === idx ? 'active' : ''}`}
-                  >
-                    <div className="stitch-chap-num">Ch {ch.number}</div>
-                    <div className="stitch-chap-details">
-                      <div className="stitch-chap-title">{ch.title}</div>
-                      {ch.title_as && <div className="stitch-chap-as">{ch.title_as}</div>}
-                      {ch.topics?.[0] && <div className="stitch-chap-snippet">🎯 {ch.topics.slice(0, 2).join(', ')}</div>}
+              {/* Minimizable / Collapsible Class & Grade Filter Card */}
+              {!isFilterExpanded ? (
+                <div
+                  className="stitch-filter-compact-box"
+                  onClick={() => setIsFilterExpanded(true)}
+                  title="Click to change Board, Class or Subject"
+                >
+                  <div className="stitch-filter-summary-text">
+                    <span className="stitch-section-title" style={{ margin: 0 }}>Active Filters</span>
+                    <div className="stitch-filter-active-pills">
+                      <span className="stitch-mini-tag">{selectedBoard}</span>
+                      <span className="stitch-mini-tag">Class {selectedClass}</span>
+                      <span className="stitch-mini-tag">{selectedSubject}</span>
                     </div>
-                  </button>
-                ))}
-              </div>
-            </div>
+                  </div>
+                  <div className="stitch-filter-edit-hint">
+                    <Sliders size={13} />
+                    <span>Change</span>
+                    <ChevronDown size={14} />
+                  </div>
+                </div>
+              ) : (
+                /* Expanded Filter Accordion */
+                <div className="stitch-filter-accordion">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span className="stitch-section-title" style={{ color: 'var(--stitch-primary)' }}>Configure Grade & Filters</span>
+                    <button
+                      type="button"
+                      onClick={() => setIsFilterExpanded(false)}
+                      className="stitch-icon-toggle-btn"
+                      title="Minimize Filters"
+                    >
+                      <ChevronUp size={15} />
+                    </button>
+                  </div>
 
-          </div>
-        </aside>
+                  {/* 1. Education Board */}
+                  <div className="stitch-section-block">
+                    <span className="stitch-section-title">1. Board</span>
+                    <div className="stitch-grid-2">
+                      {BOARDS.map((b) => (
+                        <button
+                          key={b.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedBoard(b.id);
+                            setSelectedChapterIndex(0);
+                          }}
+                          className={`stitch-choice-btn ${selectedBoard === b.id ? 'active' : ''}`}
+                        >
+                          {b.name.split(' ')[0]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* 2. Class / Grade (Minimizable Pill Row) */}
+                  <div className="stitch-section-block">
+                    <span className="stitch-section-title">2. Class / Grade</span>
+                    <div className="stitch-grid-5">
+                      {CLASSES.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedClass(c.id);
+                            setSelectedChapterIndex(0);
+                          }}
+                          className={`stitch-pill-btn ${selectedClass === c.id ? 'active' : ''}`}
+                        >
+                          {c.label.replace('Class ', 'Cl ')}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* 3. Subject */}
+                  <div className="stitch-section-block">
+                    <span className="stitch-section-title">3. Subject</span>
+                    <div className="stitch-grid-2">
+                      {SUBJECTS.map((sub) => (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedSubject(sub.label);
+                            setSelectedChapterIndex(0);
+                          }}
+                          className={`stitch-choice-btn ${selectedSubject === sub.label ? 'active' : ''}`}
+                        >
+                          {sub.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsFilterExpanded(false)}
+                    className="stitch-btn-primary"
+                    style={{ height: '30px', fontSize: '0.74rem', width: '100%', marginTop: '4px' }}
+                  >
+                    Done (Minimize Filters)
+                  </button>
+                </div>
+              )}
+
+              {/* Dynamic Chapters List */}
+              <div className="stitch-chapters-wrapper">
+                <div className="stitch-chapters-header">
+                  <span className="stitch-section-title" style={{ margin: 0 }}>
+                    Chapters ({chaptersList.length})
+                  </span>
+                  <span className="stitch-tag-badge">{selectedBoard} • Cl {selectedClass}</span>
+                </div>
+
+                <div className="stitch-chap-feed">
+                  {chaptersList.map((ch, idx) => (
+                    <button
+                      key={ch.id || idx}
+                      type="button"
+                      onClick={() => setSelectedChapterIndex(idx)}
+                      className={`stitch-chap-item ${selectedChapterIndex === idx ? 'active' : ''}`}
+                    >
+                      <div className="stitch-chap-num">Ch {ch.number}</div>
+                      <div className="stitch-chap-details">
+                        <div className="stitch-chap-title">{ch.title}</div>
+                        {ch.title_as && <div className="stitch-chap-as">{ch.title_as}</div>}
+                        {ch.topics?.[0] && <div className="stitch-chap-snippet">🎯 {ch.topics.slice(0, 2).join(', ')}</div>}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+            </div>
+          </aside>
+        )}
 
         {/* ================= CENTER PANEL: AGENT WORKSPACE ================= */}
         <main className="stitch-center-panel">
