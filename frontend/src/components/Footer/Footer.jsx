@@ -16,6 +16,7 @@ const Footer = ({ theme }) => {
     const currentYear = new Date().getFullYear();
 
     const footerLinks = [
+        { name: 'AI School (VidyAI)', path: '/ai-school' },
         { name: 'About Us', path: '/about' },
         { name: 'AI Curriculum', path: '/curriculum' },
         { name: 'Teacher Training', path: '/training' },

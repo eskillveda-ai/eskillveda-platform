@@ -12,6 +12,7 @@ const Navbar = ({ toggleTheme, theme }) => {
 
   const navLinks = [
     { label: 'Home', url: '/' },
+    { label: 'AI School', url: '/ai-school', badge: 'VidyAI' },
     { label: 'Courses', url: '/courses' },
     { label: 'Hiring Platform', url: '/hiring-platform', badge: 'PRO' },
     { label: 'AI Tools', url: '/ai-tools', badge: 'AI' },
