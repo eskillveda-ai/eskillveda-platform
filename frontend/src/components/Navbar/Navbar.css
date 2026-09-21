@@ -248,13 +248,17 @@
   box-shadow: -6px 0 25px rgba(0, 0, 0, 0.6);
   z-index: 1000;
   padding: 1.25rem;
-  transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s ease;
   display: flex;
   flex-direction: column;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .mobile-menu.active {
   right: 0;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .mobile-menu-header {
