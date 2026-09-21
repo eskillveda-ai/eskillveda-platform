@@ -1,0 +1,421 @@
+/* ==========================================================================
+   GEMINI MARKDOWN & MATH & VISUAL LEARNING RENDERER
+   ========================================================================== */
+
+.gemini-markdown-container {
+  font-family: inherit;
+  color: inherit;
+  font-size: 0.93rem;
+  line-height: 1.68;
+  word-break: break-word;
+}
+
+/* Headings */
+.gemini-h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 1.25rem 0 0.65rem 0;
+  color: var(--stitch-text-main, #0f172a);
+  border-bottom: 1px solid var(--stitch-border, rgba(0, 0, 0, 0.08));
+  padding-bottom: 0.35rem;
+}
+
+.gemini-h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 1.1rem 0 0.55rem 0;
+  color: var(--stitch-text-main, #0f172a);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.gemini-h3 {
+  font-size: 1.02rem;
+  font-weight: 600;
+  margin: 0.95rem 0 0.45rem 0;
+  color: var(--stitch-text-main, #0f172a);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.gemini-h-accent {
+  color: var(--stitch-primary, #0284c7);
+  font-size: 0.85em;
+  opacity: 0.8;
+  font-weight: 800;
+}
+
+/* Paragraphs */
+.gemini-p {
+  margin: 0.55rem 0;
+  line-height: 1.68;
+}
+
+.gemini-p:first-child {
+  margin-top: 0;
+}
+
+.gemini-p:last-child {
+  margin-bottom: 0;
+}
+
+/* Bold Concept Highlights */
+.gemini-bold-concept {
+  font-weight: 600;
+  color: var(--stitch-text-main, #0f172a);
+}
+
+[data-theme="dark"] .gemini-bold-concept,
+.dark .gemini-bold-concept {
+  color: #f1f5f9;
+}
+
+.gemini-em {
+  font-style: italic;
+  color: var(--stitch-text-sub, #475569);
+}
+
+/* Inline Code & Formula Pill */
+.gemini-inline-code {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.86em;
+  padding: 0.15rem 0.42rem;
+  border-radius: 5px;
+  background: var(--stitch-surface-subtle, rgba(2, 132, 199, 0.08));
+  color: var(--stitch-primary, #0284c7);
+  border: 1px solid var(--stitch-border, rgba(2, 132, 199, 0.2));
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   MATHEMATICAL EQUATIONS (KaTeX)
+   ========================================================================== */
+
+.katex-display {
+  margin: 0.85rem 0 !important;
+  padding: 0.75rem 1rem !important;
+  background: var(--stitch-surface-subtle, rgba(14, 165, 233, 0.04));
+  border: 1px solid var(--stitch-border, rgba(14, 165, 233, 0.18));
+  border-radius: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.katex {
+  font-size: 1.08em;
+  text-rendering: auto;
+}
+
+[data-theme="dark"] .katex-display,
+.dark .katex-display {
+  background: rgba(15, 23, 42, 0.6);
+  border-color: rgba(56, 189, 248, 0.2);
+}
+
+/* ==========================================================================
+   VISUAL LEARNING DIAGRAM CARDS
+   ========================================================================== */
+
+.gemini-visual-card {
+  margin: 1rem 0;
+  border-radius: 10px;
+  border: 1px solid rgba(14, 165, 233, 0.35);
+  background: linear-gradient(180deg, rgba(14, 165, 233, 0.06) 0%, rgba(14, 165, 233, 0.02) 100%);
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(14, 165, 233, 0.08);
+}
+
+[data-theme="dark"] .gemini-visual-card,
+.dark .gemini-visual-card {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(15, 23, 42, 0.95) 100%);
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+.gemini-visual-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.85rem;
+  background: rgba(14, 165, 233, 0.12);
+  border-bottom: 1px solid rgba(14, 165, 233, 0.2);
+}
+
+.gemini-visual-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--stitch-primary, #0284c7);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+[data-theme="dark"] .gemini-visual-badge,
+.dark .gemini-visual-badge {
+  color: #38bdf8;
+}
+
+.gemini-visual-icon {
+  animation: pulseRotate 4s infinite linear;
+}
+
+@keyframes pulseRotate {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.gemini-visual-body {
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+}
+
+.gemini-ascii-canvas {
+  margin: 0;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--stitch-text-main, #0f172a);
+  white-space: pre;
+}
+
+[data-theme="dark"] .gemini-ascii-canvas,
+.dark .gemini-ascii-canvas {
+  color: #38bdf8;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
+}
+
+.gemini-visual-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.85rem;
+  background: rgba(14, 165, 233, 0.05);
+  border-top: 1px dashed rgba(14, 165, 233, 0.2);
+  font-size: 0.72rem;
+  color: var(--stitch-text-muted, #64748b);
+}
+
+/* ==========================================================================
+   CODE BLOCKS
+   ========================================================================== */
+
+.gemini-code-block {
+  margin: 0.85rem 0;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.gemini-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.75rem;
+  background: #1e293b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.gemini-code-lang {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.gemini-code-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #e2e8f0;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.gemini-code-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.gemini-code-body pre {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.gemini-code-body code {
+  color: #f1f5f9;
+  background: none;
+  padding: 0;
+  border: none;
+}
+
+/* ==========================================================================
+   CALLOUTS / BLOCKQUOTES
+   ========================================================================== */
+
+.gemini-callout {
+  margin: 0.95rem 0;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--stitch-primary, #0284c7);
+  background: var(--stitch-surface-subtle, rgba(2, 132, 199, 0.06));
+}
+
+.gemini-callout-header {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+
+.gemini-callout-title {
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.gemini-callout-content {
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.gemini-callout-content p {
+  margin: 0.3rem 0;
+}
+
+/* Callout Variations */
+.gemini-callout-tip {
+  border-left-color: #10b981;
+  background: rgba(16, 185, 129, 0.08);
+}
+.gemini-callout-tip .gemini-callout-icon,
+.gemini-callout-tip .gemini-callout-title {
+  color: #059669;
+}
+[data-theme="dark"] .gemini-callout-tip .gemini-callout-title,
+.dark .gemini-callout-tip .gemini-callout-title {
+  color: #34d399;
+}
+
+.gemini-callout-warning {
+  border-left-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.08);
+}
+.gemini-callout-warning .gemini-callout-icon,
+.gemini-callout-warning .gemini-callout-title {
+  color: #d97706;
+}
+[data-theme="dark"] .gemini-callout-warning .gemini-callout-title,
+.dark .gemini-callout-warning .gemini-callout-title {
+  color: #fbbf24;
+}
+
+.gemini-callout-formula {
+  border-left-color: #8b5cf6;
+  background: rgba(139, 92, 246, 0.08);
+}
+.gemini-callout-formula .gemini-callout-icon,
+.gemini-callout-formula .gemini-callout-title {
+  color: #7c3aed;
+}
+[data-theme="dark"] .gemini-callout-formula .gemini-callout-title,
+.dark .gemini-callout-formula .gemini-callout-title {
+  color: #a78bfa;
+}
+
+/* ==========================================================================
+   TABLES
+   ========================================================================== */
+
+.gemini-table-wrapper {
+  margin: 1rem 0;
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid var(--stitch-border, rgba(0, 0, 0, 0.1));
+}
+
+.gemini-markdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.gemini-markdown-table th {
+  background: var(--stitch-surface-subtle, #f1f5f9);
+  padding: 0.65rem 0.9rem;
+  font-weight: 600;
+  color: var(--stitch-text-main, #0f172a);
+  border-bottom: 2px solid var(--stitch-border, #e2e8f0);
+}
+
+[data-theme="dark"] .gemini-markdown-table th,
+.dark .gemini-markdown-table th {
+  background: #1e293b;
+  color: #f1f5f9;
+  border-bottom-color: #334155;
+}
+
+.gemini-markdown-table td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--stitch-border, #f1f5f9);
+}
+
+[data-theme="dark"] .gemini-markdown-table td,
+.dark .gemini-markdown-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.gemini-markdown-table tr:last-child td {
+  border-bottom: none;
+}
+
+.gemini-markdown-table tr:nth-child(even) {
+  background: var(--stitch-surface-subtle, rgba(0, 0, 0, 0.02));
+}
+
+[data-theme="dark"] .gemini-markdown-table tr:nth-child(even),
+.dark .gemini-markdown-table tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* ==========================================================================
+   LISTS & NUMBERED STEPS
+   ========================================================================== */
+
+.gemini-ol,
+.gemini-ul {
+  margin: 0.6rem 0;
+  padding-left: 1.4rem;
+}
+
+.gemini-li {
+  margin: 0.35rem 0;
+  line-height: 1.58;
+}
+
+.gemini-li::marker {
+  color: var(--stitch-primary, #0284c7);
+  font-weight: 700;
+}

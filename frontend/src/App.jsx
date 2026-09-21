@@ -26,13 +26,14 @@ import CreateBlogPage from './pages/BlogPage/CreateBlogPage/CreateBlogPage';
 import CombinedSections from './pages/HomePage/components/CombinedSections';
 import ContactPage from './pages/ContactPage/ContactPage'; // Import the new component
 import HiringPlatform from './pages/HiringPlatform/HiringPlatform';
+import AISchoolPage from './pages/AISchool/AISchoolPage';
 import './styles/index.css';
 
 
 function App() {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
-  const noFooterPaths = ['/auth', '/dashboard', '/resume-builder'];
+  const noFooterPaths = ['/auth', '/dashboard', '/resume-builder', '/ai-school', '/vidyai'];
 
   const shouldShowFooter = !noFooterPaths.some(path => location.pathname.startsWith(path));
 
@@ -61,6 +62,9 @@ function App() {
         <Routes>
           {/* Core Pages */}
           <Route path="/" element={<Home />} />
+          <Route path="/ai-school" element={<AISchoolPage />} />
+          <Route path="/ai-school/:mode" element={<AISchoolPage />} />
+          <Route path="/vidyai" element={<Navigate to="/ai-school" replace />} />
           <Route path="/courses" element={<Courses />} />
           <Route path="/hiring-platform" element={<HiringPlatform />} />
           <Route path="/roadmap/:courseId" element={<Roadmap />} />
