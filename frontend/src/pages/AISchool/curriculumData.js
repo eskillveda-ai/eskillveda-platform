@@ -6,10 +6,27 @@
  */
 
 export const BOARDS = [
-  { id: 'CBSE', name: 'CBSE (Central Board)', region: 'National' },
-  { id: 'SEBA', name: 'SEBA (Assam State Board)', region: 'Assam' },
-  { id: 'ICSE', name: 'ICSE (National)', region: 'National' },
-  { id: 'STATE', name: 'State Board', region: 'General' },
+  { id: 'CBSE', name: 'CBSE (Central Board)', region: 'National', category: 'Central' },
+  { id: 'ICSE', name: 'ICSE / ISC (Council for CISCE)', region: 'National', category: 'Central' },
+  { id: 'SEBA', name: 'SEBA (Assam State Board)', region: 'Assam', category: 'State' },
+  { id: 'AHSEC', name: 'AHSEC (Assam Higher Secondary)', region: 'Assam', category: 'State' },
+  { id: 'UPMSP', name: 'UP Board (UPMSP Uttar Pradesh)', region: 'Uttar Pradesh', category: 'State' },
+  { id: 'MSBSHSE', name: 'Maharashtra Board (MSBSHSE)', region: 'Maharashtra', category: 'State' },
+  { id: 'KSEEB', name: 'Karnataka Board (KSEEB / KSEAB)', region: 'Karnataka', category: 'State' },
+  { id: 'TNBSE', name: 'Tamil Nadu Board (TNBSE)', region: 'Tamil Nadu', category: 'State' },
+  { id: 'WBBSE', name: 'West Bengal Board (WBBSE)', region: 'West Bengal', category: 'State' },
+  { id: 'BSEB', name: 'Bihar Board (BSEB)', region: 'Bihar', category: 'State' },
+  { id: 'RBSE', name: 'Rajasthan Board (RBSE)', region: 'Rajasthan', category: 'State' },
+  { id: 'GSEB', name: 'Gujarat Board (GSEB)', region: 'Gujarat', category: 'State' },
+  { id: 'BIEAP', name: 'Andhra Pradesh Board (BSEAP)', region: 'Andhra Pradesh', category: 'State' },
+  { id: 'TSBIE', name: 'Telangana Board (TSBIE)', region: 'Telangana', category: 'State' },
+  { id: 'KBPE', name: 'Kerala Board (KBPE)', region: 'Kerala', category: 'State' },
+  { id: 'MPBSE', name: 'Madhya Pradesh Board (MPBSE)', region: 'Madhya Pradesh', category: 'State' },
+  { id: 'PSEB', name: 'Punjab Board (PSEB)', region: 'Punjab', category: 'State' },
+  { id: 'NIOS', name: 'NIOS (National Open School)', region: 'National', category: 'Open' },
+  { id: 'IGCSE', name: 'Cambridge Assessment (IGCSE)', region: 'International', category: 'International' },
+  { id: 'IB', name: 'IB (International Baccalaureate)', region: 'International', category: 'International' },
+  { id: 'STATE', name: 'Other State Board (General)', region: 'State', category: 'State' }
 ];
 
 export const CLASSES = [
@@ -18,13 +35,19 @@ export const CLASSES = [
   { id: '8', label: 'Class 8', age: '13-14 yrs' },
   { id: '9', label: 'Class 9', age: '14-15 yrs' },
   { id: '10', label: 'Class 10 (Board)', age: '15-16 yrs' },
+  { id: '11', label: 'Class 11', age: '16-17 yrs' },
+  { id: '12', label: 'Class 12 (Board)', age: '17-18 yrs' }
 ];
 
 export const SUBJECTS = [
   { id: 'Science', label: 'Science', icon: 'Atom' },
   { id: 'Mathematics', label: 'Mathematics', icon: 'Calculator' },
+  { id: 'Physics', label: 'Physics', icon: 'Zap' },
+  { id: 'Chemistry', label: 'Chemistry', icon: 'FlaskConical' },
+  { id: 'Biology', label: 'Biology', icon: 'Dna' },
   { id: 'AI', label: 'AI & Comp Sci', icon: 'Cpu' },
-  { id: 'Social', label: 'Social Science', icon: 'Globe2' }
+  { id: 'Social', label: 'Social Science', icon: 'Globe2' },
+  { id: 'English', label: 'English', icon: 'BookOpen' }
 ];
 
 export const LANGUAGES = [

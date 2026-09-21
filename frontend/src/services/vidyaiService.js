@@ -470,8 +470,8 @@ Instructions:
 }
 
 /**
- * Live Multilingual Translation & Terminology Bridge powered by gemini-3.5-live-translate-preview
- * Supports real-time bidirectional translation between English, Assamese, Hindi, and Bengali.
+ * Live Multilingual Translation & Terminology Bridge powered by Sarvam AI & Gemini 3.5 Live
+ * Automatically tries Sarvam AI (Indian neural translation) first, then falls back to Gemini 3.5 Live.
  */
 export async function liveTranslateWithGemini({
   text,
@@ -480,11 +480,36 @@ export async function liveTranslateWithGemini({
   curriculumDomain = "Science & Mathematics",
   apiKey = null
 }) {
+  // First attempt backend Sarvam AI endpoint
+  try {
+    const backendRes = await fetch(`${GATEWAY_URL}/translate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text,
+        sourceLang,
+        targetLang,
+        curriculumDomain,
+        apiKey
+      })
+    });
+    if (backendRes.ok) {
+      const data = await backendRes.json();
+      if (data && data.text) return data;
+    }
+  } catch (backendErr) {
+    console.warn("[VidyAI Service] Backend translation route unavailable, falling back to direct Gemini:", backendErr);
+  }
+
+  // Fallback to direct Gemini 3.5 Live Translation
   const langNames = {
     en: "English",
     as: "Assamese (অসমীয়া)",
     hi: "Hindi (हिंदी)",
-    bn: "Bengali (বাংলা)"
+    bn: "Bengali (বাংলা)",
+    gu: "Gujarati (ગુજરાતી)",
+    ta: "Tamil (தமிழ்)",
+    te: "Telugu (తెలుగు)"
   };
 
   const srcName = langNames[sourceLang] || sourceLang;
@@ -508,4 +533,516 @@ Provide:
     apiKey,
     temperature: 0.1
   });
+}
+
+/**
+ * Tavily Live Syllabus & Chapter Explorer
+ * Searches real-time NCERT/Board syllabus and synthesizes chapters dynamically
+ */
+export async function searchChaptersWithTavily({
+  board = "CBSE",
+  classLevel = "10",
+  subject = "Science",
+  query = null,
+  apiKey = null
+}) {
+  // 1. Try Backend Gateway Tavily Endpoint
+  try {
+    const res = await fetch(`${GATEWAY_URL}/search-chapters`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        board,
+        classLevel,
+        subject,
+        query,
+        maxResults: 5
+      })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.chapters && data.chapters.length > 0) {
+        return data;
+      }
+    }
+  } catch (err) {
+    console.warn("[VidyAI Service] Backend Tavily search unreachable, synthesizing via Gemini:", err);
+  }
+
+  // 2. Direct Gemini Curriculum Synthesizer Fallback
+  const prompt = `Generate 5 standard curriculum chapters for ${board} Class ${classLevel} ${subject} based on official NCERT / State Board syllabus 2026.
+Return STRICT JSON array format:
+[
+  {
+    "id": "${board.toLowerCase()}-c${classLevel}s-ch1",
+    "number": 1,
+    "title": "Chapter Title in English",
+    "title_as": "Chapter Title in Assamese (অসমীয়া)",
+    "description": "Clear 1-sentence concept summary of the chapter.",
+    "topics": ["Core Topic 1", "Core Topic 2", "Core Topic 3", "Core Topic 4"],
+    "keyFormulas": ["Formula 1", "Formula 2"],
+    "difficulty": "Medium"
+  }
+]
+Return ONLY raw JSON.`;
+
+  try {
+    const res = await callGeminiDirect({
+      prompt,
+      systemInstruction: "You are a curriculum synthesizer.",
+      model: "gemini-3.7-flash",
+      apiKey,
+      temperature: 0.2,
+      responseSchema: true
+    });
+    let cleanJson = res.text.trim();
+    if (cleanJson.startsWith("```json")) cleanJson = cleanJson.replace(/^```json\s*/, "").replace(/\s*```$/, "");
+    else if (cleanJson.startsWith("```")) cleanJson = cleanJson.replace(/^```\s*/, "").replace(/\s*```$/, "");
+    const chapters = JSON.parse(cleanJson);
+    return {
+      board,
+      classLevel,
+      subject,
+      chapters: Array.isArray(chapters) ? chapters : (chapters.chapters || []),
+      source: "Gemini Live Curriculum Grounding"
+    };
+  } catch (parseErr) {
+    console.warn("[VidyAI] Fallback chapter parsing error:", parseErr);
+    return {
+      board,
+      classLevel,
+      subject,
+      chapters: [
+        {
+          id: `${board.toLowerCase()}-c${classLevel}s-ch1`,
+          number: 1,
+          title: `Core Principles of ${subject}`,
+          title_as: `${subject}ৰ মূল নীতি`,
+          description: `Fundamental laws, theorems, and real-world experiments in Class ${classLevel} ${subject}.`,
+          topics: ["Fundamental Laws", "Scientific Principles", "Board Exam Applications"],
+          keyFormulas: ["Standard Formulations"],
+          difficulty: "Medium"
+        }
+      ],
+      source: "Offline Template"
+    };
+  }
+}
+
+/**
+ * Tavily Live Education Boards Search & Discovery
+ * Queries Tavily web search and synthesizes recognized state, national, and international boards
+ */
+export async function searchBoardsWithTavily({
+  query = "recognized school education boards in India state and central CBSE ICSE 2026",
+  category = null,
+  apiKey = null
+}) {
+  // 1. Try Backend Gateway Tavily Boards Endpoint
+  try {
+    const res = await fetch(`${GATEWAY_URL}/search-boards`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query,
+        category,
+        maxResults: 8
+      })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.boards && data.boards.length > 0) {
+        return data;
+      }
+    }
+  } catch (err) {
+    console.warn("[VidyAI Service] Backend Tavily board search unreachable, falling back to direct synthesis:", err);
+  }
+
+  // 2. Direct Gemini Fallback
+  const prompt = `Synthesize a comprehensive list of recognized Indian and International educational boards matching: "${query}".
+Return STRICT JSON array:
+[
+  {
+    "id": "CBSE",
+    "name": "CBSE (Central Board of Secondary Education)",
+    "region": "National",
+    "category": "Central",
+    "description": "National board governing central schools and affiliated private schools."
+  }
+]
+Return ONLY raw JSON.`;
+
+  try {
+    const res = await callGeminiDirect({
+      prompt,
+      systemInstruction: "You are an educational board directory extractor.",
+      model: "gemini-3.7-flash",
+      apiKey,
+      temperature: 0.2,
+      responseSchema: true
+    });
+    let cleanJson = res.text.trim();
+    if (cleanJson.startsWith("```json")) cleanJson = cleanJson.replace(/^```json\s*/, "").replace(/\s*```$/, "");
+    else if (cleanJson.startsWith("```")) cleanJson = cleanJson.replace(/^```\s*/, "").replace(/\s*```$/, "");
+    const boards = JSON.parse(cleanJson);
+    return {
+      query,
+      boards: Array.isArray(boards) ? boards : (boards.boards || []),
+      source: "Gemini Directory Grounding"
+    };
+  } catch (parseErr) {
+    console.warn("[VidyAI] Board search parse error:", parseErr);
+    return {
+      query,
+      boards: [],
+      source: "Offline"
+    };
+  }
+}
+
+/**
+ * Visual Learning Planner
+ * Generates an actual visual SmartBoard (SVG diagram + nodes), 4 completed Teacher Slides, and PDF Handout
+ */
+export async function planVisualLearning({
+  concept,
+  curriculumContext,
+  rawResponse = "",
+  language = "en",
+  apiKey = null
+}) {
+  const { board = "CBSE", classLevel = "10", subject = "Science", chapter = null } = curriculumContext || {};
+
+  // 1. Try Backend Gateway Planner Endpoint
+  try {
+    const res = await fetch(`${GATEWAY_URL}/visual-planner`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        concept,
+        curriculumContext: {
+          board,
+          classLevel,
+          subject,
+          chapterTitle: chapter?.title || subject,
+          chapterNumber: chapter?.number || 1
+        },
+        language,
+        rawResponse
+      })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.smartboard && data.slides) {
+        return data;
+      }
+    }
+  } catch (err) {
+    console.warn("[VidyAI Service] Backend Visual Planner error, executing direct client planner:", err);
+  }
+
+  // 2. Direct Gemini Visual Planner
+  const prompt = `Act as an expert Educational Visual Learning Planner for ${board} Class ${classLevel} ${subject}.
+Concept / Topic: "${concept}"
+${chapter ? `Chapter: ${chapter.title}` : ""}
+Original Explanation:
+"${rawResponse || concept}"
+
+Synthesize a complete Visual Learning package in STRICT JSON format:
+{
+  "smartboard": {
+    "title": "${concept}",
+    "subtitle": "${board} Class ${classLevel} • ${subject}",
+    "visualType": "flowchart",
+    "chalkNotes": "Core teacher mechanism explanation in 3 clear steps.",
+    "diagram": "[Input / Cause] ──▶ [Process / Transformation] ──▶ [Observed Outcome]",
+    "visualNodes": [
+      {
+        "step": 1,
+        "title": "Starting Principle / Cause",
+        "description": "Initial state and physical variables",
+        "icon": "zap",
+        "badge": "Input Stage"
+      },
+      {
+        "step": 2,
+        "title": "Mechanism & Scientific Transformation",
+        "description": "Step-by-step physical or chemical law in action",
+        "icon": "cpu",
+        "badge": "Transformation"
+      },
+      {
+        "step": 3,
+        "title": "Observed Result & SI Values",
+        "description": "Final experimental or mathematical outcome",
+        "icon": "check",
+        "badge": "Output / Law"
+      }
+    ],
+    "formulas": [
+      {
+        "equation": "$$F = m \\cdot a$$",
+        "variables": "F: Force (N), m: Mass (kg), a: Acceleration (m/s²)"
+      }
+    ],
+    "analogy": "Visual real-life everyday analogy to understand the concept intuitively."
+  },
+  "slides": [
+    {
+      "slideNumber": 1,
+      "title": "Hook & Concept Foundation",
+      "badge": "Concept Introduction",
+      "teacherNotes": "Teacher introduction introducing what happens and why it is foundational in ${subject}.",
+      "takeaway": "Key definition to remember for exams."
+    },
+    {
+      "slideNumber": 2,
+      "title": "Visual Mechanism & Step Breakdown",
+      "badge": "Visual Flow",
+      "teacherNotes": "Step-by-step breakdown of how variables and components interact.",
+      "takeaway": "Underlying physical or chemical mechanism."
+    },
+    {
+      "slideNumber": 3,
+      "title": "Mathematical Formulation & Worked Example",
+      "badge": "⚡ Formula & Laws",
+      "teacherNotes": "Derivation and numerical application with standard KaTeX formulas ($$...$$).",
+      "takeaway": "SI units and variable meanings."
+    },
+    {
+      "slideNumber": 4,
+      "title": "Board Exam Pro-Tip & Self Check",
+      "badge": "💡 Teacher Pro Tip",
+      "teacherNotes": "High-yield examiner pro-tip, common student mistakes, and 1 quick check question.",
+      "takeaway": "High-yield exam tip for 100% score."
+    }
+  ],
+  "pdfHandout": {
+    "schoolName": "eSkillVeda AI Smart Classroom",
+    "topic": "${concept}",
+    "classMeta": "${board} Class ${classLevel} • ${subject}",
+    "summary": "Full comprehensive student revision handout with formulas and review questions."
+  }
+}
+
+Ensure all 4 slides are rich and fully completed with zero empty placeholders.
+Return ONLY valid JSON.`;
+
+  try {
+    const res = await callGeminiDirect({
+      prompt,
+      systemInstruction: "You are a master educational instructional designer and visual learning synthesizer.",
+      model: "gemini-3.7-flash",
+      apiKey,
+      temperature: 0.25,
+      responseSchema: true
+    });
+    let cleanJson = res.text.trim();
+    if (cleanJson.startsWith("```json")) cleanJson = cleanJson.replace(/^```json\s*/, "").replace(/\s*```$/, "");
+    else if (cleanJson.startsWith("```")) cleanJson = cleanJson.replace(/^```\s*/, "").replace(/\s*```$/, "");
+    return JSON.parse(cleanJson);
+  } catch (err) {
+    console.warn("[VidyAI Service] Fallback visual planner generator:", err);
+    return {
+      smartboard: {
+        title: concept,
+        subtitle: `${board} Class ${classLevel} • ${subject}`,
+        visualType: "flowchart",
+        chalkNotes: "Let's break down this concept step-by-step with real-world clarity.",
+        diagram: "[Input / Cause] ──▶ [Process / Mechanism] ──▶ [Observed Outcome]",
+        visualNodes: [
+          { step: 1, title: "Initial State & Cause", description: "The primary force, reactant, or condition applied.", icon: "zap", badge: "Stage 1" },
+          { step: 2, title: "Transformation Flow", description: "How energy and momentum transfer through the system.", icon: "cpu", badge: "Stage 2" },
+          { step: 3, title: "Observed Phenomenon", description: "The resulting motion, reaction, or measurable quantity.", icon: "check", badge: "Stage 3" }
+        ],
+        formulas: [{ equation: "$$F = m \\cdot a$$", variables: "F: Force (N), m: mass (kg), a: acceleration (m/s²)" }],
+        analogy: "Think of pushing a bicycle versus pushing a loaded truck."
+      },
+      slides: [
+        {
+          slideNumber: 1,
+          title: `Foundation: ${concept}`,
+          badge: "Concept Introduction",
+          teacherNotes: `Understanding the fundamental definition and syllabus importance in Class ${classLevel} ${subject}.`,
+          takeaway: "Core principle to remember for exams."
+        },
+        {
+          slideNumber: 2,
+          title: "Visual Mechanism & Step Breakdown",
+          badge: "Visual Flow",
+          teacherNotes: "How the variables interact and lead directly to the observed physical or chemical outcome.",
+          takeaway: "Cause and effect relationship."
+        },
+        {
+          slideNumber: 3,
+          title: "Key Formulas & SI Units",
+          badge: "⚡ Formula & Laws",
+          teacherNotes: "Mathematical relationships expressed in standard notation: $$F = m \\cdot a$$. Always verify unit conversions.",
+          takeaway: "Standard SI units and derivations."
+        },
+        {
+          slideNumber: 4,
+          title: "Exam Pro-Tip & Self Check",
+          badge: "💡 Teacher Pro Tip",
+          teacherNotes: "Examiner Tip: Write clear steps, state the governing formula first, and box your final numerical answer with SI units!",
+          takeaway: "Key takeaway for 100% score in board exams."
+        }
+      ],
+      pdfHandout: {
+        schoolName: "eSkillVeda AI Smart Classroom",
+        topic: concept,
+        classMeta: `${board} Class ${classLevel} • ${subject}`,
+        summary: `### Comprehensive Study Sheet for ${concept}\n\n1. **Definition**: Core syllabus law.\n2. **Formulas**: $$F = m \\cdot a$$\n3. **Exam Practice**: Step-by-step guidance.`
+      }
+    };
+  }
+}
+
+/**
+ * Prepare Complete Smart Classroom Lesson
+ * Synthesizes SmartBoard chalkboard visuals, dynamic Slide Deck (up to 12 slides), and printable PDF learning material
+ */
+export async function prepareSmartClassroom({
+  curriculumContext,
+  chapter,
+  selectedTopic = null,
+  language = "en",
+  slideLimit = 12,
+  apiKey = null
+}) {
+  const { board = "CBSE", classLevel = "10", subject = "Science" } = curriculumContext || {};
+  const activeTopic = selectedTopic || chapter?.title || subject;
+
+  // 1. Try Backend Gateway prepare-classroom endpoint
+  try {
+    const res = await fetch(`${GATEWAY_URL}/prepare-classroom`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        curriculumContext: {
+          board,
+          classLevel,
+          subject,
+          chapterTitle: chapter?.title || activeTopic,
+          chapterNumber: chapter?.number || 1
+        },
+        chapter,
+        selectedTopic: activeTopic,
+        language,
+        slideLimit,
+        apiKey
+      })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.smartboard && data.slides) {
+        return data;
+      }
+    }
+  } catch (err) {
+    console.warn("[VidyAI Service] Backend prepare-classroom unreachable, falling back to direct synthesis:", err);
+  }
+
+  // 2. Direct Gemini Classroom Synthesizer Fallback
+  const prompt = `Act as an elite Master Teacher and Smart Classroom Designer for ${board} Class ${classLevel} ${subject}.
+Chapter: ${chapter?.title || "Chapter 1"}
+Topic / Sub-topic: "${activeTopic}"
+Target Slides Limit: ${slideLimit} (adapt dynamically: 4-6 if small topic, up to 12 if full chapter).
+
+Generate a complete Smart Classroom package in STRICT JSON format:
+{
+  "smartboard": {
+    "title": "${activeTopic}",
+    "subtitle": "${board} Class ${classLevel} • ${subject}",
+    "visualType": "flowchart",
+    "chalkNotes": "Full comprehensive chalkboard lesson with definitions, steps, and KaTeX math ($$...$$).",
+    "diagram": "[Input / Cause] ──▶ [Transformation] ──▶ [Observed Phenomenon]",
+    "visualNodes": [
+      { "step": 1, "title": "Initial State", "description": "Cause and conditions", "badge": "Stage 1" },
+      { "step": 2, "title": "Mechanism", "description": "Interaction and process", "badge": "Stage 2" },
+      { "step": 3, "title": "Outcome", "description": "Result and SI units", "badge": "Stage 3" }
+    ],
+    "formulas": [
+      { "equation": "$$LaTeX Formula$$", "variables": "Explanation of terms and units" }
+    ],
+    "analogy": "Memorable real-life analogy."
+  },
+  "slides": [
+    {
+      "slideNumber": 1,
+      "title": "1. Hook & Introduction",
+      "badge": "Concept Hook",
+      "teacherNotes": "Engaging classroom opening.",
+      "takeaway": "Key definition."
+    }
+  ],
+  "pdfMaterial": "# ${chapter?.title || activeTopic}\\n\\n## 📚 Comprehensive Learning Material\\n\\n...",
+  "subtopics": ${JSON.stringify(chapter?.topics || [`${activeTopic} Overview`, `${activeTopic} Mechanism`, `${activeTopic} Applications`])}
+}
+Return ONLY valid JSON.`;
+
+  try {
+    const res = await callGeminiDirect({
+      prompt,
+      systemInstruction: "You are a master curriculum slide and textbook learning material generator.",
+      model: "gemini-3.7-flash",
+      apiKey,
+      temperature: 0.25,
+      responseSchema: true
+    });
+    let cleanJson = res.text.trim();
+    if (cleanJson.startsWith("```json")) cleanJson = cleanJson.replace(/^```json\s*/, "").replace(/\s*```$/, "");
+    else if (cleanJson.startsWith("```")) cleanJson = cleanJson.replace(/^```\s*/, "").replace(/\s*```$/, "");
+    return JSON.parse(cleanJson);
+  } catch (err) {
+    console.warn("[VidyAI] Direct classroom synthesis fallback:", err);
+    return {
+      smartboard: {
+        title: activeTopic,
+        subtitle: `${board} Class ${classLevel} • ${subject}`,
+        chalkNotes: `### ${activeTopic}\n\nCore curriculum principles and step-by-step mechanisms for ${board} Class ${classLevel} ${subject}.`,
+        diagram: "[Initial Conditions] ──▶ [Governing Law / Reaction] ──▶ [Measured Outcome]",
+        visualNodes: [
+          { step: 1, title: "Input Conditions", description: "Initial forces and variables.", badge: "Stage 1" },
+          { step: 2, title: "Interaction Mechanism", description: "Governing physical/chemical process.", badge: "Stage 2" },
+          { step: 3, title: "Resulting Phenomenon", description: "Observed equilibrium and SI units.", badge: "Stage 3" }
+        ],
+        formulas: [{ equation: "$$F = m \\cdot a$$", variables: "Standard governing relationship and units" }],
+        analogy: "Relate this concept to everyday balanced and unbalanced forces."
+      },
+      slides: [
+        {
+          slideNumber: 1,
+          title: `1. Hook: ${activeTopic}`,
+          badge: "Concept Hook",
+          teacherNotes: `Welcome to **${activeTopic}**! Every action and reaction in ${subject} follows strict conservation laws.`,
+          takeaway: "Master the initial conditions and core definition."
+        },
+        {
+          slideNumber: 2,
+          title: "2. Visual Mechanism & Step Flow",
+          badge: "Visual Mechanism",
+          teacherNotes: "Trace the path from cause to effect through the governing scientific law.",
+          takeaway: "Understand the intermediate transformation steps."
+        },
+        {
+          slideNumber: 3,
+          title: "3. Mathematical Formulation & Laws",
+          badge: "⚡ Formulas & Laws",
+          teacherNotes: "Core formulas and variable breakdown with standard SI units.",
+          takeaway: "Always check SI unit conversions."
+        },
+        {
+          slideNumber: 4,
+          title: "4. Board Exam Strategy & Practice",
+          badge: "🏆 Examiner Strategy",
+          teacherNotes: "Examiner Tip: State the law, write intermediate steps clearly, and box your final numerical answer with SI units!",
+          takeaway: "Box your final answer with correct SI units."
+        }
+      ],
+      pdfMaterial: `# ${activeTopic}\n\n## 📚 Comprehensive Learning Material\n\n### 1. Concept Overview\n\nStudy notes for **${activeTopic}** in ${board} Class ${classLevel} ${subject}.\n\n### 2. Formulas & Derivations\n\n$$F = m \\cdot a$$\n\n### 3. Review Questions & Solutions\n\n1. Explain the fundamental law governing ${activeTopic}.\n2. State the standard SI units.`,
+      subtopics: chapter?.topics || [`${activeTopic} Fundamentals`, `${activeTopic} Mechanism`, `${activeTopic} Formulas`, `${activeTopic} Exam Practice`]
+    };
+  }
 }

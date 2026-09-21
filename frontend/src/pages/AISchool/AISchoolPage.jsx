@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Sparkles,
   BookOpen,
@@ -48,7 +48,13 @@ import {
   Settings2,
   Tv,
   Presentation,
-  FileDown
+  FileDown,
+  Plus,
+  MessageSquare,
+  Trash2,
+  Search,
+  ExternalLink,
+  Workflow
 } from 'lucide-react';
 import {
   BOARDS,
@@ -66,6 +72,10 @@ import {
   generateTeacherStudioContent,
   analyzeImageWithGemini,
   liveTranslateWithGemini,
+  planVisualLearning,
+  prepareSmartClassroom,
+  searchChaptersWithTavily,
+  searchBoardsWithTavily,
   GEMINI_MODELS
 } from '../../services/vidyaiService';
 import GeminiMarkdownRenderer from '../../components/GeminiRenderer/GeminiMarkdownRenderer';
@@ -79,11 +89,47 @@ export default function AISchoolPage() {
   const [selectedSubject, setSelectedSubject] = useState('Science');
   const [selectedChapterIndex, setSelectedChapterIndex] = useState(0);
   const [selectedLanguage, setSelectedLanguage] = useState('en');
+  const [selectedTopic, setSelectedTopic] = useState(null);
+  const [isPreparingClassroom, setIsPreparingClassroom] = useState(false);
+  const [isStudioMaximized, setIsStudioMaximized] = useState(false);
 
-  // Expandable Panels & Minimizable Filters State
+  // Board Discovery & Tavily Search State
+  const [allBoardsList, setAllBoardsList] = useState(BOARDS);
+  const [showBoardDiscoveryModal, setShowBoardDiscoveryModal] = useState(false);
+  const [boardDiscoveryQuery, setBoardDiscoveryQuery] = useState('');
+  const [isSearchingBoards, setIsSearchingBoards] = useState(false);
+  const [boardCategoryTab, setBoardCategoryTab] = useState('All'); // 'All' | 'Central' | 'State' | 'International'
+
+  // Dynamic & Tavily Live Chapters State
+  const [customChaptersMap, setCustomChaptersMap] = useState({});
+  const [chapterSearchQuery, setChapterSearchQuery] = useState('');
+  const [isSyncingTavily, setIsSyncingTavily] = useState(false);
+  const [tavilyStatusMessage, setTavilyStatusMessage] = useState(null);
+
+  // ChatGPT-Style Left Sidebar & Chat History State
   const [isLeftPanelOpen, setIsLeftPanelOpen] = useState(true);
-  const [isFilterExpanded, setIsFilterExpanded] = useState(false); // Class/Grade/Board minimized by default for clean chapter focus
-  const [isRightCanvasOpen, setIsRightCanvasOpen] = useState(true);
+  const [showFilterModal, setShowFilterModal] = useState(false);
+  const [historySearchQuery, setHistorySearchQuery] = useState('');
+  const [activeSidebarTab, setActiveSidebarTab] = useState('chapters'); // 'chapters' | 'history'
+
+  const [chatSessions, setChatSessions] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vidyai_chat_history');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [currentSessionId, setCurrentSessionId] = useState(() => Date.now().toString());
+
+  // Right Panel / Canvas Studio State
+  const [isRightCanvasOpen, setIsRightCanvasOpen] = useState(false);
+  const [canvasStudioMode, setCanvasStudioMode] = useState('smartboard'); // 'smartboard' | 'slides' | 'pdf'
+  const [canvasWidthMode, setCanvasWidthMode] = useState('normal'); // 'normal' | 'split' | 'wide'
+  const [canvasContent, setCanvasContent] = useState('');
+  const [plannerData, setPlannerData] = useState(null);
+  const [isPlanningVisual, setIsPlanningVisual] = useState(false);
+  const [liveAutoVisualSync, setLiveAutoVisualSync] = useState(false);
 
   // Active Mode: 'tutor' | 'image' | 'translate' | 'quiz' | 'gap' | 'homework' | 'teacher'
   const [activeMode, setActiveMode] = useState('tutor');
@@ -95,14 +141,32 @@ export default function AISchoolPage() {
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [telemetry, setTelemetry] = useState({
     model: 'Gemini 3.7 Flash',
-    latencyMs: 142,
-    tokens: 380,
+    latencyMs: 120,
+    tokens: 350,
     grounded: true
   });
 
-  // Dynamic Curriculum Resolution via getCurriculum()
-  const activeCurriculum = getCurriculum(selectedBoard, selectedClass, selectedSubject);
-  const chaptersList = activeCurriculum?.chapters || [];
+  // Resolve Chapters List (Tavily live chapters or curriculumData)
+  const curriculumKey = `${selectedBoard}-${selectedClass}-${selectedSubject}`;
+  const baseCurriculum = getCurriculum(selectedBoard, selectedClass, selectedSubject);
+  const chaptersList = useMemo(() => {
+    if (customChaptersMap[curriculumKey] && customChaptersMap[curriculumKey].length > 0) {
+      return customChaptersMap[curriculumKey];
+    }
+    return baseCurriculum?.chapters || [];
+  }, [customChaptersMap, curriculumKey, baseCurriculum]);
+
+  const filteredChapters = useMemo(() => {
+    if (!chapterSearchQuery.trim()) return chaptersList;
+    const q = chapterSearchQuery.toLowerCase();
+    return chaptersList.filter(
+      (c) =>
+        c.title.toLowerCase().includes(q) ||
+        (c.title_as && c.title_as.toLowerCase().includes(q)) ||
+        (c.topics && c.topics.some((t) => t.toLowerCase().includes(q)))
+    );
+  }, [chaptersList, chapterSearchQuery]);
+
   const currentChapter = chaptersList[selectedChapterIndex] || chaptersList[0] || null;
 
   // Socratic Tutor Chat State
@@ -110,7 +174,7 @@ export default function AISchoolPage() {
     {
       id: 'welcome',
       sender: 'ai',
-      text: `Hello and Welcome to **VidyAI Smart Classroom**! 🎓\n\nI am your interactive AI study companion for **${selectedBoard} Class ${selectedClass} ${selectedSubject}**.\n\nActive Chapter: **${currentChapter?.title || 'General'}**.\n\nAsk me any concept, formula, numerical, or attach an image to get step-by-step guidance!`,
+      text: `Hello and Welcome to **VidyAI Smart Classroom**! 🎓\n\nI am your interactive AI study companion for **${selectedBoard} Class ${selectedClass} ${selectedSubject}**.\n\nActive Chapter: **${currentChapter?.title || 'General'}**.\n\nAsk me any concept, formula derivation, numerical, or click **Visual Learning** below any answer to generate interactive SmartBoard visuals and teacher presentation slides!`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
   ]);
@@ -120,21 +184,20 @@ export default function AISchoolPage() {
   const chatStreamRef = useRef(null);
   const chatFileInputRef = useRef(null);
 
-  // Multimodal Image / Vision Solver State (gemini-3.1-flash-lite-image)
+  // Multimodal Image / Vision Solver State
   const [visionImage, setVisionImage] = useState(null);
   const [visionImageBase64, setVisionImageBase64] = useState(null);
   const [visionPrompt, setVisionPrompt] = useState('Transcribe and solve this textbook question step-by-step with formulas and clear concept reasoning.');
   const [visionResult, setVisionResult] = useState(null);
-  const [visionThinkingTrace, setVisionThinkingTrace] = useState(null);
   const [visionLoading, setVisionLoading] = useState(false);
   const visionFileInputRef = useRef(null);
 
-  // Live Multilingual Translate State (gemini-3.5-live-translate-preview)
+  // Live Multilingual Translate State (Sarvam AI + Gemini 3.5 Live)
   const [transSourceLang, setTransSourceLang] = useState('en');
   const [transTargetLang, setTransTargetLang] = useState('as');
   const [textToTranslate, setTextToTranslate] = useState('Newton\'s First Law of Motion states that an object remains at rest or in uniform motion unless acted upon by an unbalanced external force. In Assamese, inertia is termed as জড়তা (Jarata).');
   const [translatedResult, setTranslatedResult] = useState(null);
-  const [transGlossary, setTransGlossary] = useState([]);
+  const [translationEngine, setTranslationEngine] = useState('Sarvam AI Neural Translation (India)');
   const [transLoading, setTransLoading] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
@@ -145,20 +208,8 @@ export default function AISchoolPage() {
   const [isQuizSubmitted, setIsQuizSubmitted] = useState(false);
   const [quizScore, setQuizScore] = useState(0);
 
-  // Interactive Canvas Studio State (SmartBoard / Slides / PDF Worksheet)
-  const [canvasContent, setCanvasContent] = useState('');
-  const [canvasStudioMode, setCanvasStudioMode] = useState('smartboard'); // 'smartboard' | 'slides' | 'pdf'
-  const [rightPanelTab, setRightPanelTab] = useState('studio'); // 'studio' | 'inspector'
-
-  const openInCanvasStudio = (text, mode = 'smartboard') => {
-    if (text) setCanvasContent(text);
-    setCanvasStudioMode(mode);
-    setRightPanelTab('studio');
-    setIsRightCanvasOpen(true);
-  };
-
   // Skill Gap State
-  const [weaknessInput, setWeaknessInput] = useState('Chemical reaction balancing, redox equations, and word problems in quadratic equations.');
+  const [weaknessInput, setWeaknessInput] = useState('Balancing chemical redox equations, and quadratic formula word problems.');
   const [targetScoreInput, setTargetScoreInput] = useState('90%+ in Board Exams');
   const [gapPlanResult, setGapPlanResult] = useState(null);
   const [gapLoading, setGapLoading] = useState(false);
@@ -174,73 +225,239 @@ export default function AISchoolPage() {
   const [teacherResult, setTeacherResult] = useState(null);
   const [teacherLoading, setTeacherLoading] = useState(false);
 
-  // Keep index within bounds
+  // Keep selected index valid
   useEffect(() => {
     if (selectedChapterIndex >= chaptersList.length && chaptersList.length > 0) {
       setSelectedChapterIndex(0);
     }
   }, [chaptersList.length, selectedChapterIndex]);
 
-  // Update initial welcome cleanly when curriculum changes without scroll jump
+  // Save chat history to localStorage
   useEffect(() => {
-    if (chatMessages.length <= 1) {
-      setChatMessages([
-        {
-          id: 'welcome',
-          sender: 'ai',
-          text: `Welcome to **VidyAI Smart Classroom**! 🎓\n\nActive Syllabus: **${selectedBoard} Class ${selectedClass} ${selectedSubject}** → *${currentChapter?.title || 'General'}*.\n\nAsk me any concept, formula, numerical, or click a topic to get started!`,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    if (chatMessages.length > 1) {
+      setChatSessions((prev) => {
+        const title = chatMessages.find((m) => m.sender === 'user')?.text?.slice(0, 35) || `${selectedSubject} Session`;
+        const updatedSession = {
+          id: currentSessionId,
+          title,
+          board: selectedBoard,
+          classLevel: selectedClass,
+          subject: selectedSubject,
+          chapterTitle: currentChapter?.title || selectedSubject,
+          messages: chatMessages,
+          plannerData: plannerData,
+          updatedAt: new Date().toISOString()
+        };
+        const filtered = prev.filter((s) => s.id !== currentSessionId);
+        const nextSessions = [updatedSession, ...filtered].slice(0, 25);
+        try {
+          localStorage.setItem('vidyai_chat_history', JSON.stringify(nextSessions));
+        } catch (e) {
+          console.warn('Storage quota error', e);
         }
-      ]);
+        return nextSessions;
+      });
     }
-  }, [selectedBoard, selectedClass, selectedSubject, selectedChapterIndex]);
+  }, [chatMessages, plannerData, currentSessionId, selectedBoard, selectedClass, selectedSubject, currentChapter]);
 
-  // Scroll chat stream internally ONLY
+  // Scroll chat internally
   const scrollChatToBottom = () => {
     if (chatStreamRef.current) {
       chatStreamRef.current.scrollTop = chatStreamRef.current.scrollHeight;
     }
   };
 
-  const handleSaveApiKey = (key) => {
-    setApiKey(key);
-    localStorage.setItem('vidyai_gemini_key', key);
-    setShowSettingsModal(false);
-  };
-
-  const handleCopyText = (text, id) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
-  };
-
   // --- ACTIONS ---
 
-  // Handle Image Upload for Chat
-  const handleChatImageSelect = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const base64String = event.target.result.split(',')[1];
-      setChatImage({
-        name: file.name,
-        type: file.type,
-        data: base64String,
-        preview: event.target.result
-      });
-      setVisionImage({
-        name: file.name,
-        type: file.type,
-        preview: event.target.result
-      });
-      setVisionImageBase64(base64String);
-      setIsRightCanvasOpen(true);
-    };
-    reader.readAsDataURL(file);
+  // 1. New Chat Session
+  const handleNewChat = () => {
+    const newId = Date.now().toString();
+    setCurrentSessionId(newId);
+    setChatMessages([
+      {
+        id: 'welcome-' + newId,
+        sender: 'ai',
+        text: `Started a new study session for **${selectedBoard} Class ${selectedClass} ${selectedSubject}**!\n\nActive Chapter: **${currentChapter?.title || 'General'}**.\n\nAsk any question or click a topic chip below to get started.`,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      }
+    ]);
+    setPlannerData(null);
+    setCanvasContent('');
+    setActiveMode('tutor');
   };
 
-  // Socratic Tutor Send Message
+  // 2. Select Past Chat Session
+  const handleSelectSession = (session) => {
+    setCurrentSessionId(session.id);
+    setSelectedBoard(session.board || 'CBSE');
+    setSelectedClass(session.classLevel || '10');
+    setSelectedSubject(session.subject || 'Science');
+    setChatMessages(session.messages || []);
+    if (session.plannerData) {
+      setPlannerData(session.plannerData);
+    }
+    setActiveMode('tutor');
+  };
+
+  // 3. Delete Session
+  const handleDeleteSession = (sessionId, e) => {
+    e.stopPropagation();
+    setChatSessions((prev) => {
+      const filtered = prev.filter((s) => s.id !== sessionId);
+      try {
+        localStorage.setItem('vidyai_chat_history', JSON.stringify(filtered));
+      } catch {}
+      return filtered;
+    });
+    if (currentSessionId === sessionId) {
+      handleNewChat();
+    }
+  };
+
+  // 4a. Live Tavily Education Board Discovery
+  const handleSearchBoardsTavily = async (customQ = null) => {
+    const queryToUse = customQ !== null ? customQ : (boardDiscoveryQuery || 'recognized school education boards in India state and central CBSE ICSE 2026');
+    setIsSearchingBoards(true);
+    try {
+      const res = await searchBoardsWithTavily({
+        query: queryToUse,
+        apiKey: apiKey || null
+      });
+      if (res && res.boards && res.boards.length > 0) {
+        setAllBoardsList((prev) => {
+          const existingIds = new Set(prev.map((b) => b.id));
+          const newBoards = res.boards.filter((b) => !existingIds.has(b.id));
+          return [...prev, ...newBoards];
+        });
+      }
+    } catch (err) {
+      console.error('Board search error:', err);
+    } finally {
+      setIsSearchingBoards(false);
+    }
+  };
+
+  // 4b. Sync Chapters with Tavily Live Search
+  const handleSyncTavilySyllabus = async (boardOverride = null, classOverride = null, subjOverride = null) => {
+    const board = boardOverride || selectedBoard;
+    const classLevel = classOverride || selectedClass;
+    const subject = subjOverride || selectedSubject;
+    const key = `${board}-${classLevel}-${subject}`;
+
+    setIsSyncingTavily(true);
+    setTavilyStatusMessage(`Searching Tavily for official ${board} Class ${classLevel} ${subject} syllabus 2026...`);
+
+    try {
+      const res = await searchChaptersWithTavily({
+        board,
+        classLevel,
+        subject,
+        apiKey: apiKey || null
+      });
+
+      if (res && res.chapters && res.chapters.length > 0) {
+        setCustomChaptersMap((prev) => ({
+          ...prev,
+          [key]: res.chapters
+        }));
+        setSelectedChapterIndex(0);
+        setTavilyStatusMessage(`✅ Loaded ${res.chapters.length} official chapters via ${res.source || 'Tavily Search'}!`);
+      } else {
+        setTavilyStatusMessage('Standard curriculum loaded.');
+      }
+    } catch (err) {
+      console.error(err);
+      setTavilyStatusMessage(`Tavily search notice: ${err.message}`);
+    } finally {
+      setIsSyncingTavily(false);
+      setTimeout(() => setTavilyStatusMessage(null), 4000);
+    }
+  };
+
+  // Auto-load chapters when Board, Class, or Subject is changed by the user
+  useEffect(() => {
+    setSelectedChapterIndex(0);
+    const key = `${selectedBoard}-${selectedClass}-${selectedSubject}`;
+    // If not already in customChaptersMap and base curriculum is fallback, load via Tavily
+    if (!customChaptersMap[key]) {
+      handleSyncTavilySyllabus(selectedBoard, selectedClass, selectedSubject);
+    }
+  }, [selectedBoard, selectedClass, selectedSubject]);
+
+  // 5. Trigger Visual Learning Planner
+  const handleTriggerVisualLearning = async (rawText, conceptTitle) => {
+    setIsPlanningVisual(true);
+    setIsRightCanvasOpen(true);
+    setIsStudioMaximized(true);
+    setCanvasStudioMode('smartboard');
+
+    const concept = conceptTitle || currentChapter?.title || selectedSubject;
+
+    try {
+      const plan = await planVisualLearning({
+        concept,
+        curriculumContext: {
+          board: selectedBoard,
+          classLevel: selectedClass,
+          subject: selectedSubject,
+          chapter: currentChapter
+        },
+        rawResponse: rawText,
+        language: selectedLanguage,
+        apiKey: apiKey || null
+      });
+
+      setPlannerData(plan);
+      setCanvasContent(rawText);
+    } catch (err) {
+      console.error('Visual planner error:', err);
+      setCanvasContent(rawText);
+    } finally {
+      setIsPlanningVisual(false);
+    }
+  };
+
+  // 5B. Prepare Smart Classroom for a Chapter / Topic (Tavily Syllabus + 3-12 Adaptive Slides)
+  const handlePrepareSmartClassroom = async (topic = null, targetChapter = null) => {
+    const ch = targetChapter || currentChapter;
+    const chosenTopic = topic || ch?.topics?.[0] || ch?.title || selectedSubject;
+    setSelectedTopic(chosenTopic);
+    setIsPreparingClassroom(true);
+    setIsRightCanvasOpen(true);
+    setIsStudioMaximized(true); // Remove chat interface and maximize visual studio side-by-side with left panel
+    setCanvasWidthMode('wide');
+    setCanvasStudioMode('slides');
+
+    try {
+      const res = await prepareSmartClassroom({
+        curriculumContext: {
+          board: selectedBoard,
+          classLevel: selectedClass,
+          subject: selectedSubject,
+          chapter: ch
+        },
+        chapter: ch,
+        selectedTopic: chosenTopic,
+        language: selectedLanguage,
+        slideLimit: 12,
+        apiKey: apiKey || null
+      });
+
+      if (res && res.plannerData) {
+        setPlannerData(res.plannerData);
+        setCanvasContent(res.pdfMaterial || res.markdownNote || '');
+      } else if (res) {
+        setPlannerData(res);
+        setCanvasContent(res.pdfMaterial || '');
+      }
+    } catch (err) {
+      console.error('Smart Classroom preparation error:', err);
+    } finally {
+      setIsPreparingClassroom(false);
+    }
+  };
+
+  // 6. Handle Chat Send Message
   const handleSendMessage = async (textToSend = userInput) => {
     const query = textToSend.trim();
     if ((!query && !chatImage) || isAiLoading) return;
@@ -248,7 +465,7 @@ export default function AISchoolPage() {
     const userMsg = {
       id: Date.now().toString(),
       sender: 'user',
-      text: query || 'Explain the attached question/diagram step-by-step.',
+      text: query || 'Explain the attached textbook diagram step-by-step.',
       imagePreview: chatImage?.preview,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
@@ -265,7 +482,6 @@ export default function AISchoolPage() {
     try {
       let response;
       if (imageToProcess) {
-        setIsRightCanvasOpen(true);
         response = await analyzeImageWithGemini({
           base64Data: imageToProcess.data,
           mimeType: imageToProcess.type,
@@ -278,18 +494,6 @@ export default function AISchoolPage() {
           },
           language: selectedLanguage,
           apiKey: apiKey || null
-        });
-
-        setVisionThinkingTrace({
-          imageName: imageToProcess.name,
-          ocrText: 'Transcribed from snapshot: ' + (query || 'Diagram & Question'),
-          concept: currentChapter?.title || selectedSubject,
-          steps: [
-            '1. Visual Perceiver: Analyzed visual diagrams & mathematical notations with Gemini 3.1 Flash-Lite Image.',
-            `2. Syllabus Grounder: Verified with ${selectedBoard} Class ${selectedClass} curriculum standards.`,
-            '3. Socratic Solver: Derived step-by-step pedagogical solution with SI units.'
-          ],
-          solution: response.text
         });
       } else {
         response = await askSocraticTutor({
@@ -317,8 +521,6 @@ export default function AISchoolPage() {
         grounded: true
       });
 
-      setCanvasContent(response.text);
-
       const aiMsg = {
         id: (Date.now() + 1).toString(),
         sender: 'ai',
@@ -328,7 +530,12 @@ export default function AISchoolPage() {
       };
 
       setChatMessages((prev) => [...prev, aiMsg]);
+      setCanvasContent(response.text);
       setTimeout(scrollChatToBottom, 80);
+
+      if (liveAutoVisualSync) {
+        handleTriggerVisualLearning(response.text, query);
+      }
     } catch (err) {
       console.error(err);
       setChatMessages((prev) => [
@@ -336,7 +543,7 @@ export default function AISchoolPage() {
         {
           id: (Date.now() + 1).toString(),
           sender: 'ai',
-          text: `⚠️ **VidyAI Notice**: ${err.message}\n\nPlease check your network connection or verify API key in settings.`,
+          text: `⚠️ **VidyAI Notice**: ${err.message}\n\nPlease verify your network or API keys.`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
@@ -346,78 +553,10 @@ export default function AISchoolPage() {
     }
   };
 
-  // Vision Solver Actions
-  const handleVisionImageUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const base64String = event.target.result.split(',')[1];
-      setVisionImage({
-        name: file.name,
-        type: file.type,
-        preview: event.target.result
-      });
-      setVisionImageBase64(base64String);
-      setIsRightCanvasOpen(true);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleAnalyzeVisionImage = async () => {
-    if (!visionImageBase64 || visionLoading) return;
-    setVisionLoading(true);
-    setIsRightCanvasOpen(true);
-    const startTime = performance.now();
-
-    try {
-      const res = await analyzeImageWithGemini({
-        base64Data: visionImageBase64,
-        mimeType: visionImage?.type || 'image/jpeg',
-        promptText: visionPrompt,
-        curriculumContext: {
-          board: selectedBoard,
-          classLevel: selectedClass,
-          subject: selectedSubject,
-          chapter: currentChapter
-        },
-        language: selectedLanguage,
-        apiKey: apiKey || null
-      });
-
-      const elapsed = Math.round(performance.now() - startTime);
-      setTelemetry((prev) => ({
-        ...prev,
-        model: 'gemini-3.1-flash-lite-image',
-        latencyMs: elapsed
-      }));
-
-      setVisionResult(res.text);
-
-      setVisionThinkingTrace({
-        imageName: visionImage?.name || 'Snapshot',
-        ocrText: 'Extracted formula & textbook diagram items',
-        concept: currentChapter?.title || selectedSubject,
-        steps: [
-          'Visual Feature Detection: Identified circuit components / geometry elements / reaction arrows.',
-          `Curriculum Grounding: Matched syllabus standard (${selectedBoard} Class ${selectedClass}).`,
-          'Logical Inference: Generated step-by-step mathematical reasoning.'
-        ],
-        solution: res.text
-      });
-    } catch (err) {
-      console.error(err);
-      setVisionResult(`Error analyzing image: ${err.message}`);
-    } finally {
-      setVisionLoading(false);
-    }
-  };
-
-  // Live Multilingual Translate Actions
+  // 7. Live Multilingual Translation with Sarvam AI & Gemini Fallback
   const handleLiveTranslate = async () => {
     if (!textToTranslate.trim() || transLoading) return;
     setTransLoading(true);
-    setIsRightCanvasOpen(true);
     const startTime = performance.now();
 
     try {
@@ -432,26 +571,24 @@ export default function AISchoolPage() {
       const elapsed = Math.round(performance.now() - startTime);
       setTelemetry((prev) => ({
         ...prev,
-        model: 'gemini-3.5-live-translate-preview',
+        model: res.engine || 'Sarvam AI / Gemini 3.5 Live',
         latencyMs: elapsed
       }));
 
       setTranslatedResult(res.text);
-
-      const glossaries = [
-        { term: 'Force', trans: 'বল (Bol)', desc: 'Push or pull causing acceleration' },
-        { term: 'Inertia', trans: 'জড়তা (Jarata)', desc: 'Resistance to change in motion' },
-        { term: 'Reflection', trans: 'প্ৰতিফলন (Protifolon)', desc: 'Bouncing back of light rays' },
-        { term: 'Refraction', trans: 'প্ৰতিসৰণ (Protisoron)', desc: 'Bending of light across media' },
-        { term: 'Photosynthesis', trans: 'সালোক সংশ্লেষণ (Salok Sangshleshon)', desc: 'Food synthesis in green plants using sunlight' },
-      ];
-      setTransGlossary(glossaries);
+      setTranslationEngine(res.engine || 'Sarvam AI Neural Translation (India)');
     } catch (err) {
       console.error(err);
       setTranslatedResult(`Error during translation: ${err.message}`);
     } finally {
       setTransLoading(false);
     }
+  };
+
+  const handleCopyText = (text, id) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
   };
 
   const handleTextToSpeech = (text) => {
@@ -469,16 +606,14 @@ export default function AISchoolPage() {
     window.speechSynthesis.speak(utterance);
   };
 
-  // Generate Quiz
+  // 8. Quiz Actions
   const handleGenerateQuiz = async () => {
     setQuizLoading(true);
     setUserAnswers({});
     setIsQuizSubmitted(false);
     setQuizScore(0);
-    setIsRightCanvasOpen(true);
 
     const startTime = performance.now();
-
     try {
       const res = await generateCurriculumQuiz({
         curriculumContext: {
@@ -492,14 +627,12 @@ export default function AISchoolPage() {
         language: selectedLanguage,
         apiKey: apiKey || null
       });
-
       const elapsed = Math.round(performance.now() - startTime);
       setTelemetry((prev) => ({
         ...prev,
         model: res.modelUsed || selectedModel,
         latencyMs: elapsed
       }));
-
       setQuizData(res);
     } catch (err) {
       console.error(err);
@@ -510,128 +643,58 @@ export default function AISchoolPage() {
 
   const handleSelectAnswer = (qIndex, optIndex) => {
     if (isQuizSubmitted) return;
-    setUserAnswers((prev) => ({
-      ...prev,
-      [qIndex]: optIndex
-    }));
+    setUserAnswers((prev) => ({ ...prev, [qIndex]: optIndex }));
   };
 
   const handleSubmitQuiz = () => {
     if (!quizData?.questions) return;
     let score = 0;
     quizData.questions.forEach((q, idx) => {
-      if (userAnswers[idx] === q.correctAnswerIndex) {
-        score += 1;
-      }
+      if (userAnswers[idx] === q.correctAnswerIndex) score += 1;
     });
     setQuizScore(score);
     setIsQuizSubmitted(true);
-    setIsRightCanvasOpen(true);
   };
 
-  // Skill Gap Analysis
-  const handleAnalyzeGap = async () => {
-    if (!weaknessInput.trim() || gapLoading) return;
-    setGapLoading(true);
-    setIsRightCanvasOpen(true);
+  // 9. Vision Image Solver
+  const handleVisionImageUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const base64String = event.target.result.split(',')[1];
+      setVisionImage({ name: file.name, type: file.type, preview: event.target.result });
+      setVisionImageBase64(base64String);
+    };
+    reader.readAsDataURL(file);
+  };
 
+  const handleAnalyzeVisionImage = async () => {
+    if (!visionImageBase64 || visionLoading) return;
+    setVisionLoading(true);
     const startTime = performance.now();
     try {
-      const res = await analyzeSkillGap({
+      const res = await analyzeImageWithGemini({
+        base64Data: visionImageBase64,
+        mimeType: visionImage?.type || 'image/jpeg',
+        promptText: visionPrompt,
         curriculumContext: {
           board: selectedBoard,
           classLevel: selectedClass,
-          subject: selectedSubject
-        },
-        weaknesses: weaknessInput,
-        targetScore: targetScoreInput,
-        language: selectedLanguage,
-        apiKey: apiKey || null
-      });
-
-      const elapsed = Math.round(performance.now() - startTime);
-      setTelemetry((prev) => ({
-        ...prev,
-        model: res.modelUsed || selectedModel,
-        latencyMs: elapsed
-      }));
-
-      setGapPlanResult(res.text);
-    } catch (err) {
-      console.error(err);
-      setGapPlanResult(`Error generating study plan: ${err.message}`);
-    } finally {
-      setGapLoading(false);
-    }
-  };
-
-  // Homework Solver
-  const handleSolveHomework = async () => {
-    if (!homeworkProblem.trim() || hwLoading) return;
-    setHwLoading(true);
-    setIsRightCanvasOpen(true);
-
-    const startTime = performance.now();
-    try {
-      const res = await solveHomeworkStep({
-        problemStatement: homeworkProblem,
-        curriculumContext: {
-          board: selectedBoard,
-          classLevel: selectedClass,
-          subject: selectedSubject
+          subject: selectedSubject,
+          chapter: currentChapter
         },
         language: selectedLanguage,
         apiKey: apiKey || null
       });
-
       const elapsed = Math.round(performance.now() - startTime);
-      setTelemetry((prev) => ({
-        ...prev,
-        model: res.modelUsed || selectedModel,
-        latencyMs: elapsed
-      }));
-
-      setHomeworkResult(res.text);
+      setTelemetry((prev) => ({ ...prev, model: 'gemini-3.1-flash-lite-image', latencyMs: elapsed }));
+      setVisionResult(res.text);
     } catch (err) {
       console.error(err);
-      setHomeworkResult(`Error providing homework assistance: ${err.message}`);
+      setVisionResult(`Error analyzing image: ${err.message}`);
     } finally {
-      setHwLoading(false);
-    }
-  };
-
-  // Teacher Studio Generator
-  const handleGenerateTeacherContent = async () => {
-    setTeacherLoading(true);
-    setIsRightCanvasOpen(true);
-    const startTime = performance.now();
-    try {
-      const res = await generateTeacherStudioContent({
-        taskType: teacherTaskType,
-        curriculumContext: {
-          board: selectedBoard,
-          classLevel: selectedClass,
-          subject: selectedSubject
-        },
-        chapter: currentChapter,
-        customInstructions: teacherInstructions,
-        language: selectedLanguage,
-        apiKey: apiKey || null
-      });
-
-      const elapsed = Math.round(performance.now() - startTime);
-      setTelemetry((prev) => ({
-        ...prev,
-        model: res.modelUsed || selectedModel,
-        latencyMs: elapsed
-      }));
-
-      setTeacherResult(res.text);
-    } catch (err) {
-      console.error(err);
-      setTeacherResult(`Error generating teacher content: ${err.message}`);
-    } finally {
-      setTeacherLoading(false);
+      setVisionLoading(false);
     }
   };
 
@@ -641,33 +704,44 @@ export default function AISchoolPage() {
       {/* ================= 1. TOP COMMAND HEADER ================= */}
       <header className="stitch-top-header">
         <div className="stitch-brand-cluster">
-          {/* Left Panel Expand/Collapse Trigger */}
           <button
             type="button"
             onClick={() => setIsLeftPanelOpen(!isLeftPanelOpen)}
             className={`stitch-tool-btn ${!isLeftPanelOpen ? 'active-toggle' : ''}`}
-            title={isLeftPanelOpen ? 'Collapse Left Syllabus Panel' : 'Expand Left Syllabus Panel'}
+            title={isLeftPanelOpen ? 'Collapse Left Sidebar' : 'Expand Left Sidebar'}
           >
             {isLeftPanelOpen ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
-            <span>Syllabus</span>
+            <span>Sidebar</span>
           </button>
 
           <div className="stitch-brand-logo">
-            <GraduationCap size={20} />
+            <GraduationCap size={18} />
           </div>
           <div className="stitch-brand-meta">
             <div className="stitch-brand-row">
               <span className="stitch-title">VidyAI</span>
-              <span className="stitch-tag-badge">Smart Classroom</span>
+              <span className="stitch-tag-badge">AI Learning Platform</span>
             </div>
             <div className="stitch-breadcrumb-text">
-              <span>{selectedBoard}</span> › <span>Class {selectedClass}</span> › <span>{selectedSubject}</span> › <strong>Ch {currentChapter?.number}: {currentChapter?.title}</strong>
+              <span>{selectedBoard}</span> › <span>Class {selectedClass}</span> › <span>{selectedSubject}</span> › <strong>Ch {currentChapter?.number || 1}: {currentChapter?.title || 'Fundamentals'}</strong>
             </div>
           </div>
         </div>
 
         {/* Header Tools */}
         <div className="stitch-header-tools">
+          {/* Quick Syllabus Switcher Button */}
+          <button
+            type="button"
+            onClick={() => setShowFilterModal(true)}
+            className="stitch-tool-btn filter-pill"
+            title="Change Board, Class, or Subject"
+          >
+            <Sliders size={13} />
+            <span>{selectedBoard} • Cl {selectedClass} • {selectedSubject}</span>
+            <ChevronDown size={12} />
+          </button>
+
           {/* Language Selector */}
           <div className="stitch-lang-picker">
             <Globe size={14} style={{ color: 'var(--stitch-primary)' }} />
@@ -685,27 +759,26 @@ export default function AISchoolPage() {
             </select>
           </div>
 
-          {/* Model Engine Badge */}
+          {/* Model Settings Button */}
           <button
             type="button"
             onClick={() => setShowSettingsModal(true)}
             className="stitch-tool-btn primary-pill"
-            title="Configure Gemini Models"
+            title="Configure AI Models & Keys"
           >
             <BrainCircuit size={14} />
-            <span>Gemini 3.7 & 3.1</span>
-            <Sliders size={12} />
+            <span>Gemini & Sarvam</span>
           </button>
 
-          {/* Right Canvas Toggle */}
+          {/* Right Canvas Studio Toggle */}
           <button
             type="button"
             onClick={() => setIsRightCanvasOpen(!isRightCanvasOpen)}
             className={`stitch-tool-btn ${isRightCanvasOpen ? 'active-toggle' : ''}`}
-            title={isRightCanvasOpen ? 'Hide Studio Canvas' : 'Show Studio Canvas'}
+            title={isRightCanvasOpen ? 'Hide Studio Canvas' : 'Open Visual Studio'}
           >
             {isRightCanvasOpen ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />}
-            <span>{isRightCanvasOpen ? 'Canvas' : 'Studio'}</span>
+            <span>{isRightCanvasOpen ? 'Close Studio' : '🎨 Visual Studio'}</span>
           </button>
         </div>
       </header>
@@ -714,8 +787,11 @@ export default function AISchoolPage() {
       <nav className="stitch-segmented-ribbon" role="tablist">
         <button
           type="button"
-          onClick={() => setActiveMode('tutor')}
-          className={`stitch-tab-btn ${activeMode === 'tutor' ? 'active' : ''}`}
+          onClick={() => {
+            setActiveMode('tutor');
+            setIsStudioMaximized(false);
+          }}
+          className={`stitch-tab-btn ${activeMode === 'tutor' && !isStudioMaximized ? 'active' : ''}`}
         >
           <BrainCircuit size={15} />
           <span>Socratic AI Tutor</span>
@@ -724,10 +800,36 @@ export default function AISchoolPage() {
         <button
           type="button"
           onClick={() => {
-            setActiveMode('image');
+            setIsStudioMaximized(true);
             setIsRightCanvasOpen(true);
           }}
-          className={`stitch-tab-btn ${activeMode === 'image' ? 'active' : ''}`}
+          className={`stitch-tab-btn ${isStudioMaximized ? 'active' : ''}`}
+          style={{
+            background: isStudioMaximized ? 'linear-gradient(135deg, #4f46e5, #06b6d4)' : undefined,
+            color: isStudioMaximized ? '#ffffff' : undefined,
+            fontWeight: isStudioMaximized ? 700 : undefined
+          }}
+        >
+          <Tv size={15} />
+          <span>Visual Studio (SmartBoard)</span>
+          <span
+            className="stitch-tab-tag"
+            style={{
+              background: isStudioMaximized ? 'rgba(255,255,255,0.25)' : undefined,
+              color: isStudioMaximized ? '#ffffff' : undefined
+            }}
+          >
+            Maximized
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveMode('image');
+            setIsStudioMaximized(false);
+          }}
+          className={`stitch-tab-btn ${activeMode === 'image' && !isStudioMaximized ? 'active' : ''}`}
         >
           <Camera size={15} />
           <span>Snap & Solve</span>
@@ -738,23 +840,23 @@ export default function AISchoolPage() {
           type="button"
           onClick={() => {
             setActiveMode('translate');
-            setIsRightCanvasOpen(true);
+            setIsStudioMaximized(false);
           }}
-          className={`stitch-tab-btn ${activeMode === 'translate' ? 'active' : ''}`}
+          className={`stitch-tab-btn ${activeMode === 'translate' && !isStudioMaximized ? 'active' : ''}`}
         >
           <Languages size={15} />
           <span>Live Translator</span>
-          <span className="stitch-tab-tag">3.5 Live</span>
+          <span className="stitch-tab-tag">Sarvam AI + Gemini</span>
         </button>
 
         <button
           type="button"
           onClick={() => {
             setActiveMode('quiz');
-            setIsRightCanvasOpen(true);
+            setIsStudioMaximized(false);
             if (!quizData && !quizLoading) handleGenerateQuiz();
           }}
-          className={`stitch-tab-btn ${activeMode === 'quiz' ? 'active' : ''}`}
+          className={`stitch-tab-btn ${activeMode === 'quiz' && !isStudioMaximized ? 'active' : ''}`}
         >
           <HelpCircle size={15} />
           <span>Practice Quiz</span>
@@ -764,9 +866,9 @@ export default function AISchoolPage() {
           type="button"
           onClick={() => {
             setActiveMode('gap');
-            setIsRightCanvasOpen(true);
+            setIsStudioMaximized(false);
           }}
-          className={`stitch-tab-btn ${activeMode === 'gap' ? 'active' : ''}`}
+          className={`stitch-tab-btn ${activeMode === 'gap' && !isStudioMaximized ? 'active' : ''}`}
         >
           <TrendingUp size={15} />
           <span>Study Roadmap</span>
@@ -776,9 +878,9 @@ export default function AISchoolPage() {
           type="button"
           onClick={() => {
             setActiveMode('homework');
-            setIsRightCanvasOpen(true);
+            setIsStudioMaximized(false);
           }}
-          className={`stitch-tab-btn ${activeMode === 'homework' ? 'active' : ''}`}
+          className={`stitch-tab-btn ${activeMode === 'homework' && !isStudioMaximized ? 'active' : ''}`}
         >
           <Flame size={15} />
           <span>Homework Help</span>
@@ -788,197 +890,327 @@ export default function AISchoolPage() {
           type="button"
           onClick={() => {
             setActiveMode('teacher');
-            setIsRightCanvasOpen(true);
+            setIsStudioMaximized(false);
           }}
-          className={`stitch-tab-btn ${activeMode === 'teacher' ? 'active' : ''}`}
+          className={`stitch-tab-btn ${activeMode === 'teacher' && !isStudioMaximized ? 'active' : ''}`}
         >
           <Layers size={15} />
           <span>Teacher Studio</span>
         </button>
       </nav>
 
-      {/* ================= 3. MAIN 3-PANEL GRID ================= */}
-      <div className={`stitch-main-grid ${isLeftPanelOpen ? 'left-open' : 'left-closed'} ${isRightCanvasOpen ? 'canvas-open' : 'canvas-closed'}`}>
+      {/* ================= 3. MAIN 3-PANEL GRID (CHATGPT STYLE) ================= */}
+      <div className={`stitch-main-grid ${isLeftPanelOpen ? 'left-open' : 'left-closed'} ${isRightCanvasOpen ? 'canvas-open' : 'canvas-closed'} ${isStudioMaximized ? 'studio-maximized' : ''} width-${canvasWidthMode}`}>
         
-        {/* ================= LEFT PANEL: SYLLABUS NAVIGATOR (EXPANDABLE & MINIMIZABLE) ================= */}
+        {/* ================= LEFT SIDEBAR: CHATGPT STYLE CHAT HISTORY & CHAPTER NAVIGATOR ================= */}
         {isLeftPanelOpen && (
-          <aside className="stitch-left-panel" aria-label="Syllabus Navigation">
+          <aside className="stitch-left-panel" aria-label="ChatGPT Style Navigation">
             <div className="stitch-left-scroll">
               
-              {/* Panel Top Title with Collapse Action */}
-              <div className="stitch-panel-top-row">
-                <div className="stitch-panel-heading">
-                  <BookMarked size={15} style={{ color: 'var(--stitch-primary)' }} />
-                  <span>Syllabus Navigator</span>
-                </div>
+              {/* + New Chat Action Button */}
+              <button
+                type="button"
+                onClick={handleNewChat}
+                className="stitch-new-chat-btn"
+                title="Start a Fresh Chat Session"
+              >
+                <Plus size={16} />
+                <span>New Study Session</span>
+              </button>
+
+              {/* Sidebar Mode Tabs: Chapters vs Chat History */}
+              <div className="stitch-sidebar-tab-pills">
                 <button
                   type="button"
-                  onClick={() => setIsLeftPanelOpen(false)}
-                  className="stitch-icon-toggle-btn"
-                  title="Collapse Left Panel"
+                  onClick={() => setActiveSidebarTab('chapters')}
+                  className={`stitch-side-tab ${activeSidebarTab === 'chapters' ? 'active' : ''}`}
                 >
-                  <PanelLeftClose size={15} />
+                  <BookMarked size={13} />
+                  <span>Chapters ({chaptersList.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveSidebarTab('history')}
+                  className={`stitch-side-tab ${activeSidebarTab === 'history' ? 'active' : ''}`}
+                >
+                  <MessageSquare size={13} />
+                  <span>History ({chatSessions.length})</span>
                 </button>
               </div>
 
-              {/* Minimizable / Collapsible Class & Grade Filter Card */}
-              {!isFilterExpanded ? (
-                <div
-                  className="stitch-filter-compact-box"
-                  onClick={() => setIsFilterExpanded(true)}
-                  title="Click to change Board, Class or Subject"
-                >
-                  <div className="stitch-filter-summary-text">
-                    <span className="stitch-section-title" style={{ margin: 0 }}>Active Filters</span>
-                    <div className="stitch-filter-active-pills">
-                      <span className="stitch-mini-tag">{selectedBoard}</span>
-                      <span className="stitch-mini-tag">Class {selectedClass}</span>
-                      <span className="stitch-mini-tag">{selectedSubject}</span>
+              {/* SECTION A: CHAPTERS & TAVILY SEARCH EXPLORER */}
+              {activeSidebarTab === 'chapters' && (
+                <div className="stitch-chapters-wrapper">
+                  
+                  {/* Interactive Curriculum Switcher Card */}
+                  <div className="stitch-curriculum-card">
+                    <div className="stitch-curriculum-card-header">
+                      <span className="stitch-curriculum-title">
+                        <Sliders size={12} /> Curriculum & Board
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowBoardDiscoveryModal(true);
+                          if (allBoardsList.length <= BOARDS.length) {
+                            handleSearchBoardsTavily('');
+                          }
+                        }}
+                        className="stitch-curriculum-discover-btn"
+                        title="Search all national and state boards via Tavily"
+                      >
+                        <Search size={10} />
+                        <span>Discover Boards</span>
+                      </button>
                     </div>
-                  </div>
-                  <div className="stitch-filter-edit-hint">
-                    <Sliders size={13} />
-                    <span>Change</span>
-                    <ChevronDown size={14} />
-                  </div>
-                </div>
-              ) : (
-                /* Expanded Filter Accordion */
-                <div className="stitch-filter-accordion">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span className="stitch-section-title" style={{ color: 'var(--stitch-primary)' }}>Configure Grade & Filters</span>
-                    <button
-                      type="button"
-                      onClick={() => setIsFilterExpanded(false)}
-                      className="stitch-icon-toggle-btn"
-                      title="Minimize Filters"
-                    >
-                      <ChevronUp size={15} />
-                    </button>
-                  </div>
 
-                  {/* 1. Education Board */}
-                  <div className="stitch-section-block">
-                    <span className="stitch-section-title">1. Board</span>
-                    <div className="stitch-grid-2">
-                      {BOARDS.map((b) => (
-                        <button
-                          key={b.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedBoard(b.id);
+                    {/* Board Selector */}
+                    <div className="stitch-curriculum-row">
+                      <label className="stitch-curriculum-label">Board:</label>
+                      <select
+                        value={selectedBoard}
+                        onChange={(e) => {
+                          setSelectedBoard(e.target.value);
+                          setSelectedChapterIndex(0);
+                        }}
+                        className="stitch-curriculum-select"
+                        aria-label="Select Education Board"
+                      >
+                        {allBoardsList.map((b) => (
+                          <option key={b.id} value={b.id}>
+                            {b.name} ({b.region || b.category || 'Board'})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Class & Subject Selector */}
+                    <div className="stitch-curriculum-grid-2">
+                      <div className="stitch-curriculum-row">
+                        <label className="stitch-curriculum-label">Grade / Class:</label>
+                        <select
+                          value={selectedClass}
+                          onChange={(e) => {
+                            setSelectedClass(e.target.value);
                             setSelectedChapterIndex(0);
                           }}
-                          className={`stitch-choice-btn ${selectedBoard === b.id ? 'active' : ''}`}
+                          className="stitch-curriculum-select"
+                          aria-label="Select Class"
                         >
-                          {b.name.split(' ')[0]}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                          {CLASSES.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
 
-                  {/* 2. Class / Grade (Minimizable Pill Row) */}
-                  <div className="stitch-section-block">
-                    <span className="stitch-section-title">2. Class / Grade</span>
-                    <div className="stitch-grid-5">
-                      {CLASSES.map((c) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedClass(c.id);
+                      <div className="stitch-curriculum-row">
+                        <label className="stitch-curriculum-label">Subject:</label>
+                        <select
+                          value={selectedSubject}
+                          onChange={(e) => {
+                            setSelectedSubject(e.target.value);
                             setSelectedChapterIndex(0);
                           }}
-                          className={`stitch-pill-btn ${selectedClass === c.id ? 'active' : ''}`}
+                          className="stitch-curriculum-select"
+                          aria-label="Select Subject"
                         >
-                          {c.label.replace('Class ', 'Cl ')}
-                        </button>
-                      ))}
+                          {SUBJECTS.map((sub) => (
+                            <option key={sub.id} value={sub.label}>
+                              {sub.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
                   </div>
 
-                  {/* 3. Subject */}
-                  <div className="stitch-section-block">
-                    <span className="stitch-section-title">3. Subject</span>
-                    <div className="stitch-grid-2">
-                      {SUBJECTS.map((sub) => (
-                        <button
-                          key={sub.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedSubject(sub.label);
-                            setSelectedChapterIndex(0);
-                          }}
-                          className={`stitch-choice-btn ${selectedSubject === sub.label ? 'active' : ''}`}
-                        >
-                          {sub.label}
-                        </button>
-                      ))}
-                    </div>
+                  {/* Search Chapter & Tavily Sync Strip */}
+                  <div className="stitch-search-input-box" style={{ marginTop: '0.45rem' }}>
+                    <Search size={13} style={{ color: 'var(--stitch-text-muted)' }} />
+                    <input
+                      type="text"
+                      value={chapterSearchQuery}
+                      onChange={(e) => setChapterSearchQuery(e.target.value)}
+                      placeholder="Search syllabus chapters..."
+                      className="stitch-search-field"
+                    />
                   </div>
 
+                  {/* Tavily Live Syllabus Sync Trigger */}
                   <button
                     type="button"
-                    onClick={() => setIsFilterExpanded(false)}
-                    className="stitch-btn-primary"
-                    style={{ height: '30px', fontSize: '0.74rem', width: '100%', marginTop: '4px' }}
+                    onClick={() => handleSyncTavilySyllabus()}
+                    disabled={isSyncingTavily}
+                    className="stitch-tavily-sync-btn"
+                    title="Search Tavily for official 2026 syllabus chapters"
                   >
-                    Done (Minimize Filters)
+                    <RefreshCw size={13} className={isSyncingTavily ? 'stitch-spin' : ''} />
+                    <span>{isSyncingTavily ? 'Syncing via Tavily...' : 'Sync Live Syllabus (Tavily)'}</span>
                   </button>
+
+                  {/* Prepare Smart Classroom Action Button */}
+                  <button
+                    type="button"
+                    onClick={() => handlePrepareSmartClassroom(null, currentChapter)}
+                    disabled={isPreparingClassroom}
+                    className="stitch-prepare-classroom-btn"
+                    title="Generate visual Smartboard & Teacher Slide Deck for this chapter"
+                  >
+                    <Sparkles size={14} className={isPreparingClassroom ? 'stitch-spin' : ''} />
+                    <span>{isPreparingClassroom ? 'Preparing Smart Classroom...' : '🎓 Prepare Smart Classroom'}</span>
+                  </button>
+
+                  {/* Dynamic Chapters List with Clickable Sub-Topics */}
+                  {isSyncingTavily && filteredChapters.length === 0 ? (
+                    <div className="stitch-chapters-loading-state">
+                      <RefreshCw size={20} className="stitch-spin" />
+                      <span>Fetching official {selectedBoard} Class {selectedClass} chapters via Tavily...</span>
+                    </div>
+                  ) : (
+                    <div className="stitch-chap-feed">
+                      {filteredChapters.map((ch, idx) => (
+                        <div
+                          key={ch.id || idx}
+                          className={`stitch-chap-item ${selectedChapterIndex === idx ? 'active' : ''}`}
+                          onClick={() => {
+                            setSelectedChapterIndex(idx);
+                            if (ch.topics?.[0]) {
+                              setSelectedTopic(ch.topics[0]);
+                            }
+                          }}
+                        >
+                          <div className="stitch-chap-num">Ch {ch.number || idx + 1}</div>
+                          <div className="stitch-chap-details">
+                            <div className="stitch-chap-title">{ch.title}</div>
+                            {ch.title_as && <div className="stitch-chap-as">{ch.title_as}</div>}
+                            
+                            {/* Clickable Sub-Topics */}
+                            {ch.topics && ch.topics.length > 0 && (
+                              <div className="stitch-chap-subtopics-container" onClick={(e) => e.stopPropagation()}>
+                                <span className="stitch-chap-subtopics-label">
+                                  <Layers size={10} /> Sub-topics (Click to Launch):
+                                </span>
+                                <div className="stitch-chap-subtopics-list">
+                                  {ch.topics.map((t, tIdx) => (
+                                    <button
+                                      key={tIdx}
+                                      type="button"
+                                      className={`stitch-subtopic-btn ${selectedTopic === t && selectedChapterIndex === idx ? 'active' : ''}`}
+                                      onClick={() => {
+                                        setSelectedChapterIndex(idx);
+                                        handlePrepareSmartClassroom(t, ch);
+                                      }}
+                                      title={`Prepare SmartBoard & Slides for "${t}"`}
+                                    >
+                                      <span>• {t}</span>
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
-              {/* Dynamic Chapters List */}
-              <div className="stitch-chapters-wrapper">
-                <div className="stitch-chapters-header">
-                  <span className="stitch-section-title" style={{ margin: 0 }}>
-                    Chapters ({chaptersList.length})
-                  </span>
-                  <span className="stitch-tag-badge">{selectedBoard} • Cl {selectedClass}</span>
-                </div>
+              {/* SECTION B: CHATGPT-STYLE CHAT HISTORY */}
+              {activeSidebarTab === 'history' && (
+                <div className="stitch-history-wrapper">
+                  <div className="stitch-search-input-box">
+                    <Search size={13} style={{ color: 'var(--stitch-text-muted)' }} />
+                    <input
+                      type="text"
+                      value={historySearchQuery}
+                      onChange={(e) => setHistorySearchQuery(e.target.value)}
+                      placeholder="Filter conversations..."
+                      className="stitch-search-field"
+                    />
+                  </div>
 
-                <div className="stitch-chap-feed">
-                  {chaptersList.map((ch, idx) => (
-                    <button
-                      key={ch.id || idx}
-                      type="button"
-                      onClick={() => setSelectedChapterIndex(idx)}
-                      className={`stitch-chap-item ${selectedChapterIndex === idx ? 'active' : ''}`}
-                    >
-                      <div className="stitch-chap-num">Ch {ch.number}</div>
-                      <div className="stitch-chap-details">
-                        <div className="stitch-chap-title">{ch.title}</div>
-                        {ch.title_as && <div className="stitch-chap-as">{ch.title_as}</div>}
-                        {ch.topics?.[0] && <div className="stitch-chap-snippet">🎯 {ch.topics.slice(0, 2).join(', ')}</div>}
+                  <div className="stitch-history-feed">
+                    {chatSessions.length === 0 ? (
+                      <div className="stitch-empty-history">
+                        <MessageSquare size={24} style={{ opacity: 0.4, margin: '0 auto 6px', display: 'block' }} />
+                        <span>No past conversations yet. Your sessions will appear here automatically!</span>
                       </div>
-                    </button>
-                  ))}
+                    ) : (
+                      chatSessions
+                        .filter((s) => !historySearchQuery.trim() || s.title.toLowerCase().includes(historySearchQuery.toLowerCase()))
+                        .map((session) => (
+                          <div
+                            key={session.id}
+                            onClick={() => handleSelectSession(session)}
+                            className={`stitch-history-item ${currentSessionId === session.id ? 'active' : ''}`}
+                          >
+                            <MessageSquare size={13} className="stitch-history-icon" />
+                            <div className="stitch-history-meta">
+                              <span className="stitch-history-title">{session.title}</span>
+                              <span className="stitch-history-sub">{session.subject} • Cl {session.classLevel}</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => handleDeleteSession(session.id, e)}
+                              className="stitch-history-del-btn"
+                              title="Delete Session"
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        ))
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
             </div>
           </aside>
         )}
 
-        {/* ================= CENTER PANEL: AGENT WORKSPACE ================= */}
-        <main className="stitch-center-panel">
-          
-          {/* Active Lesson Header Strip */}
-          <div className="stitch-lesson-strip">
-            <div className="stitch-live-status">
-              <span className="stitch-pulse-dot"></span>
-              <span>Focus:</span>
-              <strong>{selectedBoard} Class {selectedClass} {selectedSubject} → Ch {currentChapter?.number}: {currentChapter?.title}</strong>
-            </div>
-            {currentChapter?.difficulty && (
-              <span className="stitch-difficulty-pill">{currentChapter.difficulty} Level</span>
-            )}
-          </div>
+        {/* ================= CENTER WORKSPACE: AGENTIC LEARNING CORE (HIDDEN IN MAXIMIZED STUDIO MODE) ================= */}
+        {!isStudioMaximized && (
+          <main className="stitch-center-panel">
+            {/* Active Lesson Header Strip */}
+            <div className="stitch-lesson-strip">
+              <div className="stitch-live-status">
+                <span className="stitch-pulse-dot"></span>
+                <span>Active Lesson:</span>
+                <strong>{selectedBoard} Class {selectedClass} {selectedSubject} → Ch {currentChapter?.number || 1}: {currentChapter?.title || 'Core Topic'}</strong>
+              </div>
 
-          {/* ================= TAB 1: SOCRATIC AI TUTOR ================= */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginLeft: 'auto' }}>
+                <button
+                  type="button"
+                  onClick={() => handlePrepareSmartClassroom(selectedTopic, currentChapter)}
+                  disabled={isPreparingClassroom}
+                  className="stitch-tool-btn"
+                  style={{
+                    background: 'linear-gradient(135deg, #4f46e5, #06b6d4)',
+                    color: '#ffffff',
+                    border: 'none',
+                    fontWeight: 700,
+                    boxShadow: '0 2px 8px rgba(79, 70, 229, 0.35)'
+                  }}
+                  title="Prepare SmartBoard visuals & slides in maximized studio"
+                >
+                  <Sparkles size={13} className={isPreparingClassroom ? 'stitch-spin' : ''} />
+                  <span>{isPreparingClassroom ? 'Preparing...' : '🎓 Prepare Smart Classroom'}</span>
+                </button>
+
+                {currentChapter?.difficulty && (
+                  <span className="stitch-difficulty-pill">{currentChapter.difficulty} Level</span>
+                )}
+              </div>
+            </div>
+
+          {/* ================= TAB 1: SOCRATIC AI TUTOR (CHATGPT-STYLE CHAT) ================= */}
           {activeMode === 'tutor' && (
             <div className="stitch-mode-container">
-              {/* Quick Prompt Bar */}
+              {/* Quick Prompt Bar & Live Canvas Sync Switch */}
               <div className="stitch-inquiry-bar">
                 <span className="stitch-inquiry-title">💡 Ask VidyAI:</span>
                 {SAMPLE_PROMPTS.tutor.map((sp, idx) => (
@@ -991,6 +1223,22 @@ export default function AISchoolPage() {
                     {sp.title}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => setLiveAutoVisualSync(!liveAutoVisualSync)}
+                  className={`stitch-chip-btn ${liveAutoVisualSync ? 'active' : ''}`}
+                  style={{
+                    marginLeft: 'auto',
+                    border: `1px solid ${liveAutoVisualSync ? '#38bdf8' : 'var(--stitch-border)'}`,
+                    background: liveAutoVisualSync ? 'rgba(56, 189, 248, 0.15)' : 'var(--stitch-surface)',
+                    color: liveAutoVisualSync ? '#38bdf8' : 'var(--stitch-text-muted)',
+                    fontWeight: 700
+                  }}
+                  title="Automatically open canvas and stream live smartboard visuals for every answer"
+                >
+                  <Sparkles size={12} className={liveAutoVisualSync ? 'stitch-spin' : ''} />
+                  <span>⚡ Live SmartBoard Sync: {liveAutoVisualSync ? 'ON' : 'OFF'}</span>
+                </button>
               </div>
 
               {/* Chat Messages Stream */}
@@ -1011,51 +1259,81 @@ export default function AISchoolPage() {
                       </div>
 
                       {msg.imagePreview && (
-                        <div style={{ maxWidth: '220px', borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--stitch-border)' }}>
+                        <div style={{ maxWidth: '240px', borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--stitch-border)', marginBottom: '0.5rem' }}>
                           <img src={msg.imagePreview} alt="Snapshot attachment" style={{ width: '100%', display: 'block' }} />
                         </div>
                       )}
 
-                      {/* Google Stitch Rich Markdown Box */}
+                      {/* Markdown & LaTeX KaTeX Display */}
                       <GeminiMarkdownRenderer text={msg.text} />
 
                       {/* Interactive Actions below AI Messages */}
                       {msg.sender === 'ai' && (
                         <div className="stitch-action-bar">
+                          {/* Prominent Visual Learning Planner Button */}
                           <button
                             type="button"
-                            onClick={() => openInCanvasStudio(msg.text, 'smartboard')}
-                            className="stitch-action-btn primary-action"
-                            title="Open in Interactive Digital SmartBoard"
+                            onClick={() => handleTriggerVisualLearning(msg.text, currentChapter?.title)}
+                            className="stitch-action-btn visual-learning-highlight"
+                            title="Generate real Smartboard visuals, 4 teacher slides, and PDF worksheet"
+                          >
+                            <Sparkles size={13} />
+                            <span>🎨 Visual Learning (SmartBoard & Slides)</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCanvasContent(msg.text);
+                              setCanvasStudioMode('smartboard');
+                              setIsRightCanvasOpen(true);
+                              setIsStudioMaximized(true);
+                            }}
+                            className="stitch-action-btn"
+                            title="Open in SmartBoard (Maximized Studio)"
                           >
                             <Tv size={12} />
                             <span>SmartBoard</span>
                           </button>
+
                           <button
                             type="button"
-                            onClick={() => openInCanvasStudio(msg.text, 'slides')}
-                            className="stitch-action-btn primary-action"
-                            title="View as Interactive Presentation Slides"
+                            onClick={() => {
+                              setCanvasContent(msg.text);
+                              setCanvasStudioMode('slides');
+                              setIsRightCanvasOpen(true);
+                              setIsStudioMaximized(true);
+                            }}
+                            className="stitch-action-btn"
+                            title="View as Teacher Presentation Slides (Maximized Studio)"
                           >
                             <Presentation size={12} />
                             <span>Slides</span>
                           </button>
+
                           <button
                             type="button"
-                            onClick={() => openInCanvasStudio(msg.text, 'pdf')}
-                            className="stitch-action-btn primary-action"
-                            title="Export as Printable PDF Study Sheet"
+                            onClick={() => {
+                              setCanvasContent(msg.text);
+                              setCanvasStudioMode('pdf');
+                              setIsRightCanvasOpen(true);
+                              setIsStudioMaximized(true);
+                            }}
+                            className="stitch-action-btn"
+                            title="Printable Study Sheet (Maximized Studio)"
                           >
                             <FileDown size={12} />
                             <span>PDF Sheet</span>
                           </button>
+
                           <button
                             type="button"
-                            onClick={() => handleSendMessage(`Create a visual ASCII/Box concept diagram and flowchart for this in a \`\`\`diagram block with formulas ($$...$$) and variable explanations.`)}
+                            onClick={() => handleSendMessage(`Create a visual concept flowchart for this in a \`\`\`diagram block with formulas ($$...$$) and variable explanations.`)}
                             className="stitch-action-btn"
                           >
                             📊 Visual Diagram
                           </button>
+
                           <button
                             type="button"
                             onClick={() => handleSendMessage(`Can you explain this with a simple real-life everyday example for Class ${selectedClass}?`)}
@@ -1063,6 +1341,7 @@ export default function AISchoolPage() {
                           >
                             🔍 Real-life Example
                           </button>
+
                           <button
                             type="button"
                             onClick={() => handleSendMessage(`What is the step-by-step formula derivation for this in ${currentChapter?.title}? Format equations with LaTeX ($$...$$).`)}
@@ -1070,6 +1349,7 @@ export default function AISchoolPage() {
                           >
                             ⚡ Derive Formula
                           </button>
+
                           <button
                             type="button"
                             onClick={() => handleSendMessage(`Please explain this in Assamese (অসমীয়া) with English terms in brackets.`)}
@@ -1077,20 +1357,7 @@ export default function AISchoolPage() {
                           >
                             🌐 In Assamese
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleSendMessage(`Give me a quick 1-question practice quiz on this concept.`)}
-                            className="stitch-action-btn"
-                          >
-                            ❓ Test Me
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleSendMessage(`Can you simplify this in easy terms for Class ${selectedClass}?`)}
-                            className="stitch-action-btn"
-                          >
-                            💡 Simplify
-                          </button>
+
                           <button
                             type="button"
                             onClick={() => handleTextToSpeech(msg.text)}
@@ -1099,6 +1366,7 @@ export default function AISchoolPage() {
                           >
                             <Volume2 size={13} />
                           </button>
+
                           <button
                             type="button"
                             onClick={() => handleCopyText(msg.text, msg.id)}
@@ -1122,7 +1390,7 @@ export default function AISchoolPage() {
                       <span className="stitch-dot"></span>
                       <span className="stitch-dot"></span>
                       <span className="stitch-dot"></span>
-                      <span className="stitch-thinking-text">VidyAI reasoning through {currentChapter?.title}...</span>
+                      <span className="stitch-thinking-text">VidyAI reasoning through {currentChapter?.title || selectedSubject}...</span>
                     </div>
                   </div>
                 )}
@@ -1150,7 +1418,16 @@ export default function AISchoolPage() {
                   <input
                     type="file"
                     ref={chatFileInputRef}
-                    onChange={handleChatImageSelect}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = (event) => {
+                        const base64String = event.target.result.split(',')[1];
+                        setChatImage({ name: file.name, type: file.type, preview: event.target.result, data: base64String });
+                      };
+                      reader.readAsDataURL(file);
+                    }}
                     accept="image/*"
                     style={{ display: 'none' }}
                   />
@@ -1158,7 +1435,7 @@ export default function AISchoolPage() {
                     type="button"
                     onClick={() => chatFileInputRef.current?.click()}
                     className="stitch-attach-btn"
-                    title="Attach diagram photo (Gemini 3.1 Flash-Lite Image)"
+                    title="Attach diagram snapshot (Gemini 3.1 Vision)"
                   >
                     <Camera size={18} />
                   </button>
@@ -1205,8 +1482,8 @@ export default function AISchoolPage() {
                   ) : (
                     <>
                       <UploadCloud size={38} style={{ color: 'var(--stitch-primary)', marginBottom: '6px' }} />
-                      <strong style={{ fontSize: '0.92rem' }}>Upload Textbook Snapshot or Circuit Diagram</strong>
-                      <p style={{ fontSize: '0.76rem', color: 'var(--stitch-text-muted)', margin: '4px 0 0' }}>Supports PNG, JPG (Math proofs, chemistry reaction arrows, physics optics)</p>
+                      <strong style={{ fontSize: '0.92rem' }}>Upload Textbook Snapshot or Diagram</strong>
+                      <p style={{ fontSize: '0.76rem', color: 'var(--stitch-text-muted)', margin: '4px 0 0' }}>Supports JPG, PNG (Optics rays, circuits, chemical reactions, geometry proofs)</p>
                     </>
                   )}
                 </div>
@@ -1218,7 +1495,7 @@ export default function AISchoolPage() {
                     onChange={(e) => setVisionPrompt(e.target.value)}
                     rows={4}
                     className="stitch-textarea"
-                    placeholder="E.g., Transcribe question 3, show formula working, and explain key principles..."
+                    placeholder="E.g., Transcribe question, derive formula step-by-step, and explain key principles..."
                   />
 
                   <button
@@ -1246,7 +1523,7 @@ export default function AISchoolPage() {
                 <div className="stitch-result-card">
                   <div className="stitch-result-header">
                     <Lightbulb size={17} />
-                    <span>Vision Analysis & Socratic Solution</span>
+                    <span>Vision Analysis & Step-by-Step Solution</span>
                   </div>
                   <div className="stitch-result-body">
                     <GeminiMarkdownRenderer text={visionResult} />
@@ -1256,7 +1533,7 @@ export default function AISchoolPage() {
             </div>
           )}
 
-          {/* ================= TAB 3: LIVE TRANSLATOR (GEMINI 3.5 LIVE) ================= */}
+          {/* ================= TAB 3: LIVE TRANSLATOR (SARVAM AI + GEMINI FALLBACK) ================= */}
           {activeMode === 'translate' && (
             <div className="stitch-translate-view">
               <div className="stitch-translate-grid">
@@ -1267,12 +1544,14 @@ export default function AISchoolPage() {
                       value={transSourceLang}
                       onChange={(e) => setTransSourceLang(e.target.value)}
                       className="stitch-lang-select"
-                      style={{ border: '1px solid var(--stitch-border)', padding: '0.2rem 0.5rem', borderRadius: '6px' }}
                     >
                       <option value="en">🇬🇧 English</option>
                       <option value="as">🇮🇳 Assamese (অসমীয়া)</option>
                       <option value="hi">🇮🇳 Hindi (हिंदी)</option>
                       <option value="bn">🇮🇳 Bengali (বাংলা)</option>
+                      <option value="gu">🇮🇳 Gujarati (ગુજરાતી)</option>
+                      <option value="ta">🇮🇳 Tamil (தமிழ்)</option>
+                      <option value="te">🇮🇳 Telugu (తెలుగు)</option>
                     </select>
                   </div>
 
@@ -1294,12 +1573,12 @@ export default function AISchoolPage() {
                     {transLoading ? (
                       <>
                         <RefreshCw size={15} className="stitch-spin" />
-                        <span>Translating...</span>
+                        <span>Translating via Sarvam AI...</span>
                       </>
                     ) : (
                       <>
                         <Languages size={15} />
-                        <span>Translate Live (Gemini 3.5)</span>
+                        <span>Translate (Sarvam AI / Gemini Fallback)</span>
                       </>
                     )}
                   </button>
@@ -1312,21 +1591,28 @@ export default function AISchoolPage() {
                       value={transTargetLang}
                       onChange={(e) => setTransTargetLang(e.target.value)}
                       className="stitch-lang-select"
-                      style={{ border: '1px solid var(--stitch-border)', padding: '0.2rem 0.5rem', borderRadius: '6px' }}
                     >
                       <option value="as">🇮🇳 Assamese (অসমীয়া)</option>
                       <option value="en">🇬🇧 English</option>
                       <option value="hi">🇮🇳 Hindi (हिंदी)</option>
                       <option value="bn">🇮🇳 Bengali (বাংলা)</option>
+                      <option value="gu">🇮🇳 Gujarati (ગુજરાતી)</option>
+                      <option value="ta">🇮🇳 Tamil (தமிழ்)</option>
+                      <option value="te">🇮🇳 Telugu (తెలుగు)</option>
                     </select>
                   </div>
 
                   <div className="stitch-trans-output">
                     {translatedResult ? (
-                      <GeminiMarkdownRenderer text={translatedResult} />
+                      <div>
+                        <div style={{ fontSize: '0.72rem', color: 'var(--stitch-primary)', fontWeight: 700, marginBottom: '0.4rem' }}>
+                          ⚡ Engine: {translationEngine}
+                        </div>
+                        <GeminiMarkdownRenderer text={translatedResult} />
+                      </div>
                     ) : (
                       <div style={{ textAlign: 'center', padding: '1.5rem 0', color: 'var(--stitch-text-muted)', fontSize: '0.82rem' }}>
-                        Live translation and scientific glossary definitions will appear here.
+                        Live neural translation will appear here preserving LaTeX equations and scientific terminology.
                       </div>
                     )}
                   </div>
@@ -1340,7 +1626,7 @@ export default function AISchoolPage() {
             <div className="stitch-quiz-view">
               <div className="stitch-quiz-top-row">
                 <div>
-                  <strong style={{ fontSize: '1rem' }}>{quizData?.quizTitle || `${selectedBoard} Class ${selectedClass} ${currentChapter?.title} Test`}</strong>
+                  <strong style={{ fontSize: '1rem' }}>{quizData?.quizTitle || `${selectedBoard} Class ${selectedClass} ${currentChapter?.title} Assessment`}</strong>
                   <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--stitch-text-muted)' }}>Adaptive diagnostic test grounded in {currentChapter?.title}.</p>
                 </div>
                 <button
@@ -1357,7 +1643,7 @@ export default function AISchoolPage() {
               {quizLoading ? (
                 <div style={{ textAlign: 'center', padding: '3rem 0', color: 'var(--stitch-primary)' }}>
                   <RefreshCw size={32} className="stitch-spin" style={{ margin: '0 auto 8px', display: 'block' }} />
-                  <strong>Generating syllabus questions with Gemini 3.7 Flash...</strong>
+                  <strong>Generating syllabus MCQs with Gemini 3.7 Flash...</strong>
                 </div>
               ) : quizData?.questions?.length > 0 ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
@@ -1399,7 +1685,7 @@ export default function AISchoolPage() {
 
                         {isQuizSubmitted && (
                           <div style={{ padding: '0.65rem 0.85rem', borderRadius: '8px', background: isCorrect ? 'var(--stitch-success-light)' : 'var(--stitch-danger-light)', fontSize: '0.82rem' }}>
-                            <strong>{isCorrect ? '✅ Correct Answer' : '❌ Concept Review Needed'}:</strong> {q.explanation}
+                            <strong>{isCorrect ? '✅ Correct Answer' : '❌ Concept Review'}:</strong> {q.explanation}
                           </div>
                         )}
                       </div>
@@ -1444,7 +1730,7 @@ export default function AISchoolPage() {
           {activeMode === 'gap' && (
             <div className="stitch-vision-view">
               <div className="stitch-widget-card" style={{ background: 'var(--stitch-surface-subtle)' }}>
-                <label className="stitch-section-title">Confusing Topics / Weak Areas:</label>
+                <label className="stitch-section-title">Weak Areas / Challenging Topics:</label>
                 <textarea
                   value={weaknessInput}
                   onChange={(e) => setWeaknessInput(e.target.value)}
@@ -1459,16 +1745,32 @@ export default function AISchoolPage() {
                     onChange={(e) => setTargetScoreInput(e.target.value)}
                     className="stitch-input-field"
                     style={{ maxWidth: '240px' }}
-                    placeholder="Target Goal"
+                    placeholder="Target Score (e.g. 90%+)"
                   />
                   <button
                     type="button"
-                    onClick={handleAnalyzeGap}
+                    onClick={async () => {
+                      setGapLoading(true);
+                      try {
+                        const res = await analyzeSkillGap({
+                          curriculumContext: { board: selectedBoard, classLevel: selectedClass, subject: selectedSubject },
+                          weaknesses: weaknessInput,
+                          targetScore: targetScoreInput,
+                          language: selectedLanguage,
+                          apiKey: apiKey || null
+                        });
+                        setGapPlanResult(res.text);
+                      } catch (e) {
+                        setGapPlanResult(`Error: ${e.message}`);
+                      } finally {
+                        setGapLoading(false);
+                      }
+                    }}
                     disabled={gapLoading}
                     className="stitch-btn-primary"
                   >
                     {gapLoading ? <RefreshCw size={15} className="stitch-spin" /> : <Sparkles size={15} />}
-                    <span>Generate 4-Week Roadmap</span>
+                    <span>Generate 4-Week Study Roadmap</span>
                   </button>
                 </div>
               </div>
@@ -1477,7 +1779,7 @@ export default function AISchoolPage() {
                 <div className="stitch-result-card">
                   <div className="stitch-result-header">
                     <TrendingUp size={17} />
-                    <span>Your Personalized 4-Week Study Roadmap</span>
+                    <span>Personalized 4-Week Study Roadmap</span>
                   </div>
                   <div className="stitch-result-body">
                     <GeminiMarkdownRenderer text={gapPlanResult} />
@@ -1515,7 +1817,22 @@ export default function AISchoolPage() {
 
                 <button
                   type="button"
-                  onClick={handleSolveHomework}
+                  onClick={async () => {
+                    setHwLoading(true);
+                    try {
+                      const res = await solveHomeworkStep({
+                        problemStatement: homeworkProblem,
+                        curriculumContext: { board: selectedBoard, classLevel: selectedClass, subject: selectedSubject },
+                        language: selectedLanguage,
+                        apiKey: apiKey || null
+                      });
+                      setHomeworkResult(res.text);
+                    } catch (e) {
+                      setHomeworkResult(`Error: ${e.message}`);
+                    } finally {
+                      setHwLoading(false);
+                    }
+                  }}
                   disabled={hwLoading}
                   className="stitch-btn-primary"
                   style={{ alignSelf: 'flex-start', marginTop: '0.3rem' }}
@@ -1571,7 +1888,24 @@ export default function AISchoolPage() {
 
                   <button
                     type="button"
-                    onClick={handleGenerateTeacherContent}
+                    onClick={async () => {
+                      setTeacherLoading(true);
+                      try {
+                        const res = await generateTeacherStudioContent({
+                          taskType: teacherTaskType,
+                          curriculumContext: { board: selectedBoard, classLevel: selectedClass, subject: selectedSubject },
+                          chapter: currentChapter,
+                          customInstructions: teacherInstructions,
+                          language: selectedLanguage,
+                          apiKey: apiKey || null
+                        });
+                        setTeacherResult(res.text);
+                      } catch (e) {
+                        setTeacherResult(`Error: ${e.message}`);
+                      } finally {
+                        setTeacherLoading(false);
+                      }
+                    }}
                     disabled={teacherLoading}
                     className="stitch-btn-primary"
                   >
@@ -1595,188 +1929,33 @@ export default function AISchoolPage() {
             </div>
           )}
 
-        </main>
+          </main>
+        )}
 
-        {/* ================= RIGHT PANEL: DYNAMIC REASONING CANVAS (STITCH STUDIO) ================= */}
-        {isRightCanvasOpen && (
-          <aside className="stitch-right-panel" aria-label="Dynamic Reasoning Studio">
-            <div className="stitch-canvas-scroll">
-              
-              <div className="stitch-canvas-top">
-                <div className="stitch-panel-tab-group">
-                  <button
-                    type="button"
-                    onClick={() => setRightPanelTab('studio')}
-                    className={`stitch-panel-tab ${rightPanelTab === 'studio' ? 'active' : ''}`}
-                  >
-                    <Tv size={13} />
-                    <span>Canvas Studio</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRightPanelTab('inspector')}
-                    className={`stitch-panel-tab ${rightPanelTab === 'inspector' ? 'active' : ''}`}
-                  >
-                    <BrainCircuit size={13} />
-                    <span>Syllabus Inspector</span>
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsRightCanvasOpen(false)}
-                  className="stitch-close-icon-btn"
-                  title="Hide Canvas"
-                >
-                  <PanelRightClose size={15} />
-                </button>
-              </div>
-
-              {rightPanelTab === 'studio' ? (
-                /* INTERACTIVE CANVAS STUDIO (SMARTBOARD / SLIDES / PDF) */
-                <InteractiveCanvasStudio
-                  responseContent={canvasContent || chatMessages[chatMessages.length - 1]?.text || ''}
-                  chapter={currentChapter}
-                  subject={selectedSubject}
-                  classLevel={selectedClass}
-                  board={selectedBoard}
-                  initialMode={canvasStudioMode}
-                />
-              ) : (
-                /* SYLLABUS & REASONING INSPECTOR */
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                  {/* CANVAS VIEW 1: IMAGE / VISION TRACE */}
-                  {(activeMode === 'image' || visionThinkingTrace || visionImage) ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                      <span className="stitch-widget-tag">Gemini 3.1 Flash-Lite Image</span>
-
-                      {visionImage && (
-                        <div className="stitch-widget-card">
-                          <span className="stitch-section-title">Diagram Snapshot:</span>
-                          <img src={visionImage.preview} alt="Focus" style={{ maxHeight: '140px', width: '100%', objectFit: 'contain', borderRadius: '6px' }} />
-                        </div>
-                      )}
-
-                      {visionThinkingTrace ? (
-                        <div className="stitch-widget-card">
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem', fontWeight: 800, color: 'var(--stitch-primary)' }}>
-                            <BrainCircuit size={14} />
-                            <span>Step-by-Step Reasoning Trace:</span>
-                          </div>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                            {visionThinkingTrace.steps.map((st, idx) => (
-                              <div key={idx} className="stitch-trace-item">{st}</div>
-                            ))}
-                          </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.72rem', color: 'var(--stitch-success)', fontWeight: 700 }}>
-                            <CheckCircle2 size={13} />
-                            <span>Syllabus Grounded: {selectedBoard} Class {selectedClass}</span>
-                          </div>
-                        </div>
-                      ) : (
-                        <div style={{ textAlign: 'center', padding: '2rem 0', color: 'var(--stitch-text-muted)', fontSize: '0.78rem' }}>
-                          <Camera size={28} style={{ color: 'var(--stitch-primary)', margin: '0 auto 6px', display: 'block', opacity: 0.6 }} />
-                          Upload a diagram to inspect live OCR and visual thinking trace.
-                        </div>
-                      )}
-                    </div>
-                  ) : activeMode === 'translate' ? (
-                    /* CANVAS VIEW 2: TRANSLATION GLOSSARY */
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                      <span className="stitch-widget-tag">Gemini 3.5 Live Translate</span>
-
-                      <div className="stitch-widget-card">
-                        <span className="stitch-section-title">Scientific Glossary ({selectedSubject}):</span>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-                          {transGlossary.length > 0 ? (
-                            transGlossary.map((g, gIdx) => (
-                              <div key={gIdx} style={{ padding: '0.45rem 0.6rem', background: 'var(--stitch-surface)', borderRadius: '6px', border: '1px solid var(--stitch-border)', fontSize: '0.78rem' }}>
-                                <div><strong>{g.term}</strong> ⇄ <span style={{ color: 'var(--stitch-primary)', fontWeight: 700 }}>{g.trans}</span></div>
-                                <div style={{ color: 'var(--stitch-text-muted)', fontSize: '0.72rem', marginTop: '1px' }}>{g.desc}</div>
-                              </div>
-                            ))
-                          ) : (
-                            <div style={{ textAlign: 'center', padding: '1.5rem 0', color: 'var(--stitch-text-muted)', fontSize: '0.76rem' }}>
-                              Click "Translate Live" to generate bilingual scientific terminology pairs.
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ) : activeMode === 'quiz' ? (
-                    /* CANVAS VIEW 3: QUIZ MASTERY SCORECARD */
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                      <span className="stitch-widget-tag">Diagnostic Mastery Meter</span>
-
-                      <div className="stitch-widget-card">
-                        <span className="stitch-section-title">Chapter Mastery:</span>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.5rem', background: 'var(--stitch-surface)', borderRadius: '8px', border: '1px solid var(--stitch-border)' }}>
-                          <div className="stitch-mastery-circle">
-                            {isQuizSubmitted ? `${Math.round((quizScore / (quizData?.questions?.length || 1)) * 100)}%` : '0%'}
-                          </div>
-                          <div style={{ fontSize: '0.78rem' }}>
-                            <strong>{currentChapter?.title}</strong>
-                            <div style={{ color: 'var(--stitch-text-muted)' }}>Answered: {Object.keys(userAnswers).length} / {quizData?.questions?.length || 5}</div>
-                          </div>
-                        </div>
-
-                        <div style={{ padding: '0.5rem 0.65rem', background: 'var(--stitch-warning-light)', borderRadius: '6px', fontSize: '0.75rem' }}>
-                          <strong style={{ color: '#92400e', display: 'block' }}>💡 Revision Focus:</strong>
-                          Practice {currentChapter?.topics?.[0] || 'core concepts'} and step-by-step numerical equations.
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    /* CANVAS VIEW 4: DEFAULT CONCEPT BOARD */
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                      <span className="stitch-widget-tag">Chapter Concept Board</span>
-
-                      {currentChapter && (
-                        <div className="stitch-widget-card">
-                          <strong style={{ fontSize: '0.86rem' }}>📖 {currentChapter.title}</strong>
-                          <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--stitch-text-sub)', lineHeight: 1.4 }}>{currentChapter.description}</p>
-
-                          {currentChapter.keyFormulas?.length > 0 && (
-                            <div style={{ marginTop: '0.35rem' }}>
-                              <span className="stitch-section-title">📐 Key Formulas:</span>
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', marginTop: '0.2rem' }}>
-                                {currentChapter.keyFormulas.map((fm, idx) => (
-                                  <code
-                                    key={idx}
-                                    onClick={() => setUserInput((prev) => (prev ? `${prev} ${fm}` : `Explain formula: ${fm}`))}
-                                    style={{ cursor: 'pointer', padding: '0.25rem 0.5rem', background: 'var(--stitch-surface)', border: '1px solid var(--stitch-border)', borderRadius: '4px', fontFamily: 'JetBrains Mono, monospace', fontSize: '0.74rem', color: 'var(--stitch-primary)' }}
-                                    title="Click to insert into chat"
-                                  >
-                                    {fm}
-                                  </code>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {currentChapter.topics?.length > 0 && (
-                            <div style={{ marginTop: '0.35rem' }}>
-                              <span className="stitch-section-title">🎯 Topics (Click to Ask):</span>
-                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.2rem' }}>
-                                {currentChapter.topics.map((tp, idx) => (
-                                  <button
-                                    key={idx}
-                                    type="button"
-                                    onClick={() => handleSendMessage(`Teach me the concept of "${tp}" in ${currentChapter.title} with step-by-step clarity.`)}
-                                    className="stitch-chip-btn"
-                                  >
-                                    {tp}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-
+        {/* ================= RIGHT PANEL: INTERACTIVE CANVAS STUDIO (SMARTBOARD, SLIDES, PDF) ================= */}
+        {(isRightCanvasOpen || isStudioMaximized) && (
+          <aside className={`stitch-right-panel ${isStudioMaximized ? 'studio-maximized-panel' : ''}`} aria-label="Dynamic Reasoning Studio">
+            <div className="stitch-canvas-scroll" style={{ padding: isStudioMaximized ? 0 : '0.85rem' }}>
+              <InteractiveCanvasStudio
+                responseContent={canvasContent || chatMessages[chatMessages.length - 1]?.text || ''}
+                plannerData={plannerData}
+                isPlanningVisual={isPlanningVisual || isPreparingClassroom}
+                chapter={currentChapter}
+                subject={selectedSubject}
+                classLevel={selectedClass}
+                board={selectedBoard}
+                selectedTopic={selectedTopic}
+                onSelectTopic={(t) => handlePrepareSmartClassroom(t, currentChapter)}
+                isStudioMaximized={isStudioMaximized}
+                onSwitchToChat={() => setIsStudioMaximized(false)}
+                initialMode={canvasStudioMode}
+                canvasWidthMode={canvasWidthMode}
+                onSetCanvasWidthMode={setCanvasWidthMode}
+                onClose={() => {
+                  setIsRightCanvasOpen(false);
+                  setIsStudioMaximized(false);
+                }}
+              />
             </div>
           </aside>
         )}
@@ -1797,13 +1976,229 @@ export default function AISchoolPage() {
 
         <div className="stitch-dock-item">
           <CheckCircle2 size={13} style={{ color: 'var(--stitch-primary)' }} />
-          <span>Syllabus Grounding: <strong>{selectedBoard} Class {selectedClass} Active</strong></span>
+          <span>Syllabus: <strong>{selectedBoard} Class {selectedClass} ({selectedSubject})</strong></span>
         </div>
 
         <div className="stitch-dock-item" style={{ marginLeft: 'auto' }}>
-          <span>Press <span className="stitch-dock-kbd">Enter</span> to send • <span className="stitch-dock-kbd">Shift+Enter</span> for new line</span>
+          <span>Press <span className="stitch-dock-kbd">Enter</span> to send • Click <span className="stitch-dock-kbd">🎨 Visual Learning</span> for SmartBoard visuals & Slides</span>
         </div>
       </footer>
+
+      {/* --- SYLLABUS & FILTER POPUP MODAL --- */}
+      {showFilterModal && (
+        <div className="stitch-modal-overlay" onClick={() => setShowFilterModal(false)}>
+          <div className="stitch-modal-card" style={{ maxWidth: '560px' }} onClick={(e) => e.stopPropagation()}>
+            <div className="stitch-modal-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Sliders size={18} style={{ color: 'var(--stitch-primary)' }} />
+                <h3>Select Grade, Board & Subject</h3>
+              </div>
+              <button type="button" onClick={() => setShowFilterModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--stitch-text-muted)' }}>
+                <XCircle size={20} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {/* 1. Board Selector with Tavily Search Trigger */}
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+                  <span className="stitch-section-title" style={{ margin: 0 }}>1. Education Board</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowFilterModal(false);
+                      setShowBoardDiscoveryModal(true);
+                    }}
+                    className="stitch-curriculum-discover-btn"
+                  >
+                    <Search size={11} />
+                    <span>Search with Tavily</span>
+                  </button>
+                </div>
+                <div className="stitch-grid-2" style={{ maxHeight: '160px', overflowY: 'auto' }}>
+                  {allBoardsList.map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedBoard(b.id);
+                        setSelectedChapterIndex(0);
+                      }}
+                      className={`stitch-choice-btn ${selectedBoard === b.id ? 'active' : ''}`}
+                    >
+                      <span>{b.name}</span>
+                      <small style={{ opacity: 0.7, fontSize: '0.68rem', display: 'block' }}>{b.region || b.category}</small>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* 2. Class */}
+              <div>
+                <span className="stitch-section-title">2. Class / Grade</span>
+                <div className="stitch-grid-5" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(65px, 1fr))', gap: '0.4rem' }}>
+                  {CLASSES.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedClass(c.id);
+                        setSelectedChapterIndex(0);
+                      }}
+                      className={`stitch-pill-btn ${selectedClass === c.id ? 'active' : ''}`}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* 3. Subject */}
+              <div>
+                <span className="stitch-section-title">3. Subject</span>
+                <div className="stitch-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '0.4rem' }}>
+                  {SUBJECTS.map((sub) => (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedSubject(sub.label);
+                        setSelectedChapterIndex(0);
+                      }}
+                      className={`stitch-choice-btn ${selectedSubject === sub.label ? 'active' : ''}`}
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowFilterModal(false)}
+                className="stitch-btn-primary"
+                style={{ height: '38px', width: '100%', marginTop: '4px' }}
+              >
+                Apply Syllabus Selection
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* --- TAVILY EDUCATION BOARDS DISCOVERY MODAL --- */}
+      {showBoardDiscoveryModal && (
+        <div className="stitch-modal-overlay" onClick={() => setShowBoardDiscoveryModal(false)}>
+          <div className="stitch-modal-card" style={{ maxWidth: '640px' }} onClick={(e) => e.stopPropagation()}>
+            <div className="stitch-modal-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Globe2 size={18} style={{ color: 'var(--stitch-primary)' }} />
+                <h3>Discover Education Boards (Tavily Search)</h3>
+              </div>
+              <button type="button" onClick={() => setShowBoardDiscoveryModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--stitch-text-muted)' }}>
+                <XCircle size={20} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              {/* Search Bar */}
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <div className="stitch-search-input-box" style={{ flex: 1, margin: 0 }}>
+                  <Search size={14} style={{ color: 'var(--stitch-text-muted)' }} />
+                  <input
+                    type="text"
+                    value={boardDiscoveryQuery}
+                    onChange={(e) => setBoardDiscoveryQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleSearchBoardsTavily();
+                    }}
+                    placeholder="e.g., Assam boards, Maharashtra board, CBSE, ICSE, Cambridge..."
+                    className="stitch-search-field"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleSearchBoardsTavily()}
+                  disabled={isSearchingBoards}
+                  className="stitch-btn-primary"
+                  style={{ padding: '0 0.9rem', height: '34px', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
+                >
+                  {isSearchingBoards ? <RefreshCw size={13} className="stitch-spin" /> : <Search size={13} />}
+                  <span>{isSearchingBoards ? 'Searching...' : 'Search Boards'}</span>
+                </button>
+              </div>
+
+              {/* Category Filter Pills */}
+              <div className="stitch-category-pills">
+                {['All', 'Central', 'State', 'International'].map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setBoardCategoryTab(cat)}
+                    className={`stitch-category-pill ${boardCategoryTab === cat ? 'active' : ''}`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              {/* Boards Grid */}
+              <div className="stitch-board-results-grid">
+                {allBoardsList
+                  .filter((b) => {
+                    if (boardCategoryTab === 'All') return true;
+                    if (boardCategoryTab === 'Central') return b.category === 'Central' || b.region === 'National';
+                    if (boardCategoryTab === 'State') return b.category === 'State' || b.region !== 'National' && b.region !== 'International';
+                    if (boardCategoryTab === 'International') return b.category === 'International' || b.region === 'International';
+                    return true;
+                  })
+                  .filter((b) => {
+                    if (!boardDiscoveryQuery.trim()) return true;
+                    const q = boardDiscoveryQuery.toLowerCase();
+                    return (
+                      b.name.toLowerCase().includes(q) ||
+                      b.id.toLowerCase().includes(q) ||
+                      (b.region && b.region.toLowerCase().includes(q)) ||
+                      (b.description && b.description.toLowerCase().includes(q))
+                    );
+                  })
+                  .map((b) => (
+                    <div
+                      key={b.id}
+                      onClick={() => {
+                        setSelectedBoard(b.id);
+                        setSelectedChapterIndex(0);
+                        setShowBoardDiscoveryModal(false);
+                      }}
+                      className={`stitch-board-card ${selectedBoard === b.id ? 'active' : ''}`}
+                    >
+                      <div className="stitch-board-card-top">
+                        <span className="stitch-board-id-badge">{b.id}</span>
+                        <span className="stitch-board-region-badge">{b.region || b.category || 'Board'}</span>
+                      </div>
+                      <div className="stitch-board-card-name">{b.name}</div>
+                      {b.description && <div className="stitch-board-card-desc">{b.description}</div>}
+                    </div>
+                  ))}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.4rem', borderTop: '1px solid var(--stitch-border)', paddingTop: '0.6rem' }}>
+                <span style={{ fontSize: '0.74rem', color: 'var(--stitch-text-muted)' }}>
+                  Showing {allBoardsList.length} recognized school education boards
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowBoardDiscoveryModal(false)}
+                  className="stitch-tool-btn"
+                  style={{ height: '30px', fontSize: '0.76rem' }}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* --- MODEL SETTINGS MODAL --- */}
       {showSettingsModal && (
@@ -1812,7 +2207,7 @@ export default function AISchoolPage() {
             <div className="stitch-modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <Sliders size={18} style={{ color: 'var(--stitch-primary)' }} />
-                <h3>VidyAI Model Configuration</h3>
+                <h3>VidyAI AI Model & API Configuration</h3>
               </div>
               <button type="button" onClick={() => setShowSettingsModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--stitch-text-muted)' }}>
                 <XCircle size={20} />
@@ -1821,7 +2216,7 @@ export default function AISchoolPage() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div>
-                <label className="stitch-section-title" style={{ display: 'block', marginBottom: '0.4rem' }}>Active Gemini Engine:</label>
+                <label className="stitch-section-title" style={{ display: 'block', marginBottom: '0.4rem' }}>Primary Reasoning Engine:</label>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
                   {GEMINI_MODELS.map((m) => (
                     <label
@@ -1870,7 +2265,10 @@ export default function AISchoolPage() {
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
                 <button
                   type="button"
-                  onClick={() => handleSaveApiKey(apiKey)}
+                  onClick={() => {
+                    localStorage.setItem('vidyai_gemini_key', apiKey);
+                    setShowSettingsModal(false);
+                  }}
                   className="stitch-btn-primary"
                 >
                   Save & Apply Settings
@@ -1884,3 +2282,4 @@ export default function AISchoolPage() {
     </div>
   );
 }
+

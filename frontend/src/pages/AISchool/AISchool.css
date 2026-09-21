@@ -348,26 +348,89 @@
   transition: grid-template-columns 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Layout permutations */
+/* Layout permutations - Bigger Right Panel with Width Presets */
 .stitch-main-grid.left-open.canvas-open {
-  grid-template-columns: 280px minmax(0, 1fr) 340px;
+  grid-template-columns: 260px minmax(360px, 1fr) minmax(560px, 1.35fr);
+}
+
+.stitch-main-grid.left-open.canvas-open.width-split {
+  grid-template-columns: 240px 1fr 1fr;
+}
+
+.stitch-main-grid.left-open.canvas-open.width-wide {
+  grid-template-columns: 220px 1fr 2fr;
 }
 
 .stitch-main-grid.left-open.canvas-closed {
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
 }
 
 .stitch-main-grid.left-closed.canvas-open {
-  grid-template-columns: minmax(0, 1fr) 350px;
+  grid-template-columns: minmax(360px, 1fr) minmax(620px, 1.45fr);
+}
+
+.stitch-main-grid.left-closed.canvas-open.width-split {
+  grid-template-columns: 1fr 1fr;
+}
+
+.stitch-main-grid.left-closed.canvas-open.width-wide {
+  grid-template-columns: 1fr 2fr;
 }
 
 .stitch-main-grid.left-closed.canvas-closed {
   grid-template-columns: minmax(0, 1fr);
 }
 
-@media (max-width: 1200px) {
+/* Maximized Visual Studio Layout (Chat hidden, Studio spans entire remaining area next to Left Panel) */
+.stitch-main-grid.studio-maximized.left-open {
+  grid-template-columns: 280px minmax(0, 1fr) !important;
+}
+
+.stitch-main-grid.studio-maximized.left-closed {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.stitch-main-grid.studio-maximized .stitch-center-panel {
+  display: none !important;
+}
+
+.stitch-main-grid.studio-maximized .stitch-right-panel {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+}
+
+.stitch-main-grid.studio-maximized .stitch-canvas-scroll {
+  padding: 0 !important;
+  height: 100% !important;
+}
+
+.chat-return-btn {
+  background: rgba(79, 70, 229, 0.12) !important;
+  color: #4f46e5 !important;
+  border-color: rgba(79, 70, 229, 0.35) !important;
+  font-weight: 700 !important;
+}
+
+[data-theme='dark'] .chat-return-btn,
+.dark .chat-return-btn {
+  background: rgba(99, 102, 241, 0.2) !important;
+  color: #818cf8 !important;
+  border-color: rgba(99, 102, 241, 0.4) !important;
+}
+
+@media (max-width: 1360px) {
   .stitch-main-grid.left-open.canvas-open {
-    grid-template-columns: 260px minmax(0, 1fr) 300px;
+    grid-template-columns: 240px minmax(320px, 1fr) minmax(480px, 1.2fr);
+  }
+  .stitch-main-grid.left-open.canvas-open.width-split {
+    grid-template-columns: 220px 1fr 1fr;
+  }
+  .stitch-main-grid.left-open.canvas-open.width-wide {
+    grid-template-columns: 200px 1fr 1.6fr;
+  }
+  .stitch-main-grid.studio-maximized.left-open {
+    grid-template-columns: 240px minmax(0, 1fr) !important;
   }
 }
 
@@ -375,8 +438,10 @@
   .stitch-main-grid.left-open.canvas-open,
   .stitch-main-grid.left-open.canvas-closed,
   .stitch-main-grid.left-closed.canvas-open,
-  .stitch-main-grid.left-closed.canvas-closed {
-    grid-template-columns: 1fr;
+  .stitch-main-grid.left-closed.canvas-closed,
+  .stitch-main-grid.studio-maximized.left-open,
+  .stitch-main-grid.studio-maximized.left-closed {
+    grid-template-columns: 1fr !important;
     overflow: visible;
   }
 }
@@ -427,225 +492,245 @@
   border-radius: 4px;
 }
 
-/* Header with collapse button */
-.stitch-panel-top-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 0.35rem;
-  border-bottom: 1px solid var(--stitch-border);
-}
-
-.stitch-panel-heading {
+/* ChatGPT-Style + New Chat Button */
+.stitch-new-chat-btn {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.84rem;
-  font-weight: 800;
-  color: var(--stitch-text-main);
-}
-
-.stitch-icon-toggle-btn {
-  background: transparent;
-  border: none;
-  color: var(--stitch-text-muted);
-  cursor: pointer;
-  padding: 0.2rem;
-  display: flex;
-  align-items: center;
-  border-radius: 4px;
-  transition: var(--stitch-transition);
-}
-
-.stitch-icon-toggle-btn:hover {
-  color: var(--stitch-text-main);
-  background: var(--stitch-surface-subtle);
-}
-
-/* Compact Minimizable Filter Summary Card */
-.stitch-filter-compact-box {
-  background: var(--stitch-surface-subtle);
-  border: 1px solid var(--stitch-border);
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.6rem 0.85rem;
   border-radius: var(--stitch-radius-md);
-  padding: 0.5rem 0.65rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  cursor: pointer;
-  transition: var(--stitch-transition);
-}
-
-.stitch-filter-compact-box:hover {
-  border-color: var(--stitch-primary);
-  background: var(--stitch-surface-hover);
-}
-
-.stitch-filter-summary-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.stitch-filter-active-pills {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  flex-wrap: wrap;
-}
-
-.stitch-mini-tag {
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 0.1rem 0.35rem;
-  border-radius: 4px;
-  background: var(--stitch-primary-light);
-  color: var(--stitch-primary-text);
-}
-
-.stitch-filter-edit-hint {
-  font-size: 0.68rem;
-  color: var(--stitch-primary);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-/* Expanded Filter Accordion */
-.stitch-filter-accordion {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  padding: 0.6rem;
-  background: var(--stitch-surface-subtle);
-  border: 1px solid var(--stitch-primary-border);
-  border-radius: var(--stitch-radius-md);
-  animation: slideFilter 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes slideFilter {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.stitch-section-title {
-  font-size: 0.7rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--stitch-text-muted);
-}
-
-/* Boards Grid */
-.stitch-grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.3rem;
-}
-
-.stitch-choice-btn {
-  padding: 0.35rem 0.45rem;
-  background: var(--stitch-surface);
-  border: 1px solid var(--stitch-border);
-  border-radius: var(--stitch-radius-sm);
-  color: var(--stitch-text-sub);
-  font-size: 0.76rem;
-  font-weight: 700;
-  cursor: pointer;
-  text-align: center;
-  transition: var(--stitch-transition);
-}
-
-.stitch-choice-btn:hover {
-  border-color: var(--stitch-primary);
-  color: var(--stitch-primary);
-}
-
-.stitch-choice-btn.active {
-  background: var(--stitch-primary);
-  border-color: var(--stitch-primary);
+  background: linear-gradient(135deg, var(--stitch-primary) 0%, #7c3aed 100%);
   color: #ffffff;
-  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+  transition: var(--stitch-transition);
 }
 
-/* Compact Classes Row */
-.stitch-grid-5 {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
+.stitch-new-chat-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+  filter: brightness(1.05);
+}
+
+/* Sidebar Tab Pills (Chapters vs History) */
+.stitch-sidebar-tab-pills {
+  display: flex;
+  background: var(--stitch-surface-subtle);
+  padding: 0.2rem;
+  border-radius: var(--stitch-radius-md);
+  border: 1px solid var(--stitch-border);
   gap: 0.2rem;
 }
 
-.stitch-pill-btn {
-  padding: 0.35rem 0.1rem;
-  background: var(--stitch-surface);
-  border: 1px solid var(--stitch-border);
+.stitch-side-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.45rem;
   border-radius: var(--stitch-radius-sm);
-  color: var(--stitch-text-sub);
-  font-size: 0.72rem;
+  background: transparent;
+  border: none;
+  color: var(--stitch-text-muted);
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
-  text-align: center;
   transition: var(--stitch-transition);
 }
 
-.stitch-pill-btn:hover {
-  border-color: var(--stitch-primary);
+.stitch-side-tab:hover {
+  color: var(--stitch-text-main);
+}
+
+.stitch-side-tab.active {
+  background: var(--stitch-surface);
   color: var(--stitch-primary);
+  box-shadow: var(--stitch-shadow-xs);
 }
 
-.stitch-pill-btn.active {
-  background: var(--stitch-primary);
-  border-color: var(--stitch-primary);
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+/* Search input for Chapters & History */
+.stitch-search-input-box {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.6rem;
+  background: var(--stitch-surface-subtle);
+  border: 1px solid var(--stitch-border);
+  border-radius: var(--stitch-radius-md);
+  margin-bottom: 0.35rem;
 }
 
-/* Chapters Section */
-.stitch-chapters-wrapper {
+.stitch-search-field {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 0.76rem;
+  color: var(--stitch-text-main);
+  outline: none;
+}
+
+/* Tavily Live Syllabus Sync Button */
+.stitch-tavily-sync-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.6rem;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #0284c7;
+  border-radius: var(--stitch-radius-md);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 0.45rem;
+  transition: var(--stitch-transition);
+}
+
+[data-theme='dark'] .stitch-tavily-sync-btn {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.15);
+}
+
+.stitch-tavily-sync-btn:hover {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #0284c7;
+}
+
+.stitch-tavily-status-msg {
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--stitch-radius-sm);
+  background: var(--stitch-success-light);
+  border: 1px solid var(--stitch-success-border);
+  color: var(--stitch-success);
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  line-height: 1.3;
+}
+
+/* Chat History Feed Styles */
+.stitch-history-wrapper {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
-.stitch-chapters-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 0.3rem;
-  border-bottom: 1px solid var(--stitch-border);
-  margin-bottom: 0.35rem;
-}
-
-.stitch-chap-feed {
+.stitch-history-feed {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
   overflow-y: auto;
 }
 
-.stitch-chap-item {
+.stitch-empty-history {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--stitch-text-muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.stitch-history-item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.6rem;
+  padding: 0.5rem 0.65rem;
   background: var(--stitch-surface-subtle);
   border: 1px solid var(--stitch-border);
   border-radius: var(--stitch-radius-md);
   cursor: pointer;
-  text-align: left;
   transition: var(--stitch-transition);
 }
 
-.stitch-chap-item:hover {
-  border-color: var(--stitch-primary);
+.stitch-history-item:hover {
   background: var(--stitch-surface-hover);
+  border-color: var(--stitch-primary);
 }
 
-.stitch-chap-item.active {
-  border-color: var(--stitch-primary);
+.stitch-history-item.active {
   background: var(--stitch-primary-light);
-  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12);
+  border-color: var(--stitch-primary-border);
+}
+
+.stitch-history-icon {
+  color: var(--stitch-primary);
+  flex-shrink: 0;
+}
+
+.stitch-history-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.stitch-history-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--stitch-text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stitch-history-sub {
+  font-size: 0.68rem;
+  color: var(--stitch-text-muted);
+}
+
+.stitch-history-del-btn {
+  background: transparent;
+  border: none;
+  color: var(--stitch-text-muted);
+  cursor: pointer;
+  padding: 0.2rem;
+  border-radius: 4px;
+  opacity: 0.6;
+  transition: var(--stitch-transition);
+}
+
+.stitch-history-del-btn:hover {
+  opacity: 1;
+  color: var(--stitch-danger);
+  background: var(--stitch-danger-light);
+}
+
+/* Prominent Visual Learning Highlight Button */
+.stitch-action-btn.visual-learning-highlight {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 10px rgba(79, 70, 229, 0.35) !important;
+  animation: pulseGlow 2.5s infinite;
+}
+
+@keyframes pulseGlow {
+  0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.5); }
+  70% { box-shadow: 0 0 0 6px rgba(79, 70, 229, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+}
+
+.stitch-tool-btn.filter-pill {
+  background: var(--stitch-surface-subtle);
+  border: 1px solid var(--stitch-border);
+  color: var(--stitch-text-main);
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.stitch-tool-btn.filter-pill:hover {
+  border-color: var(--stitch-primary);
+  background: var(--stitch-surface-hover);
 }
 
 .stitch-chap-num {
@@ -1673,3 +1758,297 @@
   font-size: 1.05rem;
   font-weight: 800;
 }
+
+/* ==========================================================================
+   15. CURRICULUM CONTROLS & TAVILY BOARD DISCOVERY
+   ========================================================================== */
+
+.stitch-curriculum-card {
+  background: var(--stitch-surface-subtle);
+  border: 1px solid var(--stitch-border);
+  border-radius: var(--stitch-radius-md);
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-shadow: var(--stitch-shadow-xs);
+}
+
+.stitch-curriculum-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stitch-curriculum-title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--stitch-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.stitch-curriculum-discover-btn {
+  background: rgba(79, 70, 229, 0.1);
+  border: 1px solid rgba(79, 70, 229, 0.25);
+  color: var(--stitch-primary);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.2rem 0.45rem;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  transition: var(--stitch-transition);
+}
+
+.stitch-curriculum-discover-btn:hover {
+  background: var(--stitch-primary);
+  color: #ffffff;
+}
+
+.stitch-curriculum-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.stitch-curriculum-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--stitch-text-muted);
+}
+
+.stitch-curriculum-select {
+  width: 100%;
+  padding: 0.38rem 0.55rem;
+  border-radius: var(--stitch-radius-sm);
+  background: var(--stitch-surface);
+  border: 1px solid var(--stitch-border);
+  color: var(--stitch-text-main);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: var(--stitch-transition);
+}
+
+.stitch-curriculum-select:hover {
+  border-color: var(--stitch-primary);
+}
+
+.stitch-curriculum-select:focus {
+  border-color: var(--stitch-primary);
+  box-shadow: 0 0 0 2px var(--stitch-primary-light);
+}
+
+.stitch-curriculum-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.stitch-board-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.65rem;
+  max-height: 380px;
+  overflow-y: auto;
+  padding: 0.2rem;
+}
+
+.stitch-board-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.7rem 0.85rem;
+  background: var(--stitch-surface-subtle);
+  border: 1px solid var(--stitch-border);
+  border-radius: var(--stitch-radius-md);
+  cursor: pointer;
+  text-align: left;
+  transition: var(--stitch-transition);
+}
+
+.stitch-board-card:hover {
+  border-color: var(--stitch-primary);
+  background: var(--stitch-surface-hover);
+  transform: translateY(-1px);
+}
+
+.stitch-board-card.active {
+  border-color: var(--stitch-primary);
+  background: var(--stitch-primary-light);
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+}
+
+.stitch-board-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.stitch-board-id-badge {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--stitch-primary);
+}
+
+.stitch-board-region-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  background: var(--stitch-border);
+  color: var(--stitch-text-muted);
+}
+
+.stitch-board-card-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--stitch-text-main);
+  line-height: 1.25;
+}
+
+.stitch-board-card-desc {
+  font-size: 0.7rem;
+  color: var(--stitch-text-muted);
+  line-height: 1.35;
+}
+
+.stitch-category-pills {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding-bottom: 0.3rem;
+  margin-bottom: 0.6rem;
+}
+
+.stitch-category-pill {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--stitch-surface-subtle);
+  border: 1px solid var(--stitch-border);
+  color: var(--stitch-text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--stitch-transition);
+}
+
+.stitch-category-pill.active {
+  background: var(--stitch-primary);
+  border-color: var(--stitch-primary);
+  color: #ffffff;
+}
+
+.stitch-chapters-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  gap: 0.6rem;
+  color: var(--stitch-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ==========================================================================
+   Prepare Smart Classroom & Sub-topics
+   ========================================================================== */
+.stitch-prepare-classroom-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-bottom: 0.5rem;
+}
+
+.stitch-prepare-classroom-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5);
+  filter: brightness(1.08);
+}
+
+.stitch-prepare-classroom-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Sub-topics list inside chapter card */
+.stitch-chap-subtopics-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--stitch-border);
+  width: 100%;
+}
+
+.stitch-chap-subtopics-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--stitch-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.stitch-chap-subtopics-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.stitch-subtopic-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.18rem 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid var(--stitch-border);
+  background: var(--stitch-surface);
+  color: var(--stitch-text-sub);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+}
+
+.stitch-subtopic-btn:hover {
+  background: var(--stitch-primary-light);
+  color: var(--stitch-primary-text);
+  border-color: var(--stitch-primary);
+  transform: translateY(-1px);
+}
+
+.stitch-subtopic-btn.active {
+  background: var(--stitch-primary);
+  color: #ffffff;
+  border-color: var(--stitch-primary);
+  box-shadow: 0 1px 4px rgba(79, 70, 229, 0.3);
+}
+
