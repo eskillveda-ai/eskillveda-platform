@@ -11,7 +11,7 @@ export const mentorService = {
   getOverview: async () => {
     try {
       return await restRequest(`${getBaseUrl()}/overview`);
-    } catch (e) {
+    } catch {
       return await restRequest(`${MENTOR_SERVICE_BASE}/overview`);
     }
   },
@@ -22,7 +22,7 @@ export const mentorService = {
   getMentees: async () => {
     try {
       return await restRequest(`${getBaseUrl()}/mentees`);
-    } catch (e) {
+    } catch {
       return await restRequest(`${MENTOR_SERVICE_BASE}/mentees`);
     }
   },
@@ -37,7 +37,7 @@ export const mentorService = {
         method: 'POST',
         body: JSON.stringify(payload),
       });
-    } catch (e) {
+    } catch {
       return await restRequest(`${MENTOR_SERVICE_BASE}/reviews/${reviewId}/feedback`, {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -55,7 +55,7 @@ export const mentorService = {
         method: 'POST',
         body: JSON.stringify(payload),
       });
-    } catch (e) {
+    } catch {
       return await restRequest(`${MENTOR_SERVICE_BASE}/ai/review-assistant`, {
         method: 'POST',
         body: JSON.stringify(payload),

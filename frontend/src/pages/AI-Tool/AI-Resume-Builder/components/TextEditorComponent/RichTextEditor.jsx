@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, memo, useMemo } from 'react';
 import DOMPurify from 'dompurify';
+import { Undo, Redo, X } from 'lucide-react';
 import AI_Enhancer_btn from './AI_Enhancer_btn';
 import './RichTextEditor.css';
 
@@ -43,7 +44,9 @@ const Modal = ({ isOpen, onClose, title, children }) => {
       <div className="bg-white rounded-lg p-6 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-semibold">{title}</h3>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">✕</button>
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-700 cursor-pointer p-1">
+            <X size={16} />
+          </button>
         </div>
         {children}
       </div>
@@ -57,8 +60,8 @@ const ItalicIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" width="18"
 const UnderlineIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 17c3.31 0 6-2.69 6-6V3h-2.5v8c0 1.93-1.57 3.5-3.5 3.5S8.5 12.93 8.5 11V3H6v8c0 3.31 2.69 6 6 6zm-7 2v2h14v-2H5z"></path></svg>;
 const BulletedListIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z"></path></svg>;
 const NumberedListIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M2 17h2v.5H3v1h1v.5H2v1h3v-4H2v1zm1-9h1V4H2v1h1v3zm-1 3h1.8L2 13.1v.9h3v-1H3.2L5 11.1V10H2v1zm5-6v2h14V5H7zm0 14h14v-2H7v2zm0-6h14v-2H7v2z"></path></svg>;
-const UndoIcon = () => <span>↶</span>;
-const RedoIcon = () => <span>↷</span>;
+const UndoIcon = () => <Undo size={16} />;
+const RedoIcon = () => <Redo size={16} />;
 
 // --- Main Component: RichTextEditor ---
 const RichTextEditor = memo(({

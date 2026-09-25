@@ -294,9 +294,9 @@ export const ottCoursesData = [
 
 export const ottCategories = [
   { id: "all", label: "All Masterclasses", icon: "Sparkles" },
-  { id: "trending", label: "🔥 Top 10 Trending", icon: "TrendingUp" },
-  { id: "ai", label: "🤖 AI & Machine Learning", icon: "Cpu" },
-  { id: "web", label: "💻 Full-Stack & Web Engineering", icon: "Code2" },
-  { id: "design", label: "🎨 UI/UX Design", icon: "Palette" },
-  { id: "cloud", label: "☁️ Cloud & System Design", icon: "Server" }
+  { id: "trending", label: "Top 10 Trending", icon: "TrendingUp" },
+  { id: "ai", label: "AI & Machine Learning", icon: "Cpu" },
+  { id: "web", label: "Full-Stack & Web Engineering", icon: "Code2" },
+  { id: "design", label: "UI/UX Design", icon: "Palette" },
+  { id: "cloud", label: "Cloud & System Design", icon: "Server" }
 ];

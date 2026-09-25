@@ -51,10 +51,10 @@ export const SUBJECTS = [
 ];
 
 export const LANGUAGES = [
-  { id: 'en', label: 'English', native: 'English', flag: '🇬🇧' },
-  { id: 'as', label: 'Assamese', native: 'অসমীয়া', flag: '🇮🇳' },
-  { id: 'hi', label: 'Hindi', native: 'हिंदी', flag: '🇮🇳' },
-  { id: 'bn', label: 'Bengali', native: 'বাংলা', flag: '🇮🇳' },
+  { id: 'en', label: 'English', native: 'English' },
+  { id: 'as', label: 'Assamese', native: 'অসমীয়া' },
+  { id: 'hi', label: 'Hindi', native: 'हिंदी' },
+  { id: 'bn', label: 'Bengali', native: 'বাংলা' },
 ];
 
 export const CURRICULUM_DATA = {
@@ -611,7 +611,7 @@ export function getCurriculum(board = 'CBSE', classLevel = '10', subject = 'Scie
 
 export const SAMPLE_PROMPTS = {
   tutor: [
-    { title: '📊 Visual Diagram & Flow', prompt: 'Create a visual ASCII/Box diagram and concept flow chart for this topic in a ```diagram block, with key formulas ($$...$$), variables, and units clearly explained.' },
+    { title: 'Visual Diagram & Flow', prompt: 'Create a visual ASCII/Box diagram and concept flow chart for this topic in a ```diagram block, with key formulas ($$...$$), variables, and units clearly explained.' },
     { title: 'Explain with Real-world Analogy', prompt: 'Explain the concept of Inertia (Newton\'s 1st Law) using a moving bus analogy and simple everyday examples.' },
     { title: 'Step-by-Step Derivation', prompt: 'Show the step-by-step mathematical derivation of the 2nd Equation of Motion ($$s = ut + \\frac{1}{2}at^2$$) with formulas and variable definitions.' },
     { title: 'Bilingual Assamese Explanation', prompt: 'পোহৰৰ প্ৰতিসৰণৰ নিয়মকেইটা (Laws of Refraction) আৰু স্নেলৰ নিয়ম ($$\\frac{\\sin i}{\\sin r} = \\text{constant}$$) সহজ ভাষাত উদাহৰণসহ বুজাই দিয়ক।' },

@@ -1,154 +1,243 @@
-/* Professional eSkillVeda Brand Colors */
+/* ==========================================================================
+   eSkillVeda Design System Tokens & Semantic Variable Architecture
+   Supports: Light & Dark Mode with Zero FOUC, WCAG 2.1 AA Compliance
+   ========================================================================== */
 
-/* LIGHT MODE */
-:root {
-  /* Primary Brand Gradients - Using #00509d */
-  --primary-gradient: linear-gradient(135deg, #00509d 0%, #083a6b 50%, #062c54 100%);
-  --primary-gradient-hover: linear-gradient(135deg, #1a5aa3 0%, #1a3c5a 50%, #2a3444 100%);
-  --accent-gradient: linear-gradient(90deg, #00509d, #3b82f6, #6366f1, #8b5cf6);
-  --border-gradient: linear-gradient(90deg, #00509d, #3b82f6);
-  
-  /* Primary Colors - Based on #00509d */
-  --primary-blue: #00509d; /* Your exact blue */
-  --primary-blue-light: #0ea5e9; /* Lighter accent for contrast */
-  --primary-blue-dark: #003d77; /* Darker version of #00509d */
-  
-  --primary-gold: #F4C430;
-  --secondary-blue: #0ea5e9; /* Complementary accent */
-  --light-blue: #E6F2FF; /* Very light version of #00509d */
+/* --------------------------------------------------------------------------
+   LIGHT MODE (Default)
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme='light'] {
+  /* Surface & Canvas System */
+  --color-bg-canvas: #ffffff;
+  --color-bg-surface: #f8fafc;
+  --color-bg-elevated: #ffffff;
+  --color-bg-overlay: rgba(15, 23, 42, 0.4);
 
+  /* Brand Primary: eSkillVeda Official Blue (#0c53a0) */
+  --color-primary: #0c53a0;
+  --color-primary-hover: #0a4484;
+  --color-primary-active: #08396d;
+  --color-primary-light: #1b74cb;
+  --color-primary-dark: #073059;
+  --color-primary-subtle: #eff6fc;
 
-  .text-es-yellow {
-  color: #FFD700; /* example bright yellow */
-}
+  /* Brand Accent: eSkillVeda Official Yellow (#fcd00f) */
+  --color-accent: #fcd00f;
+  --color-accent-hover: #e6bd05;
+  --color-accent-subtle: #fffde7;
 
-.text-es-white {
-  color: #FFFFFF; /* white */
-}
-
-  /* Professional Grays */
-  --gray-50: #F8FAFC;
-  --gray-100: #F1F5F9;
-  --gray-200: #E2E8F0;
-  --gray-300: #CBD5E1;
-  --gray-400: #94A3B8;
-  --gray-500: #64748B;
-  --gray-600: #475569;
-  --gray-700: #334155;
-  --gray-800: #1E293B;
-  --gray-900: #0F172A;
-
-  /* Semantic Colors */
-  --success: #10B981;
-  --warning: #F59E0B;
-  --error: #EF4444;
-  --info: #00509d; /* Use your blue for info */
-
-  /* Notification Colors */
-  --success-text: #047857;
-  --success-bg: rgba(16, 185, 129, 0.1);
-  --error-text: #B91C1C;
-  --error-bg: rgba(239, 68, 68, 0.1);
-  --info-text: #00509d;
-  --info-bg: rgba(0, 80, 157, 0.1);
-
-  /* Background System */
-  --background: #FFFFFF;
-  --surface: #F8FAFC;
-  --surface-elevated: #FFFFFF;
-
-  /* Text System */
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
-  --text-inverse: #FFFFFF;
+  /* Typography / Text Colors (WCAG AA compliant against Canvas & Surface) */
+  --color-text-primary: #0f172a;    /* Contrast > 12:1 on white */
+  --color-text-secondary: #475569;  /* Contrast > 5.5:1 on white */
+  --color-text-muted: #64748b;      /* Contrast > 4.5:1 on white */
+  --color-text-inverse: #ffffff;
 
   /* Border System */
-  --border-light: #E2E8F0;
-  --border-medium: #CBD5E1;
-  --border-strong: #94A3B8;
+  --color-border-subtle: #e2e8f0;
+  --color-border-default: #cbd5e1;
+  --color-border-strong: #94a3b8;
 
-  /* Shadow System */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-base: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  /* Semantic Feedback System */
+  --color-success: #10b981;
+  --color-success-text: #065f46;
+  --color-success-bg: rgba(16, 185, 129, 0.12);
 
-  /* Legacy Variables for Compatibility */
-  --primary-accent: var(--primary-gold);
-  --secondary-accent: #00509d; /* Your blue */
-  --subtle-borders: var(--border-light);
+  --color-warning: #f59e0b;
+  --color-warning-text: #92400e;
+  --color-warning-bg: rgba(245, 158, 11, 0.12);
+
+  --color-error: #ef4444;
+  --color-error-text: #991b1b;
+  --color-error-bg: rgba(239, 68, 68, 0.12);
+
+  --color-info: #0ea5e9;
+  --color-info-text: #075985;
+  --color-info-bg: rgba(14, 165, 233, 0.12);
+
+  /* Elevation Shadows (Soft natural ambient light) */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-base: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.08);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+
+  /* Gradients */
+  --primary-gradient: linear-gradient(135deg, #0c53a0 0%, #0a4484 50%, #073059 100%);
+  --primary-gradient-hover: linear-gradient(135deg, #1b74cb 0%, #0c53a0 50%, #0a4484 100%);
+  --accent-gradient: linear-gradient(90deg, #0c53a0, #1b74cb, #fcd00f);
+  --border-gradient: linear-gradient(90deg, #0c53a0, #1b74cb);
+
+  /* ------------------------------------------------------------------------
+     BACKWARD-COMPATIBILITY ALIASES (Preserves existing JSX code without breaks)
+     ------------------------------------------------------------------------ */
+  --background: var(--color-bg-canvas);
+  --surface: var(--color-bg-surface);
+  --surface-elevated: var(--color-bg-elevated);
+  --primary-blue: var(--color-primary);
+  --primary-blue-light: var(--color-primary-light);
+  --primary-blue-dark: var(--color-primary-dark);
+  --primary-gold: var(--color-accent);
+  --secondary-blue: var(--color-primary-light);
+  --light-blue: var(--color-primary-subtle);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+  --text-inverse: var(--color-text-inverse);
+  --border-light: var(--color-border-subtle);
+  --border-medium: var(--color-border-default);
+  --border-strong: var(--color-border-strong);
+  --primary-accent: var(--color-accent);
+  --secondary-accent: var(--color-primary);
+  --subtle-borders: var(--color-border-subtle);
+  --success: var(--color-success);
+  --warning: var(--color-warning);
+  --error: var(--color-error);
+  --info: var(--color-info);
+  --success-text: var(--color-success-text);
+  --success-bg: var(--color-success-bg);
+  --error-text: var(--color-error-text);
+  --error-bg: var(--color-error-bg);
+  --info-text: var(--color-info-text);
+  --info-bg: var(--color-info-bg);
 }
 
-/* DARK MODE */
-[data-theme='dark'] {
-  /* Primary Brand Gradients - Lighter variants for dark theme */
-  --primary-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+/* --------------------------------------------------------------------------
+   DARK MODE
+   -------------------------------------------------------------------------- */
+[data-theme='dark'],
+.dark {
+  /* Surface & Canvas System */
+  --color-bg-canvas: #0b1120;
+  --color-bg-surface: #131d31;
+  --color-bg-elevated: #1e293b;
+  --color-bg-overlay: rgba(0, 0, 0, 0.7);
+
+  /* Brand Primary: Tuned for Dark Background Contrast */
+  --color-primary: #38bdf8;
+  --color-primary-hover: #7dd3fc;
+  --color-primary-active: #bae6fd;
+  --color-primary-light: #93c5fd;
+  --color-primary-dark: #0284c7;
+  --color-primary-subtle: rgba(56, 189, 248, 0.18);
+
+  /* Brand Accent: eSkillVeda Official Yellow (#fcd00f) */
+  --color-accent: #fcd00f;
+  --color-accent-hover: #fde047;
+  --color-accent-subtle: rgba(252, 208, 15, 0.18);
+
+  /* Typography / Text Colors */
+  --color-text-primary: #f8fafc;    /* High contrast crisp white-slate */
+  --color-text-secondary: #cbd5e1;  /* Subtle slate-gray */
+  --color-text-muted: #94a3b8;      /* Muted slate */
+  --color-text-inverse: #0b1120;
+
+  /* Border System */
+  --color-border-subtle: #1e293b;
+  --color-border-default: #334155;
+  --color-border-strong: #475569;
+
+  /* Semantic Feedback System (Optimized luminescence for dark canvas) */
+  --color-success: #34d399;
+  --color-success-text: #6ee7b7;
+  --color-success-bg: rgba(52, 211, 153, 0.15);
+
+  --color-warning: #fbbf24;
+  --color-warning-text: #fde68a;
+  --color-warning-bg: rgba(251, 191, 36, 0.15);
+
+  --color-error: #f87171;
+  --color-error-text: #fca5a5;
+  --color-error-bg: rgba(248, 113, 113, 0.15);
+
+  --color-info: #38bdf8;
+  --color-info-text: #7dd3fc;
+  --color-info-bg: rgba(56, 189, 248, 0.15);
+
+  /* Elevation Shadows (Deeper ambient contrast) */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-base: 0 1px 3px 0 rgba(0, 0, 0, 0.5), 0 1px 2px -1px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -4px rgba(0, 0, 0, 0.6);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.7), 0 8px 10px -6px rgba(0, 0, 0, 0.7);
+
+  /* Gradients */
+  --primary-gradient: linear-gradient(135deg, #0b1120 0%, #1e293b 50%, #334155 100%);
   --primary-gradient-hover: linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%);
-  --accent-gradient: linear-gradient(90deg, #4d7dd9, #3b82f6, #6366f1, #8b5cf6); /* Lighter start */
-  --border-gradient: linear-gradient(90deg, #4d7dd9, #3b82f6);
-  
-  /* Primary Colors - Brighter versions for dark backgrounds */
-  --primary-blue: #4d7dd9; /* Lighter version of #00509d for contrast */
-  --primary-blue-light: #70a5f0; /* Even lighter for accents */
-  --primary-blue-dark: #2563eb; /* Fallback darker blue */
-  
-  --primary-gold: #FCD34D;
-  --secondary-blue: #60A5FA;
-  --light-blue: #1E293B;
+  --accent-gradient: linear-gradient(90deg, #0c53a0, #1b74cb, #818cf8, #a78bfa);
+  --border-gradient: linear-gradient(90deg, #0c53a0, #1b74cb);
 
-  /* Professional Grays (Inverted) */
-  --gray-50: #0F172A;
-  --gray-100: #1E293B;
-  --gray-200: #334155;
-  --gray-300: #475569;
-  --gray-400: #64748B;
-  --gray-500: #94A3B8;
-  --gray-600: #CBD5E1;
-  --gray-700: #E2E8F0;
-  --gray-800: #F1F5F9;
-  --gray-900: #F8FAFC;
+  /* ------------------------------------------------------------------------
+     BACKWARD-COMPATIBILITY ALIASES (Dark Mode)
+     ------------------------------------------------------------------------ */
+  --background: var(--color-bg-canvas);
+  --surface: var(--color-bg-surface);
+  --surface-elevated: var(--color-bg-elevated);
+  --primary-blue: var(--color-primary);
+  --primary-blue-light: var(--color-primary-light);
+  --primary-blue-dark: var(--color-primary-dark);
+  --primary-gold: var(--color-accent);
+  --secondary-blue: var(--color-primary-light);
+  --light-blue: #1e293b;
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+  --text-inverse: var(--color-text-inverse);
+  --border-light: var(--color-border-subtle);
+  --border-medium: var(--color-border-default);
+  --border-strong: var(--color-border-strong);
+  --primary-accent: var(--color-accent);
+  --secondary-accent: var(--color-primary);
+  --subtle-borders: var(--color-border-subtle);
+  --success: var(--color-success);
+  --warning: var(--color-warning);
+  --error: var(--color-error);
+  --info: var(--color-info);
+  --success-text: var(--color-success-text);
+  --success-bg: var(--color-success-bg);
+  --error-text: var(--color-error-text);
+  --error-bg: var(--color-error-bg);
+  --info-text: var(--color-info-text);
+  --info-bg: var(--color-info-bg);
+}
 
-  /* Semantic Colors (Dark Mode Optimized) */
-  --success: #34D399;
-  --warning: #FBBF24;
-  --error: #F87171;
-  --info: #4d7dd9; /* Lighter version of your blue */
+/* --------------------------------------------------------------------------
+   SHARED TOKENS: Spatial Scale, Radii & Fluid Typography
+   -------------------------------------------------------------------------- */
+:root {
+  /* Strict 4px/8px Spatial Scale */
+  --spacing-0: 0px;
+  --spacing-1: 0.25rem; /* 4px */
+  --spacing-2: 0.5rem;  /* 8px */
+  --spacing-3: 0.75rem; /* 12px */
+  --spacing-4: 1rem;    /* 16px */
+  --spacing-5: 1.25rem; /* 20px */
+  --spacing-6: 1.5rem;  /* 24px */
+  --spacing-8: 2rem;    /* 32px */
+  --spacing-10: 2.5rem; /* 40px */
+  --spacing-12: 3rem;   /* 48px */
+  --spacing-16: 4rem;   /* 64px */
 
-  /* Notification Colors */
-  --success-text: var(--success);
-  --success-bg: rgba(52, 211, 153, 0.15);
-  --error-text: var(--error);
-  --error-bg: rgba(248, 113, 113, 0.15);
-  --info-text: #4d7dd9;
-  --info-bg: rgba(77, 125, 217, 0.15);
+  /* Radius System */
+  --radius-xs: 0.125rem; /* 2px */
+  --radius-sm: 0.25rem;  /* 4px */
+  --radius-md: 0.5rem;   /* 8px */
+  --radius-lg: 0.75rem;  /* 12px */
+  --radius-xl: 1rem;     /* 16px */
+  --radius-2xl: 1.5rem;  /* 24px */
+  --radius-full: 9999px;
 
-  /* Background System */
-  --background: #0F172A;
-  --surface: #1E293B;
-  --surface-elevated: #1d232c;
+  /* Fluid Typography Tokens (Smooth scaling without media query jumps) */
+  --font-size-hero: clamp(2.25rem, 1.5rem + 3.5vw, 3.75rem);
+  --font-size-h1: clamp(1.85rem, 1.25rem + 2.4vw, 2.85rem);
+  --font-size-h2: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  --font-size-h3: clamp(1.25rem, 0.95rem + 1.1vw, 1.65rem);
+  --font-size-h4: clamp(1.05rem, 0.9rem + 0.6vw, 1.35rem);
 
-  /* Text System */
-  --text-primary: #F8FAFC;
-  --text-secondary: #CBD5E1;
-  --text-muted: #94A3B8;
-  --text-inverse: #0F172A;
-
-  /* Border System */
-  --border-light: #334155;
-  --border-medium: #475569;
-  --border-strong: #64748B;
-
-  /* Shadow System (Enhanced for dark mode) */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow-base: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.4), 0 8px 10px -6px rgb(0 0 0 / 0.4);
-
-  /* Legacy Variables for Compatibility */
-  --primary-accent: var(--primary-gold);
-  --secondary-accent: #4d7dd9; /* Lighter version for dark theme */
-  --subtle-borders: var(--border-light);
+  /* Motion Timing & Physics */
+  --motion-duration-fast: 150ms;
+  --motion-duration-normal: 250ms;
+  --motion-duration-slow: 400ms;
+  --motion-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 }

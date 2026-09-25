@@ -18,7 +18,7 @@
 }
 
 .gradient-accent {
-  background: linear-gradient(135deg, var(--primary-gold) 0%, #F59E0B 100%);
+  background: linear-gradient(135deg, var(--primary-gold) 0%, #e6bd05 100%);
 }
 
 .gradient-surface {
@@ -33,7 +33,7 @@
 }
 
 .gradient-text-accent {
-  background: linear-gradient(135deg, var(--primary-gold) 0%, #F59E0B 100%);
+  background: linear-gradient(135deg, var(--primary-gold) 0%, #e6bd05 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -85,7 +85,7 @@
 }
 
 .btn-accent:hover {
-  background: #F59E0B;
+  background: #e6bd05;
   box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }

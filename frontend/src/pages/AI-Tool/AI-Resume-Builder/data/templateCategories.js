@@ -7,7 +7,7 @@ export const RESUME_TEMPLATE_CATEGORIES = [
     icon: "Briefcase",
     badge: "99% ATS Pass Rate",
     description: "Traditional high-conversion single & clean column layouts engineered for Workday, Taleo & Greenhouse.",
-    color: "#3b82f6",
+    color: "#0c53a0",
     templates: [
       { id: "template_01_bw_classic.html.j2", name: "Harvard ATS Classic", tag: "Most Popular", layout: "1-Column" },
       { id: "template_08_gray_paper.html.j2", name: "Slate Corporate", tag: "Executive", layout: "1-Column" },

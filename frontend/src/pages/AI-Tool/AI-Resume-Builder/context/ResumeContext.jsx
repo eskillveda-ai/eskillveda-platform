@@ -41,7 +41,7 @@ export const ResumeProvider = ({ children }) => {
   });
   const [saved, setSaved] = useState(true);
 
-  // ✅ CRITICAL FIX: Wrap functions in useCallback to stabilize them.
+  // CRITICAL FIX: Wrap functions in useCallback to stabilize them.
   // This prevents infinite re-render loops in components that use them.
   const updateResumeData = useCallback((data) => {
     setResumeData(data);

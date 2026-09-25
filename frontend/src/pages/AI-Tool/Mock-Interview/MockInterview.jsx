@@ -3,10 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Mic, MicOff, Volume2, VolumeX, Sparkles, Send, FileText, 
   Settings, Award, CheckCircle, ChevronRight, Play, RefreshCcw, 
-  Printer, ArrowLeft, AlertCircle, HelpCircle, CheckSquare, Square
+  Printer, ArrowLeft, AlertCircle, HelpCircle, CheckSquare, Square,
+  UserCheck, Gauge
 } from 'lucide-react';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
+import { Select } from '../../../components/ui';
 import './MockInterview.css';
 
 const BACKEND_URL = import.meta.env.VITE_REEL_API_BASE || 'http://127.0.0.1:8002';
@@ -473,8 +475,10 @@ const MockInterview = () => {
                   <div className="parameters-grid">
                     <div className="form-element">
                       <label className="form-input-label">Interviewer Persona Tone</label>
-                      <select 
-                        className="select-dropdown"
+                      <Select 
+                        fullWidth
+                        size="md"
+                        leftIcon={<UserCheck />}
                         value={tone}
                         onChange={(e) => setTone(e.target.value)}
                       >
@@ -482,20 +486,22 @@ const MockInterview = () => {
                         <option value="Technical Deep-Dive">Architect Lead (Highly Technical)</option>
                         <option value="Stress Interview">Hard Board Panel (Skeptical & Strict)</option>
                         <option value="Friendly HR">Warm Recruiting Agent (Supportive)</option>
-                      </select>
+                      </Select>
                     </div>
 
                     <div className="form-element">
                       <label className="form-input-label">Difficulty Calibration</label>
-                      <select 
-                        className="select-dropdown"
+                      <Select 
+                        fullWidth
+                        size="md"
+                        leftIcon={<Gauge />}
                         value={difficulty}
                         onChange={(e) => setDifficulty(e.target.value)}
                       >
                         <option value="Easy">Easy (Entry-level fundamentals)</option>
                         <option value="Medium">Medium (Mid-level architectural challenges)</option>
                         <option value="Hard">Hard (Senior scenario deep-dives)</option>
-                      </select>
+                      </Select>
                     </div>
                   </div>
 

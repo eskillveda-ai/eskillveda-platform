@@ -119,15 +119,18 @@ async function callGeminiDirect({
   }
 
   // If all live cloud models fail (network or offline), invoke smart deterministic curriculum fallback
-  return getLocalHeuristicResponse(prompt, systemInstruction);
+  if (lastError) {
+    console.info(`[VidyAI] Falling back to local heuristic response: ${lastError.message}`);
+  }
+  return getLocalHeuristicResponse();
 }
 
 /**
  * Fallback AI engine generating rich curriculum-grounded structured responses when offline
  */
-function getLocalHeuristicResponse(prompt, systemInstruction) {
+function getLocalHeuristicResponse() {
   return {
-    text: `### 🎓 VidyAI Socratic Response (Curriculum Grounded)
+    text: `### VidyAI Socratic Response (Curriculum Grounded)
 
 Let's break down this concept step-by-step with formulas and visual understanding:
 
@@ -138,14 +141,14 @@ Let's break down this concept step-by-step with formulas and visual understandin
   [Governing Law]                                         [SI Unit / Outcome]
 \`\`\`
 
-### ⚡ Mathematical Formulation
+### Mathematical Formulation
 $$F = m \\cdot a$$
 
 - $F$: Net Force applied (Newton, $\\text{N}$)
 - $m$: Mass of object (Kilogram, $\\text{kg}$)
 - $a$: Acceleration produced (Meter/second$^2$, $\\text{m/s}^2$)
 
-> 💡 **Visual Intuition**: Picture pushing an empty cart versus a loaded cart. The more massive the object, the more force you need to achieve the same speed change!
+> **Visual Intuition**: Picture pushing an empty cart versus a loaded cart. The more massive the object, the more force you need to achieve the same speed change!
 
 *Generated with VidyAI Offline Grounded Engine.*`,
     modelUsed: "VidyAI-Heuristic-Engine (Gemini Fallback)",
@@ -187,7 +190,7 @@ Pedagogical & Visual Learning Directives:
 2. SUPPORT VISUAL LEARNERS:
    - Provide a visual ASCII / Box diagram or flowchart in a \`\`\`diagram code block whenever describing a process, reaction, circuit, biological pathway, or concept relationship (e.g. \`[Stage 1] ──▶ [Stage 2] ──▶ [Stage 3]\`).
    - Use clean Markdown comparison tables with headers (\`| Property | Concept A | Concept B |\`) when comparing topics.
-   - Use visual callouts: \`> 💡 **Visual Intuition**:\` or \`> ⚡ **Key Takeaway**:\` or \`> ⚠️ **Common Exam Mistake**:\`.
+   - Use visual callouts: \`> **Visual Intuition**:\` or \`> **Key Takeaway**:\` or \`> **Common Exam Mistake**:\`.
 3. MATHEMATICAL EQUATIONS & FORMULAS:
    - Format ALL mathematical and physical equations strictly in LaTeX using KaTeX delimiters:
      - Block equations: \`$$ ... $$\` (e.g. \`$$F = G \\frac{m_1 m_2}{r^2}$$\`, \`$$\\Delta x = v_0 t + \\frac{1}{2} a t^2$$\`)
@@ -233,10 +236,10 @@ ${chapter ? `Chapter: ${chapter.title}` : ""}
 Language: ${language === "as" ? "Assamese with English key terms" : "English"}
 
 Please provide:
-1. 📊 **ASCII / Box Flowchart Diagram**: Structured visual diagram in a \`\`\`diagram block showing inputs, steps, transformations, and outcomes with arrows (──▶).
-2. ⚡ **Core Mathematical Formulas / Laws**: Using KaTeX \`$$ ... $$\` with variable definitions and SI units.
-3. 🔬 **Visual Mental Model**: Real-life visual analogy to help visualize what is happening.
-4. 📋 **Summary Comparison Table**: Markdown table summarizing key variables, definitions, and applications.`;
+1. **ASCII / Box Flowchart Diagram**: Structured visual diagram in a \`\`\`diagram block showing inputs, steps, transformations, and outcomes with arrows (──▶).
+2. **Core Mathematical Formulas / Laws**: Using KaTeX \`$$ ... $$\` with variable definitions and SI units.
+3. **Visual Mental Model**: Real-life visual analogy to help visualize what is happening.
+4. **Summary Comparison Table**: Markdown table summarizing key variables, definitions, and applications.`;
 
   return await callGeminiDirect({
     prompt,
@@ -358,10 +361,10 @@ Exam Timeline: ${examDate}
 Language: ${language === "as" ? "Assamese & English" : "English"}
 
 Generate a detailed structured study plan containing:
-1. 📊 Diagnostic Summary & Missing Conceptual Prerequisites.
-2. 🗓️ 4-Week Step-by-Step Visual Roadmap with daily tasks, key NCERT/SEBA textbook references, and milestone practice tests.
-3. ⚡ High-Yield Formulas to memorize with KaTeX ($$...$$) formatting.
-4. ⚠️ High-Yield Exam Tips & Common Mistakes to Avoid.`;
+1. Diagnostic Summary & Missing Conceptual Prerequisites.
+2. 4-Week Step-by-Step Visual Roadmap with daily tasks, key NCERT/SEBA textbook references, and milestone practice tests.
+3. High-Yield Formulas to memorize with KaTeX ($$...$$) formatting.
+4. High-Yield Exam Tips & Common Mistakes to Avoid.`;
 
   return await callGeminiDirect({
     prompt,
@@ -390,10 +393,10 @@ Request: ${stepRequested} (Provide Step-by-Step Guidance, Visual Scaffolding, an
 Language: ${language === "as" ? "Assamese (অসমীয়া) with standard English formulas" : "English"}
 
 Guide them through:
-1. 📌 Given Information & What needs to be solved.
-2. ⚡ Formula / Theorem to apply (formatted in LaTeX $$...$$).
-3. 📝 Step 1: Algebraic / Numerical calculation step.
-4. 💡 Check Question prompting the student to attempt the final calculation step.`;
+1. Given Information & What needs to be solved.
+2. Formula / Theorem to apply (formatted in LaTeX $$...$$).
+3. Step 1: Algebraic / Numerical calculation step.
+4. Check Question prompting the student to attempt the final calculation step.`;
 
   return await callGeminiDirect({
     prompt,
@@ -522,9 +525,9 @@ Text to translate:
 "${text}"
 
 Provide:
-1. 🌐 Accurate and natural translation in ${tgtName}.
-2. 📋 Key Scientific / Technical Terms glossary in a clean Markdown table (Original → Translated → Meaning).
-3. 🗣️ Pronunciation / Reading guidance if applicable.`;
+1. Accurate and natural translation in ${tgtName}.
+2. Key Scientific / Technical Terms glossary in a clean Markdown table (Original → Translated → Meaning).
+3. Pronunciation / Reading guidance if applicable.`;
 
   return await callGeminiDirect({
     prompt,
@@ -806,14 +809,14 @@ Synthesize a complete Visual Learning package in STRICT JSON format:
     {
       "slideNumber": 3,
       "title": "Mathematical Formulation & Worked Example",
-      "badge": "⚡ Formula & Laws",
+      "badge": "Formula & Laws",
       "teacherNotes": "Derivation and numerical application with standard KaTeX formulas ($$...$$).",
       "takeaway": "SI units and variable meanings."
     },
     {
       "slideNumber": 4,
       "title": "Board Exam Pro-Tip & Self Check",
-      "badge": "💡 Teacher Pro Tip",
+      "badge": "Teacher Pro Tip",
       "teacherNotes": "High-yield examiner pro-tip, common student mistakes, and 1 quick check question.",
       "takeaway": "High-yield exam tip for 100% score."
     }
@@ -877,14 +880,14 @@ Return ONLY valid JSON.`;
         {
           slideNumber: 3,
           title: "Key Formulas & SI Units",
-          badge: "⚡ Formula & Laws",
+          badge: "Formula & Laws",
           teacherNotes: "Mathematical relationships expressed in standard notation: $$F = m \\cdot a$$. Always verify unit conversions.",
           takeaway: "Standard SI units and derivations."
         },
         {
           slideNumber: 4,
           title: "Exam Pro-Tip & Self Check",
-          badge: "💡 Teacher Pro Tip",
+          badge: "Teacher Pro Tip",
           teacherNotes: "Examiner Tip: Write clear steps, state the governing formula first, and box your final numerical answer with SI units!",
           takeaway: "Key takeaway for 100% score in board exams."
         }
@@ -905,68 +908,32 @@ Return ONLY valid JSON.`;
  */
 export async function prepareSmartClassroom({
   curriculumContext,
-  chapter,
-  selectedTopic = null,
-  language = "en",
-  slideLimit = 12,
+  topic = null,
   apiKey = null
 }) {
-  const { board = "CBSE", classLevel = "10", subject = "Science" } = curriculumContext || {};
-  const activeTopic = selectedTopic || chapter?.title || subject;
+  const { board = "CBSE", classLevel = "10", subject = "Science", chapter = null } = curriculumContext;
+  const activeTopic = topic || chapter?.title || "Key Curriculum Chapter";
 
-  // 1. Try Backend Gateway prepare-classroom endpoint
-  try {
-    const res = await fetch(`${GATEWAY_URL}/prepare-classroom`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        curriculumContext: {
-          board,
-          classLevel,
-          subject,
-          chapterTitle: chapter?.title || activeTopic,
-          chapterNumber: chapter?.number || 1
-        },
-        chapter,
-        selectedTopic: activeTopic,
-        language,
-        slideLimit,
-        apiKey
-      })
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.smartboard && data.slides) {
-        return data;
-      }
-    }
-  } catch (err) {
-    console.warn("[VidyAI Service] Backend prepare-classroom unreachable, falling back to direct synthesis:", err);
-  }
+  const prompt = `Synthesize a complete Smart Classroom multimedia lesson for ${board} Class ${classLevel} ${subject}.
+Chapter: "${chapter?.title || activeTopic}"
+Topic: "${activeTopic}"
 
-  // 2. Direct Gemini Classroom Synthesizer Fallback
-  const prompt = `Act as an elite Master Teacher and Smart Classroom Designer for ${board} Class ${classLevel} ${subject}.
-Chapter: ${chapter?.title || "Chapter 1"}
-Topic / Sub-topic: "${activeTopic}"
-Target Slides Limit: ${slideLimit} (adapt dynamically: 4-6 if small topic, up to 12 if full chapter).
-
-Generate a complete Smart Classroom package in STRICT JSON format:
+Provide a rich JSON object matching this schema:
 {
   "smartboard": {
     "title": "${activeTopic}",
     "subtitle": "${board} Class ${classLevel} • ${subject}",
-    "visualType": "flowchart",
-    "chalkNotes": "Full comprehensive chalkboard lesson with definitions, steps, and KaTeX math ($$...$$).",
-    "diagram": "[Input / Cause] ──▶ [Transformation] ──▶ [Observed Phenomenon]",
+    "chalkNotes": "Markdown chalkboard notes with KaTeX equations ($$...$$) and SI units.",
+    "diagram": "ASCII box diagram (──▶) of the scientific/mathematical mechanism.",
     "visualNodes": [
-      { "step": 1, "title": "Initial State", "description": "Cause and conditions", "badge": "Stage 1" },
-      { "step": 2, "title": "Mechanism", "description": "Interaction and process", "badge": "Stage 2" },
-      { "step": 3, "title": "Outcome", "description": "Result and SI units", "badge": "Stage 3" }
+      { "step": 1, "title": "Stage 1", "description": "Cause / Input", "badge": "Stage 1" },
+      { "step": 2, "title": "Stage 2", "description": "Transformation Flow", "badge": "Stage 2" },
+      { "step": 3, "title": "Stage 3", "description": "Result / Equilibrium", "badge": "Stage 3" }
     ],
     "formulas": [
-      { "equation": "$$LaTeX Formula$$", "variables": "Explanation of terms and units" }
+      { "equation": "$$...$$", "variables": "variable breakdown and units" }
     ],
-    "analogy": "Memorable real-life analogy."
+    "analogy": "Memorable visual real-life analogy."
   },
   "slides": [
     {
@@ -977,7 +944,7 @@ Generate a complete Smart Classroom package in STRICT JSON format:
       "takeaway": "Key definition."
     }
   ],
-  "pdfMaterial": "# ${chapter?.title || activeTopic}\\n\\n## 📚 Comprehensive Learning Material\\n\\n...",
+  "pdfMaterial": "# ${chapter?.title || activeTopic}\\n\\n## Comprehensive Learning Material\\n\\n...",
   "subtopics": ${JSON.stringify(chapter?.topics || [`${activeTopic} Overview`, `${activeTopic} Mechanism`, `${activeTopic} Applications`])}
 }
 Return ONLY valid JSON.`;
@@ -1029,19 +996,19 @@ Return ONLY valid JSON.`;
         {
           slideNumber: 3,
           title: "3. Mathematical Formulation & Laws",
-          badge: "⚡ Formulas & Laws",
+          badge: "Formulas & Laws",
           teacherNotes: "Core formulas and variable breakdown with standard SI units.",
           takeaway: "Always check SI unit conversions."
         },
         {
           slideNumber: 4,
           title: "4. Board Exam Strategy & Practice",
-          badge: "🏆 Examiner Strategy",
+          badge: "Examiner Strategy",
           teacherNotes: "Examiner Tip: State the law, write intermediate steps clearly, and box your final numerical answer with SI units!",
           takeaway: "Box your final answer with correct SI units."
         }
       ],
-      pdfMaterial: `# ${activeTopic}\n\n## 📚 Comprehensive Learning Material\n\n### 1. Concept Overview\n\nStudy notes for **${activeTopic}** in ${board} Class ${classLevel} ${subject}.\n\n### 2. Formulas & Derivations\n\n$$F = m \\cdot a$$\n\n### 3. Review Questions & Solutions\n\n1. Explain the fundamental law governing ${activeTopic}.\n2. State the standard SI units.`,
+      pdfMaterial: `# ${activeTopic}\n\n## Comprehensive Learning Material\n\n### 1. Concept Overview\n\nStudy notes for **${activeTopic}** in ${board} Class ${classLevel} ${subject}.\n\n### 2. Formulas & Derivations\n\n$$F = m \\cdot a$$\n\n### 3. Review Questions & Solutions\n\n1. Explain the fundamental law governing ${activeTopic}.\n2. State the standard SI units.`,
       subtopics: chapter?.topics || [`${activeTopic} Fundamentals`, `${activeTopic} Mechanism`, `${activeTopic} Formulas`, `${activeTopic} Exam Practice`]
     };
   }

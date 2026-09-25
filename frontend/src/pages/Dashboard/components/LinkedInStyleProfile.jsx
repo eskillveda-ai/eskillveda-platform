@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   Sparkles, 
   Upload, 
@@ -14,7 +14,8 @@ import {
   Link as LinkIcon, 
   Github, 
   Linkedin, 
-  Globe 
+  Globe,
+  MapPin
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -46,20 +47,12 @@ const LinkedInStyleProfile = ({ user }) => {
   const [newSkillInput, setNewSkillInput] = useState('');
   const [newInterestInput, setNewInterestInput] = useState('');
 
-  // Education form modal/toggle
-  const [showEduForm, setShowEduForm] = useState(false);
-  const [eduForm, setEduForm] = useState({ school: '', degree: '', year: '', grade: '' });
-
-  // Experience form modal/toggle
-  const [showExpForm, setShowExpForm] = useState(false);
-  const [expForm, setExpForm] = useState({ company: '', role: '', duration: '', description: '' });
-
   // Save to localStorage
   const saveProfile = (updated) => {
     setProfile(updated);
     localStorage.setItem('student_profile_' + (user?.id || 'demo'), JSON.stringify(updated));
     toast.success('Profile saved successfully!', {
-      style: { background: '#0f1624', color: '#fff', border: '1px solid #fbb03b' }
+      style: { background: '#0f1624', color: '#fff', border: '1px solid #fcd00f' }
     });
   };
 
@@ -78,8 +71,7 @@ const LinkedInStyleProfile = ({ user }) => {
       saveProfile(updated);
       setIsAiWritingBio(false);
       toast.success('AI Writer Agent enhanced your Headline & Bio!', {
-        icon: '✨',
-        style: { background: '#0f1624', color: '#fff', border: '1px solid #fbb03b' }
+        style: { background: '#0f1624', color: '#fff', border: '1px solid #fcd00f' }
       });
     }, 1200);
   };
@@ -94,8 +86,7 @@ const LinkedInStyleProfile = ({ user }) => {
       saveProfile(updated);
       setIsAiSuggestingSkills(false);
       toast.success('AI Agent added 6 in-demand skills matching your profile!', {
-        icon: '🚀',
-        style: { background: '#0f1624', color: '#fff', border: '1px solid #3b82f6' }
+        style: { background: '#0f1624', color: '#fff', border: '1px solid #0c53a0' }
       });
     }, 1000);
   };
@@ -147,174 +138,183 @@ const LinkedInStyleProfile = ({ user }) => {
   };
 
   return (
-    <div className="linkedin-profile-container" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+    <div className="linkedin-profile-container" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       {/* 1. Header Card (Cover, Avatar, Basic Info, AI Polish) */}
-      <div style={{ background: '#0f1624', border: '1px solid rgba(59, 130, 246, 0.2)', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 10px 30px rgba(0,0,0,0.4)' }}>
+      <div style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '14px', overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
         {/* Cover Banner */}
-        <div style={{ height: '140px', background: 'linear-gradient(135deg, #0c53a0 0%, #1e40af 50%, #fbb03b 100%)', position: 'relative' }}>
+        <div style={{ height: '110px', background: 'linear-gradient(135deg, #0c53a0 0%, #1e40af 50%, #fcd00f 100%)', position: 'relative' }}>
           <button 
             onClick={handleAiWriterEnhance}
             disabled={isAiWritingBio}
             style={{
               position: 'absolute',
-              top: '16px',
-              right: '16px',
+              top: '12px',
+              right: '12px',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.5rem',
-              padding: '0.5rem 1rem',
-              background: 'rgba(8, 11, 18, 0.85)',
-              border: '1px solid #fbb03b',
-              color: '#fbb03b',
+              gap: '0.4rem',
+              padding: '0.35rem 0.8rem',
+              background: 'rgba(8, 11, 18, 0.8)',
+              border: '1px solid #fcd00f',
+              color: '#fcd00f',
               borderRadius: '9999px',
-              fontSize: '0.85rem',
+              fontSize: '0.78rem',
               fontWeight: '700',
               cursor: 'pointer',
               backdropFilter: 'blur(8px)',
-              boxShadow: '0 4px 15px rgba(251, 176, 59, 0.3)'
+              boxShadow: '0 2px 8px rgba(0,0,0,0.3)'
             }}
           >
-            <Sparkles size={16} />
-            {isAiWritingBio ? 'AI Writer Polishing...' : 'AI Writer: Polish Profile'}
+            <Sparkles size={14} />
+            {isAiWritingBio ? 'AI Polishing...' : 'AI Writer: Polish Profile'}
           </button>
         </div>
 
         {/* User Info Bar */}
-        <div style={{ padding: '0 2rem 2rem 2rem', position: 'relative' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: '-50px', marginBottom: '1rem' }}>
+        <div style={{ padding: '0 1.5rem 1.25rem 1.5rem', position: 'relative' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: '-38px', marginBottom: '0.75rem' }}>
             <div style={{ position: 'relative' }}>
               <img 
                 src={user?.avatar || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80"} 
                 alt={user?.name || "Student"} 
-                style={{ width: '105px', height: '105px', borderRadius: '50%', objectFit: 'cover', border: '4px solid #0f1624', boxShadow: '0 4px 15px rgba(0,0,0,0.5)' }} 
+                style={{ width: '76px', height: '76px', borderRadius: '50%', objectFit: 'cover', border: '3px solid var(--color-bg-surface)', boxShadow: '0 4px 12px rgba(0,0,0,0.25)' }} 
               />
-              <span style={{ position: 'absolute', bottom: '6px', right: '6px', width: '16px', height: '16px', borderRadius: '50%', background: '#22c55e', border: '3px solid #0f1624' }}></span>
+              <span style={{ position: 'absolute', bottom: '2px', right: '2px', width: '13px', height: '13px', borderRadius: '50%', background: '#22c55e', border: '2px solid var(--color-bg-surface)' }}></span>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.75rem' }}>
-              <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.5rem 1rem', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', color: '#fff', fontSize: '0.85rem', fontWeight: '600' }}>
-                <Upload size={15} />
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <label style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.4rem 0.85rem', background: 'var(--color-bg-canvas)', border: '1px solid var(--color-border-subtle)', borderRadius: '8px', color: 'var(--color-text-primary)', fontSize: '0.8rem', fontWeight: '600' }}>
+                <Upload size={14} />
                 Upload Resume
                 <input type="file" accept=".pdf,.doc,.docx" onChange={handleResumeUpload} style={{ display: 'none' }} />
               </label>
             </div>
           </div>
 
-          <h2 style={{ fontSize: '1.6rem', fontWeight: '800', color: '#fff', marginBottom: '0.3rem' }}>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-text-primary)', marginBottom: '0.2rem' }}>
             {user?.name || "Alex Sharma"}
           </h2>
           
-          <p style={{ fontSize: '1rem', color: '#fbb03b', fontWeight: '600', marginBottom: '0.75rem', lineHeight: '1.4' }}>
+          <p style={{ fontSize: '0.88rem', color: '#0c53a0', fontWeight: '600', marginBottom: '0.6rem', lineHeight: '1.4' }}>
             {profile.headline}
           </p>
 
-          <p style={{ fontSize: '0.85rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
-            <span>📍 New Delhi, India</span>
-            <span>🎓 DTU (B.Tech 2027)</span>
-            <span>📄 Resume: <strong style={{ color: '#38bdf8' }}>{profile.resumeName}</strong></span>
+          <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap', margin: 0 }}>
+            <span className="inline-flex items-center gap-1">
+              <MapPin size={13} className="shrink-0 text-amber-500" />
+              <span>New Delhi, India</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <GraduationCap size={13} className="shrink-0 text-amber-500" />
+              <span>DTU (B.Tech 2027)</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <FileText size={13} className="shrink-0 text-amber-500" />
+              <span>Resume: <strong style={{ color: '#0c53a0' }}>{profile.resumeName}</strong></span>
+            </span>
           </p>
         </div>
       </div>
 
       {/* 2. About / Bio with AI Writer */}
-      <div style={{ background: '#0f1624', border: '1px solid rgba(59, 130, 246, 0.2)', borderRadius: '16px', padding: '1.75rem', boxShadow: '0 10px 30px rgba(0,0,0,0.4)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h3 style={{ fontSize: '1.2rem', fontWeight: '800', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <FileText size={18} color="#fbb03b" />
+      <div style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '14px', padding: '1.25rem', boxShadow: 'var(--shadow-sm)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+          <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--color-text-primary)', display: 'flex', alignItems: 'center', gap: '0.4rem', margin: 0 }}>
+            <FileText size={16} color="#0c53a0" />
             About & Summary
           </h3>
           <button 
             onClick={handleAiWriterEnhance}
             disabled={isAiWritingBio}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.4rem 0.85rem', background: 'rgba(251, 176, 59, 0.15)', border: '1px solid #fbb03b', color: '#fbb03b', borderRadius: '6px', fontSize: '0.8rem', fontWeight: '700', cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.75rem', background: 'rgba(12, 83, 160, 0.1)', border: '1px solid rgba(12, 83, 160, 0.3)', color: '#0c53a0', borderRadius: '6px', fontSize: '0.78rem', fontWeight: '700', cursor: 'pointer' }}
           >
-            <Sparkles size={14} />
+            <Sparkles size={13} />
             AI Rewrite
           </button>
         </div>
         <textarea 
           value={profile.bio}
           onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-          rows={4}
-          style={{ width: '100%', background: 'rgba(8, 11, 18, 0.75)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '1rem', color: '#e2e8f0', fontSize: '0.95rem', lineHeight: '1.6', resize: 'vertical' }}
+          rows={3}
+          style={{ width: '100%', background: 'var(--color-bg-canvas)', border: '1px solid var(--color-border-subtle)', borderRadius: '8px', padding: '0.75rem', color: 'var(--color-text-primary)', fontSize: '0.88rem', lineHeight: '1.6', resize: 'vertical' }}
         />
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.75rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.6rem' }}>
           <button 
             onClick={() => saveProfile(profile)}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.45rem 1rem', background: '#0c53a0', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '0.85rem', fontWeight: '700', cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.4rem 0.9rem', background: '#0c53a0', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '0.82rem', fontWeight: '700', cursor: 'pointer' }}
           >
-            <Save size={14} /> Save Summary
+            <Save size={13} /> Save Summary
           </button>
         </div>
       </div>
 
       {/* 3. Skills & Interests with AI Suggestion */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.25rem' }}>
         {/* Skills Card */}
-        <div style={{ background: '#0f1624', border: '1px solid rgba(59, 130, 246, 0.2)', borderRadius: '16px', padding: '1.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-            <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Award size={18} color="#fbb03b" />
+        <div style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '14px', padding: '1.25rem', boxShadow: 'var(--shadow-sm)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+            <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--color-text-primary)', display: 'flex', alignItems: 'center', gap: '0.4rem', margin: 0 }}>
+              <Award size={16} color="#0c53a0" />
               Verified Skills ({profile.skills.length})
             </h3>
             <button 
               onClick={handleAiSuggestSkills}
               disabled={isAiSuggestingSkills}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.75rem', background: 'rgba(59, 130, 246, 0.2)', border: '1px solid #3b82f6', color: '#60a5fa', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', cursor: 'pointer' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.3rem 0.65rem', background: 'rgba(12, 83, 160, 0.1)', border: '1px solid rgba(12, 83, 160, 0.3)', color: '#0c53a0', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', cursor: 'pointer' }}
             >
-              <Sparkles size={13} />
+              <Sparkles size={12} />
               AI Suggest Skills
             </button>
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.85rem' }}>
             {profile.skills.map((skill, index) => (
-              <span key={index} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.35rem 0.75rem', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '9999px', fontSize: '0.85rem', color: '#e2e8f0' }}>
+              <span key={index} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.28rem 0.65rem', background: 'rgba(12, 83, 160, 0.08)', border: '1px solid rgba(12, 83, 160, 0.2)', borderRadius: '9999px', fontSize: '0.8rem', color: 'var(--color-text-primary)' }}>
                 {skill}
-                <button onClick={() => handleRemoveSkill(skill)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: 0, fontSize: '1rem', lineHeight: 1 }}>×</button>
+                <button onClick={() => handleRemoveSkill(skill)} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', padding: 0, fontSize: '0.9rem', lineHeight: 1 }}>×</button>
               </span>
             ))}
           </div>
 
-          <form onSubmit={handleAddSkill} style={{ display: 'flex', gap: '0.5rem' }}>
+          <form onSubmit={handleAddSkill} style={{ display: 'flex', gap: '0.4rem' }}>
             <input 
               type="text" 
               placeholder="Add a new skill (e.g. Next.js)..."
               value={newSkillInput}
               onChange={(e) => setNewSkillInput(e.target.value)}
-              style={{ flex: 1, background: 'rgba(8, 11, 18, 0.7)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', padding: '0.5rem 0.75rem', color: '#fff', fontSize: '0.85rem' }}
+              style={{ flex: 1, background: 'var(--color-bg-canvas)', border: '1px solid var(--color-border-subtle)', borderRadius: '6px', padding: '0.45rem 0.75rem', color: 'var(--color-text-primary)', fontSize: '0.82rem' }}
             />
-            <button type="submit" style={{ padding: '0.5rem 0.9rem', background: '#fbb03b', color: '#080b12', border: 'none', borderRadius: '6px', fontWeight: '700', fontSize: '0.85rem', cursor: 'pointer' }}>
+            <button type="submit" style={{ padding: '0.45rem 0.85rem', background: '#0c53a0', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: '700', fontSize: '0.82rem', cursor: 'pointer' }}>
               Add
             </button>
           </form>
         </div>
 
         {/* Interests Card */}
-        <div style={{ background: '#0f1624', border: '1px solid rgba(59, 130, 246, 0.2)', borderRadius: '16px', padding: '1.5rem' }}>
-          <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#fff', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Sparkles size={18} color="#3b82f6" />
+        <div style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '14px', padding: '1.25rem', boxShadow: 'var(--shadow-sm)' }}>
+          <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--color-text-primary)', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.4rem', margin: 0 }}>
+            <Sparkles size={16} color="#0c53a0" />
             Learning Interests & Goals
           </h3>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.85rem', marginTop: '0.75rem' }}>
             {profile.interests.map((interest, index) => (
-              <span key={index} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.35rem 0.75rem', background: 'rgba(12, 83, 160, 0.25)', border: '1px solid rgba(59, 130, 246, 0.35)', borderRadius: '9999px', fontSize: '0.85rem', color: '#93c5fd' }}>
+              <span key={index} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.28rem 0.65rem', background: 'rgba(252, 208, 15, 0.15)', border: '1px solid rgba(252, 208, 15, 0.35)', borderRadius: '9999px', fontSize: '0.8rem', color: 'var(--color-text-primary)' }}>
                 {interest}
-                <button onClick={() => handleRemoveInterest(interest)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: 0, fontSize: '1rem', lineHeight: 1 }}>×</button>
+                <button onClick={() => handleRemoveInterest(interest)} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', padding: 0, fontSize: '0.9rem', lineHeight: 1 }}>×</button>
               </span>
             ))}
           </div>
 
-          <form onSubmit={handleAddInterest} style={{ display: 'flex', gap: '0.5rem' }}>
+          <form onSubmit={handleAddInterest} style={{ display: 'flex', gap: '0.4rem' }}>
             <input 
               type="text" 
               placeholder="Add an interest (e.g. Autonomous Agents)..."
               value={newInterestInput}
               onChange={(e) => setNewInterestInput(e.target.value)}
-              style={{ flex: 1, background: 'rgba(8, 11, 18, 0.7)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', padding: '0.5rem 0.75rem', color: '#fff', fontSize: '0.85rem' }}
+              style={{ flex: 1, background: 'var(--color-bg-canvas)', border: '1px solid var(--color-border-subtle)', borderRadius: '6px', padding: '0.45rem 0.75rem', color: 'var(--color-text-primary)', fontSize: '0.82rem' }}
             />
-            <button type="submit" style={{ padding: '0.5rem 0.9rem', background: '#0c53a0', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: '700', fontSize: '0.85rem', cursor: 'pointer' }}>
+            <button type="submit" style={{ padding: '0.45rem 0.85rem', background: '#0c53a0', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: '700', fontSize: '0.82rem', cursor: 'pointer' }}>
               Add
             </button>
           </form>
@@ -322,37 +322,37 @@ const LinkedInStyleProfile = ({ user }) => {
       </div>
 
       {/* 4. Experience & Education Timeline */}
-      <div style={{ background: '#0f1624', border: '1px solid rgba(59, 130, 246, 0.2)', borderRadius: '16px', padding: '1.75rem' }}>
-        <h3 style={{ fontSize: '1.2rem', fontWeight: '800', color: '#fff', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Briefcase size={18} color="#fbb03b" />
+      <div style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '14px', padding: '1.25rem', boxShadow: 'var(--shadow-sm)' }}>
+        <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--color-text-primary)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.4rem', margin: 0 }}>
+          <Briefcase size={16} color="#0c53a0" />
           Experience & Academic Background
         </h3>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1rem' }}>
           {/* Experience items */}
           {profile.experience.map((exp) => (
-            <div key={exp.id} style={{ display: 'flex', gap: '1rem', padding: '1rem', background: 'rgba(255,255,255,0.03)', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.06)' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '8px', background: 'rgba(251, 176, 59, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fbb03b' }}>
-                <Briefcase size={20} />
+            <div key={exp.id} style={{ display: 'flex', gap: '0.85rem', padding: '0.85rem', background: 'var(--color-bg-canvas)', borderRadius: '8px', border: '1px solid var(--color-border-subtle)' }}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(252, 208, 15, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#b45309', flexShrink: 0 }}>
+                <Briefcase size={18} />
               </div>
               <div style={{ flex: 1 }}>
-                <h4 style={{ color: '#fff', fontSize: '1rem', fontWeight: '700', marginBottom: '0.2rem' }}>{exp.role}</h4>
-                <p style={{ color: '#93c5fd', fontSize: '0.85rem', fontWeight: '600' }}>{exp.company} • <span style={{ color: '#94a3b8' }}>{exp.duration}</span></p>
-                <p style={{ color: '#cbd5e1', fontSize: '0.85rem', marginTop: '0.4rem', lineHeight: '1.5' }}>{exp.description}</p>
+                <h4 style={{ color: 'var(--color-text-primary)', fontSize: '0.95rem', fontWeight: '700', marginBottom: '0.15rem' }}>{exp.role}</h4>
+                <p style={{ color: '#0c53a0', fontSize: '0.82rem', fontWeight: '600', margin: 0 }}>{exp.company} • <span style={{ color: 'var(--color-text-muted)' }}>{exp.duration}</span></p>
+                <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.82rem', marginTop: '0.35rem', lineHeight: '1.5', margin: '0.35rem 0 0 0' }}>{exp.description}</p>
               </div>
             </div>
           ))}
 
           {/* Education items */}
           {profile.education.map((edu) => (
-            <div key={edu.id} style={{ display: 'flex', gap: '1rem', padding: '1rem', background: 'rgba(255,255,255,0.03)', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.06)' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '8px', background: 'rgba(59, 130, 246, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#60a5fa' }}>
-                <GraduationCap size={20} />
+            <div key={edu.id} style={{ display: 'flex', gap: '0.85rem', padding: '0.85rem', background: 'var(--color-bg-canvas)', borderRadius: '8px', border: '1px solid var(--color-border-subtle)' }}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(12, 83, 160, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0c53a0', flexShrink: 0 }}>
+                <GraduationCap size={18} />
               </div>
               <div style={{ flex: 1 }}>
-                <h4 style={{ color: '#fff', fontSize: '1rem', fontWeight: '700', marginBottom: '0.2rem' }}>{edu.degree}</h4>
-                <p style={{ color: '#fbb03b', fontSize: '0.85rem', fontWeight: '600' }}>{edu.school} • <span style={{ color: '#94a3b8' }}>{edu.year}</span></p>
-                <p style={{ color: '#cbd5e1', fontSize: '0.85rem', marginTop: '0.4rem' }}>Grade: <strong>{edu.grade}</strong></p>
+                <h4 style={{ color: 'var(--color-text-primary)', fontSize: '0.95rem', fontWeight: '700', marginBottom: '0.15rem' }}>{edu.degree}</h4>
+                <p style={{ color: '#0c53a0', fontSize: '0.82rem', fontWeight: '600', margin: 0 }}>{edu.school} • <span style={{ color: 'var(--color-text-muted)' }}>{edu.year}</span></p>
+                <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.82rem', marginTop: '0.35rem', margin: '0.35rem 0 0 0' }}>Grade: <strong>{edu.grade}</strong></p>
               </div>
             </div>
           ))}

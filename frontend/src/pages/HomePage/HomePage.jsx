@@ -9,8 +9,6 @@ import AIToolsSlider from './components/AIToolsSlider';
 import FeaturedJobsSection from './components/FeaturedJobsSection';
 import CombinedSections from './components/CombinedSections';
 import { ottCoursesData } from './components/OTT/ottCoursesData';
-import './components/OTT/OTTHome.css';
-import './HomePage.css';
 import toast from 'react-hot-toast';
 
 const HomePage = () => {
@@ -72,11 +70,10 @@ const HomePage = () => {
   const cloudCourses = ottCoursesData.filter((c) => c.category === 'Cloud & DevOps');
 
   return (
-    <div className="ott-platform-container">
-      {/* Ambient background glows */}
-      <div className="ott-ambient-glow ott-glow-1"></div>
-      <div className="ott-ambient-glow ott-glow-2"></div>
-      <div className="ott-ambient-glow ott-glow-3"></div>
+    <div className="relative w-full overflow-x-clip bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] transition-colors duration-200">
+      {/* Subtle ambient background glows */}
+      <div className="absolute top-10 -left-20 w-96 h-96 rounded-full bg-[var(--color-primary)]/10 blur-3xl pointer-events-none" />
+      <div className="absolute top-1/3 -right-20 w-96 h-96 rounded-full bg-[var(--color-accent)]/10 blur-3xl pointer-events-none" />
 
       {/* 1. OTT Hero Spotlight Billboard */}
       <OTTHeroBillboard 
@@ -91,8 +88,8 @@ const HomePage = () => {
         onSelectCategory={setActiveCategory} 
       />
 
-      {/* Main Content Area */}
-      <main style={{ position: 'relative', zIndex: 2 }}>
+      {/* Main Content Sections */}
+      <div className="relative z-10 py-4 space-y-2">
         {/* 3. Top Masterclasses with Mentor Profiles in Thumbnail */}
         {(activeCategory === 'all' || activeCategory === 'trending') && (
           <OTTCourseRow
@@ -161,7 +158,7 @@ const HomePage = () => {
 
         {/* 7. Ecosystem & Community Showcase */}
         <CombinedSections />
-      </main>
+      </div>
 
       {/* 8. Course Preview Modal */}
       {selectedPreviewCourse && (

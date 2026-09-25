@@ -46,12 +46,12 @@ if (isConfigured) {
       }
     };
     
-    console.log("🔥 Firebase Google Auth initialized successfully.");
+    console.log("[Firebase] Google Auth initialized successfully.");
   } catch (error) {
-    console.error("❌ Failed to initialize Firebase:", error);
+    console.error("[Firebase] Failed to initialize Firebase:", error);
   }
 } else {
-  console.warn("⚠️ Firebase configuration keys are missing or incomplete. Google Sign-In will fall back to Demo Mode.");
+  console.warn("[Firebase] Configuration keys are missing or incomplete. Google Sign-In will fall back to Demo Mode.");
 }
 
 export { auth, googleProvider, signInWithGoogle, isConfigured };

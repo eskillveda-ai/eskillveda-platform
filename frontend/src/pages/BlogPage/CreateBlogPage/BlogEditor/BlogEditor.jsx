@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback, memo, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo, memo } from 'react';
 import { 
   Bold, 
   Italic, 
@@ -6,16 +6,17 @@ import {
   List, 
   ListOrdered, 
   Undo, 
-  Redo,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  Quote,
-  Code,
-  Link
+  Redo, 
+  AlignLeft, 
+  AlignCenter, 
+  AlignRight, 
+  Quote, 
+  Code, 
+  Link as LinkIcon
 } from 'lucide-react';
 import DOMPurify from 'dompurify';
-import './BlogEditor.css';
+import { Modal, ModalHeader, ModalTitle, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
+import { Button } from '../../../../components/ui/Button';
 
 // Debounce function
 const debounce = (func, wait) => {
@@ -44,7 +45,11 @@ const ToolbarButton = memo((props) => {
   return (
     <button
       type="button"
-      className={`toolbar-btn ${isActive ? 'active' : ''} ${className}`}
+      className={`p-2 rounded-lg text-sm transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
+        isActive 
+          ? 'bg-brand-blue-500/20 text-brand-blue-500 font-bold' 
+          : 'text-text-secondary hover:text-text-primary hover:bg-bg-card'
+      } ${className}`}
       onClick={onClick}
       disabled={disabled}
       title={title}
@@ -56,7 +61,7 @@ const ToolbarButton = memo((props) => {
 });
 ToolbarButton.displayName = 'ToolbarButton';
 
-const LinkModal = ({ isOpen, onClose, onInsert, theme = 'light' }) => {
+const LinkModal = ({ isOpen, onClose, onInsert }) => {
   const [url, setUrl] = useState('');
   const [text, setText] = useState('');
 
@@ -85,48 +90,51 @@ const LinkModal = ({ isOpen, onClose, onInsert, theme = 'light' }) => {
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" data-theme={theme} onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <h3>Insert Link</h3>
-          <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
+    <Modal isOpen={isOpen} onClose={onClose} size="sm">
+      <ModalHeader>
+        <ModalTitle>Insert Web Link</ModalTitle>
+      </ModalHeader>
+      <ModalBody className="space-y-4">
+        <div>
+          <label htmlFor="link-url" className="block text-xs font-semibold text-text-muted mb-1">
+            URL Destination
+          </label>
+          <input
+            id="link-url"
+            type="url"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="https://example.com"
+            autoFocus
+            className="w-full px-3 py-2 rounded-lg bg-bg-card border border-border-subtle focus:border-brand-blue-500 focus:ring-1 focus:ring-brand-blue-500 text-sm text-text-primary outline-hidden"
+          />
         </div>
-        <div className="modal-body">
-          <div className="form-group">
-            <label htmlFor="link-url">URL</label>
-            <input
-              id="link-url"
-              type="url"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="https://example.com"
-              autoFocus
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="link-text">Text (optional)</label>
-            <input
-              id="link-text"
-              type="text"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Text to display"
-            />
-          </div>
-          <div className="modal-actions">
-            <button onClick={onClose} className="btn-secondary">Cancel</button>
-            <button onClick={handleInsert} className="btn-primary" disabled={!url.trim()}>
-              Insert
-            </button>
-          </div>
+        <div>
+          <label htmlFor="link-text" className="block text-xs font-semibold text-text-muted mb-1">
+            Link Anchor Text (optional)
+          </label>
+          <input
+            id="link-text"
+            type="text"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Text to display"
+            className="w-full px-3 py-2 rounded-lg bg-bg-card border border-border-subtle focus:border-brand-blue-500 focus:ring-1 focus:ring-brand-blue-500 text-sm text-text-primary outline-hidden"
+          />
         </div>
-      </div>
-    </div>
+      </ModalBody>
+      <ModalFooter>
+        <Button variant="ghost" size="sm" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button variant="primary" size="sm" onClick={handleInsert} disabled={!url.trim()}>
+          Insert Link
+        </Button>
+      </ModalFooter>
+    </Modal>
   );
 };
 
@@ -136,7 +144,6 @@ const BlogEditor = ({
   onChange = () => {}, 
   placeholder = "Start writing your amazing blog post here...", 
   disabled = false,
-  theme = 'light',
   className = '',
   maxLength,
   minHeight = 400
@@ -178,25 +185,73 @@ const BlogEditor = ({
       if (newHistory[newHistory.length - 1] === content) return prevHistory;
       newHistory.push(content);
       if (newHistory.length > 50) newHistory.shift();
-      setHistoryIndex(newHistory.length - 1);
       return newHistory;
     });
+    setHistoryIndex(prevIndex => Math.min(prevIndex + 1, 49));
   }, [historyIndex]);
 
-  const debouncedSaveToHistory = useMemo(() => debounce(saveToHistory, 1000), [saveToHistory]);
+  const debouncedOnChange = useMemo(() => {
+    return debounce((content) => {
+      onChange(content);
+      saveToHistory(content);
+    }, 300);
+  }, [onChange, saveToHistory]);
+
+  const updateActiveFormats = useCallback(() => {
+    if (!editorRef.current) return;
+    const formats = {
+      bold: document.queryCommandState('bold'),
+      italic: document.queryCommandState('italic'),
+      underline: document.queryCommandState('underline'),
+      insertUnorderedList: document.queryCommandState('insertUnorderedList'),
+      insertOrderedList: document.queryCommandState('insertOrderedList'),
+      justifyLeft: document.queryCommandState('justifyLeft'),
+      justifyCenter: document.queryCommandState('justifyCenter'),
+      justifyRight: document.queryCommandState('justifyRight'),
+    };
+    setActiveFormats(formats);
+  }, []);
+
+  const executeCommand = useCallback((command, val = null) => {
+    if (disabled || !editorRef.current) return;
+    editorRef.current.focus();
+    document.execCommand(command, false, val);
+    const content = editorRef.current.innerHTML;
+    updateCounts(content);
+    debouncedOnChange(content);
+    updateActiveFormats();
+  }, [disabled, debouncedOnChange, updateCounts, updateActiveFormats]);
+
+  const handleInput = useCallback(() => {
+    if (!editorRef.current) return;
+    const content = editorRef.current.innerHTML;
+    updateCounts(content);
+    debouncedOnChange(content);
+  }, [debouncedOnChange, updateCounts]);
+
+  // Sync initial and external value updates
+  useEffect(() => {
+    if (editorRef.current && value !== editorRef.current.innerHTML) {
+      if (isContentEmpty(value) && isContentEmpty(editorRef.current.innerHTML)) {
+        return;
+      }
+      editorRef.current.innerHTML = sanitizeHTML(value);
+      updateCounts(value);
+    }
+  }, [value, sanitizeHTML, isContentEmpty, updateCounts]);
 
   const handleUndo = useCallback(() => {
     if (historyIndex > 0) {
       const newIndex = historyIndex - 1;
       setHistoryIndex(newIndex);
-      const previousContent = history[newIndex];
+      const prevContent = history[newIndex];
       if (editorRef.current) {
-        editorRef.current.innerHTML = previousContent;
-        onChange(previousContent);
-        updateCounts(previousContent);
+        editorRef.current.innerHTML = prevContent;
+        onChange(prevContent);
+        updateCounts(prevContent);
       }
     }
-  }, [historyIndex, history, onChange, updateCounts]);
+  }, [history, historyIndex, onChange, updateCounts]);
 
   const handleRedo = useCallback(() => {
     if (historyIndex < history.length - 1) {
@@ -209,240 +264,158 @@ const BlogEditor = ({
         updateCounts(nextContent);
       }
     }
-  }, [historyIndex, history, onChange, updateCounts]);
+  }, [history, historyIndex, onChange, updateCounts]);
 
-  const updateActiveFormats = useCallback(() => {
-    const formats = {};
-    const commands = ['bold', 'italic', 'underline', 'insertUnorderedList', 'insertOrderedList', 'justifyLeft', 'justifyCenter', 'justifyRight'];
-    commands.forEach(command => {
-      try {
-        formats[command] = document.queryCommandState(command);
-      } catch {
-        formats[command] = false;
-      }
-    });
-    setActiveFormats(formats);
-  }, []);
-
-  const handleFormat = useCallback((command, value = null) => {
-    if (editorRef.current && !disabled) {
+  const handleInsertLink = (url, linkText) => {
+    if (editorRef.current) {
       editorRef.current.focus();
-      document.execCommand(command, false, value);
-      const newContent = editorRef.current.innerHTML;
-      onChange(newContent);
-      debouncedSaveToHistory(newContent);
-      updateActiveFormats();
-      updateCounts(newContent);
+      const linkHtml = `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-brand-blue-500 underline">${linkText}</a>`;
+      document.execCommand('insertHTML', false, linkHtml);
+      const content = editorRef.current.innerHTML;
+      updateCounts(content);
+      debouncedOnChange(content);
     }
-  }, [onChange, debouncedSaveToHistory, updateActiveFormats, updateCounts, disabled]);
-
-  const handleInsertLink = useCallback((url, text) => {
-    handleFormat('insertHTML', `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>&nbsp;`);
-  }, [handleFormat]);
-
-  const handleBlockquote = useCallback(() => handleFormat('formatBlock', 'blockquote'), [handleFormat]);
-
-  useEffect(() => {
-    const sanitizedValue = sanitizeHTML(value);
-    if (editorRef.current && editorRef.current.innerHTML !== sanitizedValue) {
-      editorRef.current.innerHTML = sanitizedValue;
-    }
-    updateCounts(sanitizedValue);
-  }, [value, sanitizeHTML, updateCounts]);
-
-  const handleInput = useCallback(() => {
-    if (onChange && editorRef.current && !disabled) {
-      const currentContent = editorRef.current.innerHTML;
-      if (maxLength && stripHTML(currentContent).length > maxLength) {
-        editorRef.current.innerHTML = history[historyIndex];
-        return;
-      }
-      onChange(currentContent);
-      updateCounts(currentContent);
-      debouncedSaveToHistory(currentContent);
-    }
-  }, [onChange, disabled, debouncedSaveToHistory, updateCounts, maxLength, stripHTML, history, historyIndex]);
-
-  const handleKeyDown = useCallback((e) => {
-    if (e.ctrlKey || e.metaKey) {
-      const commandMap = { 'b': 'bold', 'i': 'italic', 'u': 'underline' };
-      if (commandMap[e.key]) { e.preventDefault(); handleFormat(commandMap[e.key]); }
-      else if (e.key === 'z') { e.preventDefault(); e.shiftKey ? handleRedo() : handleUndo(); }
-      else if (e.key === 'y') { e.preventDefault(); handleRedo(); }
-      else if (e.key === 'k') { e.preventDefault(); setIsLinkModalOpen(true); }
-    }
-  }, [handleUndo, handleRedo, handleFormat]);
-
-  const handlePaste = useCallback((e) => {
-    e.preventDefault();
-    const paste = (e.clipboardData || window.clipboardData).getData('text');
-    handleFormat('insertText', paste);
-  }, [handleFormat]);
-
-  useEffect(() => {
-    const handleSelectionChange = () => {
-      if (editorRef.current && window.getSelection().containsNode(editorRef.current, true)) {
-        updateActiveFormats();
-      }
-    };
-    document.addEventListener('selectionchange', handleSelectionChange);
-    return () => document.removeEventListener('selectionchange', handleSelectionChange);
-  }, [updateActiveFormats]);
-
-  useEffect(() => {
-    if (history.length === 1 && history[0] === '' && value) {
-      saveToHistory(value);
-    }
-  }, [value, history, saveToHistory]);
+  };
 
   return (
-    <>
-      <div className={`prose-editor ${className}`} data-theme={theme}>
-        {/* Two-Row Toolbar */}
-        <div className="toolbar">
-          {/* First Row - Main Formatting Tools */}
-          <div className="toolbar-row-1">
-            <ToolbarButton
-              icon={Bold}
-              title="Bold (Ctrl+B)"
-              onClick={() => handleFormat('bold')}
-              disabled={disabled}
-              isActive={activeFormats.bold}
-            />
-            <ToolbarButton
-              icon={Italic}
-              title="Italic (Ctrl+I)"
-              onClick={() => handleFormat('italic')}
-              disabled={disabled}
-              isActive={activeFormats.italic}
-            />
-            <ToolbarButton
-              icon={Underline}
-              title="Underline (Ctrl+U)"
-              onClick={() => handleFormat('underline')}
-              disabled={disabled}
-              isActive={activeFormats.underline}
-            />
+    <div className={`rounded-2xl border border-border-subtle bg-bg-card shadow-xs overflow-hidden transition-all focus-within:border-brand-blue-500 focus-within:ring-2 focus-within:ring-brand-blue-500/20 ${className}`}>
+      {/* Link Insertion Modal */}
+      <LinkModal
+        isOpen={isLinkModalOpen}
+        onClose={() => setIsLinkModalOpen(false)}
+        onInsert={handleInsertLink}
+      />
 
-            <div className="toolbar-divider"></div>
+      {/* Toolbar */}
+      <div className="p-2.5 bg-bg-surface border-b border-border-subtle flex flex-wrap items-center justify-between gap-1.5">
+        <div className="flex items-center gap-1 flex-wrap">
+          <ToolbarButton
+            icon={Bold}
+            title="Bold (Ctrl+B)"
+            onClick={() => executeCommand('bold')}
+            isActive={activeFormats.bold}
+            disabled={disabled}
+          />
+          <ToolbarButton
+            icon={Italic}
+            title="Italic (Ctrl+I)"
+            onClick={() => executeCommand('italic')}
+            isActive={activeFormats.italic}
+            disabled={disabled}
+          />
+          <ToolbarButton
+            icon={Underline}
+            title="Underline (Ctrl+U)"
+            onClick={() => executeCommand('underline')}
+            isActive={activeFormats.underline}
+            disabled={disabled}
+          />
 
-            <ToolbarButton
-              icon={List}
-              title="Bullet List"
-              onClick={() => handleFormat('insertUnorderedList')}
-              disabled={disabled}
-              isActive={activeFormats.insertUnorderedList}
-            />
-            <ToolbarButton
-              icon={ListOrdered}
-              title="Numbered List"
-              onClick={() => handleFormat('insertOrderedList')}
-              disabled={disabled}
-              isActive={activeFormats.insertOrderedList}
-            />
+          <div className="w-px h-5 bg-border-subtle mx-1" />
 
-            <div className="toolbar-divider"></div>
+          <ToolbarButton
+            icon={List}
+            title="Bullet List"
+            onClick={() => executeCommand('insertUnorderedList')}
+            isActive={activeFormats.insertUnorderedList}
+            disabled={disabled}
+          />
+          <ToolbarButton
+            icon={ListOrdered}
+            title="Numbered List"
+            onClick={() => executeCommand('insertOrderedList')}
+            isActive={activeFormats.insertOrderedList}
+            disabled={disabled}
+          />
 
-            <ToolbarButton
-              icon={Quote}
-              title="Quote"
-              onClick={handleBlockquote}
-              disabled={disabled}
-            />
-            <ToolbarButton
-              icon={Code}
-              title="Code Block"
-              onClick={() => handleFormat('formatBlock', 'pre')}
-              disabled={disabled}
-            />
-            <ToolbarButton
-              icon={Link}
-              title="Insert Link (Ctrl+K)"
-              onClick={() => setIsLinkModalOpen(true)}
-              disabled={disabled}
-            />
-          </div>
+          <div className="w-px h-5 bg-border-subtle mx-1" />
 
-          {/* Second Row - Alignment Tools */}
-          <div className="toolbar-row-2">
-            <ToolbarButton
-              icon={AlignLeft}
-              title="Align Left"
-              onClick={() => handleFormat('justifyLeft')}
-              disabled={disabled}
-              isActive={activeFormats.justifyLeft}
-            />
-            <ToolbarButton
-              icon={AlignCenter}
-              title="Align Center"
-              onClick={() => handleFormat('justifyCenter')}
-              disabled={disabled}
-              isActive={activeFormats.justifyCenter}
-            />
-            <ToolbarButton
-              icon={AlignRight}
-              title="Align Right"
-              onClick={() => handleFormat('justifyRight')}
-              disabled={disabled}
-              isActive={activeFormats.justifyRight}
-            />
-          </div>
+          <ToolbarButton
+            icon={AlignLeft}
+            title="Align Left"
+            onClick={() => executeCommand('justifyLeft')}
+            isActive={activeFormats.justifyLeft}
+            disabled={disabled}
+          />
+          <ToolbarButton
+            icon={AlignCenter}
+            title="Align Center"
+            onClick={() => executeCommand('justifyCenter')}
+            isActive={activeFormats.justifyCenter}
+            disabled={disabled}
+          />
+          <ToolbarButton
+            icon={AlignRight}
+            title="Align Right"
+            onClick={() => executeCommand('justifyRight')}
+            isActive={activeFormats.justifyRight}
+            disabled={disabled}
+          />
+
+          <div className="w-px h-5 bg-border-subtle mx-1" />
+
+          <ToolbarButton
+            icon={Quote}
+            title="Blockquote"
+            onClick={() => executeCommand('formatBlock', 'blockquote')}
+            disabled={disabled}
+          />
+          <ToolbarButton
+            icon={Code}
+            title="Code Block"
+            onClick={() => executeCommand('formatBlock', 'pre')}
+            disabled={disabled}
+          />
+          <ToolbarButton
+            icon={LinkIcon}
+            title="Insert Link"
+            onClick={() => setIsLinkModalOpen(true)}
+            disabled={disabled}
+          />
         </div>
 
-        {/* Editor Content Area */}
-        <div 
-          ref={editorRef} 
-          className="editor-content" 
-          contentEditable={!disabled} 
-          onInput={handleInput} 
-          onKeyDown={handleKeyDown} 
-          onPaste={handlePaste} 
-          data-placeholder={isContentEmpty(value) ? placeholder : ''} 
-          style={{ minHeight }} 
-          role="textbox" 
-          aria-multiline="true" 
-          aria-label="Blog content editor" 
-        />
-
-        {/* Status Bar with Word/Character Count and Undo/Redo */}
-        <div className="editor-status">
-          <div className="status-left">
-            <span className="word-count">Words: {wordCount}</span>
-            <span className={`char-count ${maxLength && charCount > maxLength * 0.9 ? 'char-warning' : ''}`}>
-              Characters: {charCount}{maxLength ? ` / ${maxLength}` : ''}
-            </span>
-            {maxLength && charCount > maxLength && (
-              <span className="char-warning">Exceeds limit by {charCount - maxLength}</span>
-            )}
-          </div>
-
-          <div className="status-right">
-            <ToolbarButton
-              icon={Undo}
-              title="Undo (Ctrl+Z)"
-              onClick={handleUndo}
-              disabled={disabled || historyIndex <= 0}
-              className="status-history-btn"
-            />
-            <ToolbarButton
-              icon={Redo}
-              title="Redo (Ctrl+Y)"
-              onClick={handleRedo}
-              disabled={disabled || historyIndex >= history.length - 1}
-              className="status-history-btn"
-            />
-          </div>
+        <div className="flex items-center gap-1">
+          <ToolbarButton
+            icon={Undo}
+            title="Undo (Ctrl+Z)"
+            onClick={handleUndo}
+            disabled={disabled || historyIndex <= 0}
+          />
+          <ToolbarButton
+            icon={Redo}
+            title="Redo (Ctrl+Y)"
+            onClick={handleRedo}
+            disabled={disabled || historyIndex >= history.length - 1}
+          />
         </div>
       </div>
 
-      <LinkModal 
-        isOpen={isLinkModalOpen} 
-        onClose={() => setIsLinkModalOpen(false)} 
-        onInsert={handleInsertLink} 
-        theme={theme} 
+      {/* Editor Content Area */}
+      <div
+        ref={editorRef}
+        contentEditable={!disabled}
+        onInput={handleInput}
+        onKeyUp={updateActiveFormats}
+        onMouseUp={updateActiveFormats}
+        data-placeholder={placeholder}
+        style={{ minHeight: `${minHeight}px` }}
+        className="p-5 sm:p-7 outline-hidden text-text-primary text-base sm:text-lg leading-relaxed focus:outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-text-muted empty:before:pointer-events-none"
       />
-    </>
+
+      {/* Status Bar */}
+      <div className="px-5 py-2.5 bg-bg-surface border-t border-border-subtle flex items-center justify-between text-xs text-text-muted">
+        <div className="flex items-center gap-4">
+          <span>Words: <strong className="text-text-primary font-semibold">{wordCount}</strong></span>
+          <span>Characters: <strong className="text-text-primary font-semibold">{charCount}</strong></span>
+        </div>
+        {maxLength && (
+          <span className={charCount > maxLength ? 'text-rose-500 font-bold' : ''}>
+            Limit: {charCount}/{maxLength}
+          </span>
+        )}
+      </div>
+    </div>
   );
 };
 
-export default memo(BlogEditor);
+export default BlogEditor;

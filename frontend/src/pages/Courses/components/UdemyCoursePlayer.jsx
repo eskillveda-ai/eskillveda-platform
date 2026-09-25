@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   Play, 
   CheckCircle2, 
@@ -60,7 +60,6 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
     
     if (updated[index].isCompleted) {
       toast.success(`Completed Episode ${updated[index].episode}: ${updated[index].title}!`, {
-        icon: '🎉',
         style: { background: '#0f1624', color: '#fff', border: '1px solid #22c55e' }
       });
     }
@@ -93,24 +92,24 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
   };
 
   return (
-    <div style={{ background: '#080b12', minHeight: '100vh', color: '#fff', padding: '1.5rem 2rem' }}>
+    <div style={{ background: 'var(--color-bg-canvas)', minHeight: '100vh', color: 'var(--color-text-primary)', padding: '1.5rem 2rem', transition: 'background-color 0.2s ease, color 0.2s ease' }}>
       {/* Top Header Navigation */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '1rem', flexWrap: 'wrap', gap: '1rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid var(--color-border-subtle)', paddingBottom: '1rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           {onBack && (
             <button 
               onClick={onBack}
-              style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.5rem 0.9rem', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', color: '#fff', fontSize: '0.85rem', fontWeight: '700', cursor: 'pointer' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.5rem 0.9rem', background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '8px', color: 'var(--color-text-primary)', fontSize: '0.85rem', fontWeight: '700', cursor: 'pointer' }}
             >
               <ArrowLeft size={16} /> Back to Catalog
             </button>
           )}
 
           <div>
-            <span style={{ color: '#fbb03b', fontSize: '0.75rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span style={{ color: '#0c53a0', fontSize: '0.75rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               eSkillVeda Learning Studio
             </span>
-            <h1 style={{ fontSize: '1.4rem', fontWeight: '800', color: '#fff', margin: 0 }}>
+            <h1 style={{ fontSize: '1.4rem', fontWeight: '800', color: 'var(--color-text-primary)', margin: 0 }}>
               {course?.title || "Generative AI & LLM Engineering Masterclass"}
             </h1>
           </div>
@@ -119,13 +118,13 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
         {/* Progress Tracker */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <div style={{ textAlign: 'right' }}>
-            <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Course Completion</span>
-            <p style={{ margin: 0, fontWeight: '800', color: progressPercent === 100 ? '#4ade80' : '#fbb03b', fontSize: '0.95rem' }}>
+            <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>Course Completion</span>
+            <p style={{ margin: 0, fontWeight: '800', color: progressPercent === 100 ? '#22c55e' : '#0c53a0', fontSize: '0.95rem' }}>
               {completedCount} of {playlist.length} Lessons ({progressPercent}%)
             </p>
           </div>
-          <div style={{ width: '80px', height: '8px', background: 'rgba(255,255,255,0.1)', borderRadius: '9999px', overflow: 'hidden' }}>
-            <div style={{ width: `${progressPercent}%`, height: '100%', background: progressPercent === 100 ? '#22c55e' : '#fbb03b', borderRadius: '9999px' }} />
+          <div style={{ width: '80px', height: '8px', background: 'var(--color-border-subtle)', borderRadius: '9999px', overflow: 'hidden' }}>
+            <div style={{ width: `${progressPercent}%`, height: '100%', background: progressPercent === 100 ? '#22c55e' : 'linear-gradient(90deg, #0c53a0, #fcd00f)', borderRadius: '9999px' }} />
           </div>
         </div>
       </div>
@@ -136,7 +135,7 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
         {/* Left Column: Embedded Video & Tabs */}
         <div>
           {/* YouTube Video Player Iframe Container */}
-          <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', background: '#000', borderRadius: '14px', overflow: 'hidden', border: '1px solid rgba(251, 176, 59, 0.3)', boxShadow: '0 15px 40px rgba(0,0,0,0.8)' }}>
+          <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', background: '#000', borderRadius: '14px', overflow: 'hidden', border: '1px solid var(--color-border-subtle)', boxShadow: 'var(--shadow-md)' }}>
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${activeEpisode.youtubeId}?autoplay=0&rel=0`}
               title={activeEpisode.title}
@@ -147,24 +146,24 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
           </div>
 
           {/* Current Lesson Title Bar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '1.25rem 0', padding: '1rem 1.25rem', background: '#0f1624', borderRadius: '12px', border: '1px solid rgba(59, 130, 246, 0.2)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '1.25rem 0', padding: '1rem 1.25rem', background: 'var(--color-bg-surface)', borderRadius: '12px', border: '1px solid var(--color-border-subtle)', boxShadow: 'var(--shadow-sm)' }}>
             <div>
-              <span style={{ color: '#fbb03b', fontSize: '0.8rem', fontWeight: '800' }}>EPISODE {activeEpisode.episode}</span>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#fff', margin: '0.2rem 0' }}>{activeEpisode.title}</h2>
-              <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>Duration: {activeEpisode.duration} • HD 1080p</span>
+              <span style={{ color: '#0c53a0', fontSize: '0.8rem', fontWeight: '800' }}>EPISODE {activeEpisode.episode}</span>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-text-primary)', margin: '0.2rem 0' }}>{activeEpisode.title}</h2>
+              <span style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>Duration: {activeEpisode.duration} • HD 1080p</span>
             </div>
 
             <button 
               onClick={() => handleToggleComplete(activeEpisodeIndex)}
-              style={{ padding: '0.65rem 1.25rem', background: activeEpisode.isCompleted ? '#22c55e' : 'rgba(255,255,255,0.08)', color: activeEpisode.isCompleted ? '#080b12' : '#fff', border: activeEpisode.isCompleted ? 'none' : '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', fontWeight: '800', fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
+              style={{ padding: '0.65rem 1.25rem', background: activeEpisode.isCompleted ? '#22c55e' : 'var(--color-bg-canvas)', color: activeEpisode.isCompleted ? '#ffffff' : 'var(--color-text-primary)', border: activeEpisode.isCompleted ? 'none' : '1px solid var(--color-border-subtle)', borderRadius: '8px', fontWeight: '800', fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
             >
               <CheckCircle2 size={16} />
-              {activeEpisode.isCompleted ? 'Completed ✓' : 'Mark as Done'}
+              {activeEpisode.isCompleted ? 'Completed' : 'Mark as Done'}
             </button>
           </div>
 
           {/* Navigation Tabs (Overview, Related Blogs, Course QA, Notes) */}
-          <div style={{ display: 'flex', gap: '0.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', marginBottom: '1.25rem' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', borderBottom: '1px solid var(--color-border-subtle)', marginBottom: '1.25rem' }}>
             {[
               { id: 'overview', label: 'Overview & Syllabus', icon: BookOpen },
               { id: 'blogs', label: 'Related Tech Blogs', icon: FileText },
@@ -176,7 +175,7 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.75rem 1.25rem', background: 'none', border: 'none', borderBottom: activeTab === tab.id ? '2px solid #fbb03b' : '2px solid transparent', color: activeTab === tab.id ? '#fbb03b' : '#94a3b8', fontWeight: activeTab === tab.id ? '800' : '600', fontSize: '0.9rem', cursor: 'pointer' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.75rem 1.25rem', background: 'none', border: 'none', borderBottom: activeTab === tab.id ? '2px solid #0c53a0' : '2px solid transparent', color: activeTab === tab.id ? '#0c53a0' : 'var(--color-text-muted)', fontWeight: activeTab === tab.id ? '800' : '600', fontSize: '0.9rem', cursor: 'pointer' }}
                 >
                   <Icon size={16} />
                   {tab.label}
@@ -186,15 +185,15 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
           </div>
 
           {/* Tab Content Panels */}
-          <div style={{ background: '#0f1624', borderRadius: '12px', padding: '1.5rem', border: '1px solid rgba(255,255,255,0.06)' }}>
+          <div style={{ background: 'var(--color-bg-surface)', borderRadius: '12px', padding: '1.5rem', border: '1px solid var(--color-border-subtle)', boxShadow: 'var(--shadow-sm)' }}>
             {activeTab === 'overview' && (
               <div>
-                <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: '#fff', marginBottom: '0.5rem' }}>What You Will Learn in This Episode</h3>
-                <p style={{ color: '#cbd5e1', lineHeight: '1.6', fontSize: '0.95rem', marginBottom: '1.25rem' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--color-text-primary)', marginBottom: '0.5rem' }}>What You Will Learn in This Episode</h3>
+                <p style={{ color: 'var(--color-text-secondary)', lineHeight: '1.6', fontSize: '0.95rem', marginBottom: '1.25rem' }}>
                   {course?.description || "In-depth video lecture covering architectural design patterns, live coding demonstrations, and enterprise best practices."}
                 </p>
-                <h4 style={{ color: '#93c5fd', fontSize: '0.9rem', fontWeight: '700', marginBottom: '0.5rem' }}>Key Learning Objectives:</h4>
-                <ul style={{ paddingLeft: '1.25rem', color: '#e2e8f0', lineHeight: '1.7', fontSize: '0.9rem' }}>
+                <h4 style={{ color: '#0c53a0', fontSize: '0.9rem', fontWeight: '700', marginBottom: '0.5rem' }}>Key Learning Objectives:</h4>
+                <ul style={{ paddingLeft: '1.25rem', color: 'var(--color-text-secondary)', lineHeight: '1.7', fontSize: '0.9rem' }}>
                   <li>Understand end-to-end data flow and architectural trade-offs.</li>
                   <li>Write clean, modular code with step-by-step test execution.</li>
                   <li>Implement production-level error handling and telemetry.</li>
@@ -204,15 +203,15 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
 
             {activeTab === 'blogs' && (
               <div>
-                <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: '#fff', marginBottom: '1rem' }}>Recommended Reading & Topic Deep Dives</h3>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--color-text-primary)', marginBottom: '1rem' }}>Recommended Reading & Topic Deep Dives</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                   {mockRelatedBlogs.map(blog => (
-                    <div key={blog.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.9rem 1.25rem', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.06)' }}>
+                    <div key={blog.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.9rem 1.25rem', background: 'var(--color-bg-canvas)', borderRadius: '8px', border: '1px solid var(--color-border-subtle)' }}>
                       <div>
-                        <h4 style={{ color: '#fff', fontSize: '0.95rem', fontWeight: '700', marginBottom: '0.2rem' }}>{blog.title}</h4>
-                        <p style={{ color: '#94a3b8', fontSize: '0.8rem' }}>By {blog.author} • {blog.readTime}</p>
+                        <h4 style={{ color: 'var(--color-text-primary)', fontSize: '0.95rem', fontWeight: '700', marginBottom: '0.2rem' }}>{blog.title}</h4>
+                        <p style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem' }}>By {blog.author} • {blog.readTime}</p>
                       </div>
-                      <a href={blog.url} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: '#fbb03b', fontSize: '0.85rem', fontWeight: '700', textDecoration: 'none' }}>
+                      <a href={blog.url} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: '#0c53a0', fontSize: '0.85rem', fontWeight: '700', textDecoration: 'none' }}>
                         Read <ExternalLink size={14} />
                       </a>
                     </div>
@@ -223,16 +222,16 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
 
             {activeTab === 'qa' && (
               <div>
-                <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: '#fff', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <Sparkles size={16} color="#4ade80" /> Lecture AI Assistant
+                <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--color-text-primary)', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <Sparkles size={16} color="#22c55e" /> Lecture AI Assistant
                 </h3>
-                <div style={{ height: '220px', overflowY: 'auto', background: 'rgba(8, 11, 18, 0.7)', borderRadius: '8px', padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '0.75rem', border: '1px solid rgba(255,255,255,0.08)' }}>
+                <div style={{ height: '220px', overflowY: 'auto', background: 'var(--color-bg-canvas)', borderRadius: '8px', padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '0.75rem', border: '1px solid var(--color-border-subtle)' }}>
                   {qaMessages.map((msg, i) => (
-                    <div key={i} style={{ alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.role === 'user' ? '#0c53a0' : 'rgba(255,255,255,0.06)', padding: '0.6rem 0.9rem', borderRadius: '8px', fontSize: '0.85rem' }}>
+                    <div key={i} style={{ alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.role === 'user' ? '#0c53a0' : 'var(--color-bg-surface)', color: msg.role === 'user' ? '#ffffff' : 'var(--color-text-primary)', border: msg.role === 'user' ? 'none' : '1px solid var(--color-border-subtle)', padding: '0.6rem 0.9rem', borderRadius: '8px', fontSize: '0.85rem' }}>
                       {msg.content}
                     </div>
                   ))}
-                  {isQaThinking && <span style={{ color: '#4ade80', fontSize: '0.8rem' }}>Agent typing...</span>}
+                  {isQaThinking && <span style={{ color: '#22c55e', fontSize: '0.8rem' }}>Agent typing...</span>}
                 </div>
                 <form onSubmit={handleQaSubmit} style={{ display: 'flex', gap: '0.5rem' }}>
                   <input 
@@ -240,9 +239,9 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
                     placeholder="Ask a technical question regarding this video..." 
                     value={qaInput} 
                     onChange={e => setQaInput(e.target.value)} 
-                    style={{ flex: 1, background: 'rgba(8, 11, 18, 0.8)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '0.6rem 0.9rem', color: '#fff', fontSize: '0.85rem' }} 
+                    style={{ flex: 1, background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '6px', padding: '0.6rem 0.9rem', color: 'var(--color-text-primary)', fontSize: '0.85rem' }} 
                   />
-                  <button type="submit" style={{ padding: '0.6rem 1.2rem', background: '#22c55e', color: '#080b12', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer' }}>
+                  <button type="submit" style={{ padding: '0.6rem 1.2rem', background: '#0c53a0', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer' }}>
                     Ask
                   </button>
                 </form>
@@ -251,8 +250,8 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
 
             {activeTab === 'notes' && (
               <div>
-                <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: '#fff', marginBottom: '0.5rem' }}>Lecture Cheatsheet & Code Notes</h3>
-                <pre style={{ background: '#080b12', padding: '1rem', borderRadius: '8px', color: '#67e8f9', fontSize: '0.85rem', overflowX: 'auto', border: '1px solid rgba(255,255,255,0.08)' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--color-text-primary)', marginBottom: '0.5rem' }}>Lecture Cheatsheet & Code Notes</h3>
+                <pre style={{ background: 'var(--color-bg-canvas)', padding: '1rem', borderRadius: '8px', color: 'var(--color-text-primary)', fontSize: '0.85rem', overflowX: 'auto', border: '1px solid var(--color-border-subtle)', fontFamily: 'monospace' }}>
                   {`// Course Episode ${activeEpisode.episode} Code Notes\n// Topic: ${activeEpisode.title}\n\n// 1. Initial configuration\nconst config = {\n  model: "llama-3-70b-instruct",\n  temperature: 0.1,\n  maxTokens: 4096\n};\n\n// 2. Vector indexing strategy\n// Dense embeddings + BM25 hybrid ranking`}
                 </pre>
               </div>
@@ -261,11 +260,11 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
         </div>
 
         {/* Right Column: Udemy Playlist Episodes Sidebar */}
-        <div style={{ background: '#0f1624', borderRadius: '14px', border: '1px solid rgba(59, 130, 246, 0.25)', padding: '1.25rem', display: 'flex', flexDirection: 'column', height: 'fit-content', boxShadow: '0 10px 30px rgba(0,0,0,0.4)' }}>
-          <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#fff', marginBottom: '0.2rem' }}>
+        <div style={{ background: 'var(--color-bg-surface)', borderRadius: '14px', border: '1px solid var(--color-border-subtle)', padding: '1.25rem', display: 'flex', flexDirection: 'column', height: 'fit-content', boxShadow: 'var(--shadow-sm)' }}>
+          <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: 'var(--color-text-primary)', marginBottom: '0.2rem' }}>
             Course Playlist
           </h3>
-          <p style={{ color: '#94a3b8', fontSize: '0.8rem', marginBottom: '1rem' }}>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem', marginBottom: '1rem' }}>
             {playlist.length} Lessons • Lifetime Access
           </p>
 
@@ -282,8 +281,8 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
                     justifyContent: 'space-between',
                     padding: '0.85rem',
                     borderRadius: '8px',
-                    background: isActive ? 'rgba(12, 83, 160, 0.35)' : 'rgba(255,255,255,0.03)',
-                    border: isActive ? '1px solid #fbb03b' : '1px solid rgba(255,255,255,0.05)',
+                    background: isActive ? 'rgba(12, 83, 160, 0.12)' : 'var(--color-bg-canvas)',
+                    border: isActive ? '1px solid #0c53a0' : '1px solid var(--color-border-subtle)',
                     cursor: 'pointer',
                     transition: 'all 0.2s ease'
                   }}
@@ -294,22 +293,22 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
                         e.stopPropagation();
                         handleToggleComplete(idx);
                       }}
-                      style={{ color: item.isCompleted ? '#22c55e' : '#64748b', cursor: 'pointer' }}
+                      style={{ color: item.isCompleted ? '#22c55e' : 'var(--color-text-muted)', cursor: 'pointer' }}
                     >
                       <CheckCircle2 size={18} />
                     </div>
 
                     <div style={{ overflow: 'hidden' }}>
-                      <span style={{ fontSize: '0.75rem', color: isActive ? '#fbb03b' : '#94a3b8', fontWeight: '800' }}>
+                      <span style={{ fontSize: '0.75rem', color: isActive ? '#0c53a0' : 'var(--color-text-muted)', fontWeight: '800' }}>
                         EP {item.episode}
                       </span>
-                      <h4 style={{ color: isActive ? '#fff' : '#cbd5e1', fontSize: '0.85rem', fontWeight: '700', margin: 0, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                      <h4 style={{ color: isActive ? '#0c53a0' : 'var(--color-text-primary)', fontSize: '0.85rem', fontWeight: '700', margin: 0, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
                         {item.title}
                       </h4>
                     </div>
                   </div>
 
-                  <span style={{ fontSize: '0.75rem', color: '#94a3b8', whiteSpace: 'nowrap', marginLeft: '0.5rem' }}>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', whiteSpace: 'nowrap', marginLeft: '0.5rem' }}>
                     {item.duration}
                   </span>
                 </div>

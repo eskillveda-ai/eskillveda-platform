@@ -87,77 +87,76 @@ const StudentAITools = () => {
         
         {/* 1. Resume Builder */}
         <div 
-          style={{ background: '#0f1624', border: '1px solid rgba(59, 130, 246, 0.25)', borderRadius: '16px', padding: '1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', transition: 'all 0.3s ease', boxShadow: '0 10px 30px rgba(0,0,0,0.3)' }}
-          className="hover:border-yellow-400"
+          style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '14px', padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', transition: 'all 0.3s ease', boxShadow: 'var(--shadow-sm)' }}
         >
           <div>
-            <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(251, 176, 59, 0.15)', border: '1px solid #fbb03b', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fbb03b', marginBottom: '1.25rem' }}>
-              <FileText size={24} />
+            <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(252, 208, 15, 0.15)', border: '1px solid #fcd00f', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#b45309', marginBottom: '1rem' }}>
+              <FileText size={22} />
             </div>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#fff', marginBottom: '0.5rem' }}>
+            <h3 style={{ fontSize: '1.2rem', fontWeight: '800', color: 'var(--color-text-primary)', marginBottom: '0.4rem' }}>
               AI Resume Builder
             </h3>
-            <p style={{ fontSize: '0.9rem', color: '#94a3b8', lineHeight: '1.6', marginBottom: '1.5rem' }}>
+            <p style={{ fontSize: '0.88rem', color: 'var(--color-text-secondary)', lineHeight: '1.6', marginBottom: '1.25rem' }}>
               Build ATS-friendly, professional resumes with automated AI bullet-point rewrites, keyword optimization, and multiple modern layout templates.
             </p>
           </div>
 
           <button 
             onClick={() => navigate('/resume-homepage')}
-            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem 1.25rem', background: 'linear-gradient(135deg, #0c53a0, #1e40af)', color: '#fff', border: '1px solid rgba(59, 130, 246, 0.4)', borderRadius: '8px', fontWeight: '700', fontSize: '0.9rem', cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.7rem 1.15rem', background: 'linear-gradient(135deg, #0c53a0, #0a4484)', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '700', fontSize: '0.88rem', cursor: 'pointer' }}
           >
             <span>Launch Resume Studio</span>
-            <ArrowRight size={18} />
+            <ArrowRight size={16} />
           </button>
         </div>
 
         {/* 2. Research Assistant */}
         <div 
-          style={{ background: '#0f1624', border: '1px solid rgba(59, 130, 246, 0.25)', borderRadius: '16px', padding: '1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', boxShadow: '0 10px 30px rgba(0,0,0,0.3)' }}
+          style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '14px', padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', boxShadow: 'var(--shadow-sm)' }}
         >
           <div>
-            <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(59, 130, 246, 0.15)', border: '1px solid #3b82f6', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#60a5fa', marginBottom: '1.25rem' }}>
-              <Search size={24} />
+            <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(12, 83, 160, 0.12)', border: '1px solid #0c53a0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0c53a0', marginBottom: '1rem' }}>
+              <Search size={22} />
             </div>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#fff', marginBottom: '0.5rem' }}>
+            <h3 style={{ fontSize: '1.2rem', fontWeight: '800', color: 'var(--color-text-primary)', marginBottom: '0.4rem' }}>
               AI Research Assistant
             </h3>
-            <p style={{ fontSize: '0.9rem', color: '#94a3b8', lineHeight: '1.6', marginBottom: '1.5rem' }}>
+            <p style={{ fontSize: '0.88rem', color: 'var(--color-text-secondary)', lineHeight: '1.6', marginBottom: '1.25rem' }}>
               Synthesize complex technical research papers, algorithms, and deep dive into architectures with structured takeaways and code examples.
             </p>
           </div>
 
           <button 
             onClick={() => setActiveModal('research')}
-            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem 1.25rem', background: 'rgba(59, 130, 246, 0.2)', color: '#93c5fd', border: '1px solid #3b82f6', borderRadius: '8px', fontWeight: '700', fontSize: '0.9rem', cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.7rem 1.15rem', background: 'rgba(12, 83, 160, 0.1)', color: '#0c53a0', border: '1px solid rgba(12, 83, 160, 0.3)', borderRadius: '8px', fontWeight: '700', fontSize: '0.88rem', cursor: 'pointer' }}
           >
             <span>Open Research Assistant</span>
-            <Sparkles size={18} />
+            <Sparkles size={16} />
           </button>
         </div>
 
         {/* 3. Course QA Agent */}
         <div 
-          style={{ background: '#0f1624', border: '1px solid rgba(59, 130, 246, 0.25)', borderRadius: '16px', padding: '1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', boxShadow: '0 10px 30px rgba(0,0,0,0.3)' }}
+          style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '14px', padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', boxShadow: 'var(--shadow-sm)' }}
         >
           <div>
-            <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(34, 197, 94, 0.15)', border: '1px solid #22c55e', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4ade80', marginBottom: '1.25rem' }}>
-              <MessageSquareCode size={24} />
+            <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(34, 197, 94, 0.15)', border: '1px solid #22c55e', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#059669', marginBottom: '1rem' }}>
+              <MessageSquareCode size={22} />
             </div>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#fff', marginBottom: '0.5rem' }}>
+            <h3 style={{ fontSize: '1.2rem', fontWeight: '800', color: 'var(--color-text-primary)', marginBottom: '0.4rem' }}>
               Course QA Agent
             </h3>
-            <p style={{ fontSize: '0.9rem', color: '#94a3b8', lineHeight: '1.6', marginBottom: '1.5rem' }}>
+            <p style={{ fontSize: '0.88rem', color: 'var(--color-text-secondary)', lineHeight: '1.6', marginBottom: '1.25rem' }}>
               Instant 24/7 technical tutoring. Ask questions about lectures, debug assignments, and receive code explanations with step-by-step guidance.
             </p>
           </div>
 
           <button 
             onClick={() => setActiveModal('qa')}
-            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem 1.25rem', background: 'rgba(34, 197, 94, 0.2)', color: '#86efac', border: '1px solid #22c55e', borderRadius: '8px', fontWeight: '700', fontSize: '0.9rem', cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.7rem 1.15rem', background: 'rgba(34, 197, 94, 0.15)', color: '#059669', border: '1px solid rgba(34, 197, 94, 0.3)', borderRadius: '8px', fontWeight: '700', fontSize: '0.88rem', cursor: 'pointer' }}
           >
             <span>Launch QA Tutor Chat</span>
-            <Bot size={18} />
+            <Bot size={16} />
           </button>
         </div>
 
@@ -165,13 +164,13 @@ const StudentAITools = () => {
 
       {/* RESEARCH ASSISTANT MODAL / INTERACTION */}
       {activeModal === 'research' && (
-        <div style={{ background: '#0b1120', border: '1px solid rgba(59, 130, 246, 0.4)', borderRadius: '16px', padding: '2rem', boxShadow: '0 20px 50px rgba(0,0,0,0.6)' }}>
+        <div style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '16px', padding: '2rem', boxShadow: 'var(--shadow-lg)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-            <h3 style={{ fontSize: '1.3rem', fontWeight: '800', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-              <Search size={22} color="#60a5fa" />
+            <h3 style={{ fontSize: '1.3rem', fontWeight: '800', color: 'var(--color-text-primary)', display: 'flex', alignItems: 'center', gap: '0.6rem', margin: 0 }}>
+              <Search size={22} color="#0c53a0" />
               AI Research Assistant
             </h3>
-            <button onClick={() => setActiveModal(null)} style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
+            <button onClick={() => setActiveModal(null)} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
           </div>
 
           <form onSubmit={handleResearchSubmit} style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.5rem' }}>
@@ -180,12 +179,12 @@ const StudentAITools = () => {
               placeholder="e.g. Compare LangChain vs LlamaIndex for enterprise RAG or System Design for YouTube..."
               value={researchQuery}
               onChange={(e) => setResearchQuery(e.target.value)}
-              style={{ flex: 1, background: 'rgba(8, 11, 18, 0.8)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', padding: '0.85rem 1.25rem', color: '#fff', fontSize: '0.95rem' }}
+              style={{ flex: 1, background: 'var(--color-bg-canvas)', border: '1px solid var(--color-border-subtle)', borderRadius: '8px', padding: '0.75rem 1rem', color: 'var(--color-text-primary)', fontSize: '0.9rem' }}
             />
             <button 
               type="submit" 
               disabled={isResearching}
-              style={{ padding: '0.85rem 1.75rem', background: 'linear-gradient(135deg, #0c53a0, #3b82f6)', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+              style={{ padding: '0.75rem 1.5rem', background: '#0c53a0', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
             >
               <Sparkles size={16} />
               {isResearching ? 'Analyzing...' : 'Synthesize Topic'}
@@ -193,21 +192,21 @@ const StudentAITools = () => {
           </form>
 
           {researchResult && (
-            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: '1.5rem' }}>
-              <h4 style={{ color: '#fbb03b', fontSize: '1.1rem', fontWeight: '700', marginBottom: '0.75rem' }}>
+            <div style={{ background: 'var(--color-bg-canvas)', border: '1px solid var(--color-border-subtle)', borderRadius: '12px', padding: '1.25rem' }}>
+              <h4 style={{ color: '#0c53a0', fontSize: '1.05rem', fontWeight: '700', marginBottom: '0.5rem' }}>
                 Executive Synthesis: {researchResult.topic}
               </h4>
-              <p style={{ color: '#cbd5e1', lineHeight: '1.6', marginBottom: '1.25rem' }}>{researchResult.executiveSummary}</p>
+              <p style={{ color: 'var(--color-text-secondary)', lineHeight: '1.6', marginBottom: '1rem', fontSize: '0.9rem' }}>{researchResult.executiveSummary}</p>
 
-              <h5 style={{ color: '#93c5fd', fontSize: '0.95rem', fontWeight: '700', marginBottom: '0.5rem' }}>Key Architectural Takeaways:</h5>
-              <ul style={{ paddingLeft: '1.25rem', color: '#e2e8f0', lineHeight: '1.7', marginBottom: '1.25rem' }}>
+              <h5 style={{ color: 'var(--color-text-primary)', fontSize: '0.9rem', fontWeight: '700', marginBottom: '0.4rem' }}>Key Architectural Takeaways:</h5>
+              <ul style={{ paddingLeft: '1.25rem', color: 'var(--color-text-secondary)', lineHeight: '1.7', marginBottom: '1rem', fontSize: '0.88rem' }}>
                 {researchResult.keyTakeaways.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
               </ul>
 
-              <h5 style={{ color: '#93c5fd', fontSize: '0.95rem', fontWeight: '700', marginBottom: '0.5rem' }}>Code Implementation Pattern:</h5>
-              <pre style={{ background: '#080b12', padding: '1rem', borderRadius: '8px', color: '#a5f3fc', fontSize: '0.85rem', overflowX: 'auto', border: '1px solid rgba(255,255,255,0.1)' }}>
+              <h5 style={{ color: 'var(--color-text-primary)', fontSize: '0.9rem', fontWeight: '700', marginBottom: '0.4rem' }}>Code Implementation Pattern:</h5>
+              <pre style={{ background: 'var(--color-bg-surface)', padding: '1rem', borderRadius: '8px', color: 'var(--color-text-primary)', fontSize: '0.82rem', overflowX: 'auto', border: '1px solid var(--color-border-subtle)', fontFamily: 'monospace' }}>
                 {researchResult.codeSnippet}
               </pre>
             </div>
@@ -217,36 +216,36 @@ const StudentAITools = () => {
 
       {/* COURSE QA AGENT MODAL / INTERACTION */}
       {activeModal === 'qa' && (
-        <div style={{ background: '#0b1120', border: '1px solid rgba(34, 197, 94, 0.4)', borderRadius: '16px', padding: '2rem', boxShadow: '0 20px 50px rgba(0,0,0,0.6)' }}>
+        <div style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '16px', padding: '2rem', boxShadow: 'var(--shadow-lg)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-            <h3 style={{ fontSize: '1.3rem', fontWeight: '800', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-              <Bot size={22} color="#4ade80" />
+            <h3 style={{ fontSize: '1.3rem', fontWeight: '800', color: 'var(--color-text-primary)', display: 'flex', alignItems: 'center', gap: '0.6rem', margin: 0 }}>
+              <Bot size={22} color="#059669" />
               Course QA Tutor Agent
             </h3>
-            <button onClick={() => setActiveModal(null)} style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
+            <button onClick={() => setActiveModal(null)} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
           </div>
 
-          <div style={{ height: '320px', overflowY: 'auto', background: 'rgba(8, 11, 18, 0.8)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1rem' }}>
+          <div style={{ height: '320px', overflowY: 'auto', background: 'var(--color-bg-canvas)', border: '1px solid var(--color-border-subtle)', borderRadius: '12px', padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1rem' }}>
             {qaMessages.map((msg, index) => (
               <div 
                 key={index}
                 style={{
                   alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
                   maxWidth: '80%',
-                  background: msg.role === 'user' ? '#0c53a0' : 'rgba(255,255,255,0.06)',
-                  color: '#fff',
+                  background: msg.role === 'user' ? '#0c53a0' : 'var(--color-bg-surface)',
+                  color: msg.role === 'user' ? '#ffffff' : 'var(--color-text-primary)',
                   padding: '0.75rem 1rem',
                   borderRadius: msg.role === 'user' ? '12px 12px 2px 12px' : '12px 12px 12px 2px',
                   fontSize: '0.9rem',
                   lineHeight: '1.5',
-                  border: msg.role === 'user' ? 'none' : '1px solid rgba(255,255,255,0.1)'
+                  border: msg.role === 'user' ? 'none' : '1px solid var(--color-border-subtle)'
                 }}
               >
                 {msg.content}
               </div>
             ))}
             {isQaThinking && (
-              <div style={{ color: '#4ade80', fontSize: '0.85rem', fontStyle: 'italic' }}>Course QA Agent is typing...</div>
+              <div style={{ color: '#059669', fontSize: '0.85rem', fontStyle: 'italic' }}>Course QA Agent is typing...</div>
             )}
           </div>
 
@@ -256,11 +255,11 @@ const StudentAITools = () => {
               placeholder="Ask a technical question about your courses..."
               value={qaInput}
               onChange={(e) => setQaInput(e.target.value)}
-              style={{ flex: 1, background: 'rgba(8, 11, 18, 0.8)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', padding: '0.85rem 1.25rem', color: '#fff', fontSize: '0.95rem' }}
+              style={{ flex: 1, background: 'var(--color-bg-canvas)', border: '1px solid var(--color-border-subtle)', borderRadius: '8px', padding: '0.75rem 1rem', color: 'var(--color-text-primary)', fontSize: '0.9rem' }}
             />
             <button 
               type="submit" 
-              style={{ padding: '0.85rem 1.5rem', background: '#22c55e', color: '#080b12', border: 'none', borderRadius: '8px', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
+              style={{ padding: '0.75rem 1.5rem', background: '#0c53a0', color: '#ffffff', border: 'none', borderRadius: '8px', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
             >
               <Send size={16} /> Send
             </button>
