@@ -3,14 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="logo.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link href="./src/styles/index.css" rel="stylesheet">
-    <title>eSkillVeda</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <title>eSkillVeda — Advanced Learning & Career Platform</title>
+    <!-- Anti-FOUC Theme Script: executes before DOM render -->
     <script>
-      // Prevent theme flash by applying theme before React loads
       (function() {
-        const theme = localStorage.getItem('theme') || 'light';
-        document.documentElement.setAttribute('data-theme', theme);
+        try {
+          var saved = localStorage.getItem('theme');
+          var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = saved ? saved : (systemDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
       })();
     </script>
   </head>

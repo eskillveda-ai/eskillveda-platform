@@ -120,13 +120,13 @@
 
 .uf-tab-btn:hover:not(:disabled) {
   color: var(--uf-primary-blue);
-  background: rgba(59, 130, 246, 0.08);
+  background: rgba(12, 83, 160, 0.08);
 }
 
 .uf-tab-btn.uf-active {
   color: var(--uf-primary-blue);
   font-weight: 600;
-  background: rgba(59, 130, 246, 0.1);
+  background: rgba(12, 83, 160, 0.1);
   box-shadow: 0 0 0 1px var(--uf-primary-blue);
 }
 
@@ -407,7 +407,7 @@ textarea.uf-form-input {
 textarea.uf-form-input:focus {
   outline: none;
   border-color: var(--uf-primary-blue);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 2px rgba(12, 83, 160, 0.1);
 }
 
 .uf-form-input::placeholder {
@@ -647,7 +647,7 @@ textarea.uf-form-input {
   border-color: var(--uf-primary-blue);
   background: var(--uf-surface-card-light);
   transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
+  box-shadow: 0 2px 8px rgba(12, 83, 160, 0.15);
 }
 
 .uf-panel-item-content {
@@ -760,7 +760,7 @@ button:focus-visible {
 }
 
 [data-theme="dark"] .uf-skill-chip:hover {
-  border-color: #3b82f6;
+  border-color: #0c53a0;
 }
 
 [data-theme="dark"] .uf-panel-item {
@@ -770,7 +770,7 @@ button:focus-visible {
 
 [data-theme="dark"] .uf-panel-item:hover {
   background: #1f2937;
-  border-color: #3b82f6;
+  border-color: #0c53a0;
 }
 
 [data-theme="dark"] .uf-sliding-panel {

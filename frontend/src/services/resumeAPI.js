@@ -133,7 +133,7 @@ export function downloadBlob(blob, filename) {
 	setTimeout(() => window.URL.revokeObjectURL(url), 5000);
 }
 
-// ✅ NEW: Function to get all resumes for the logged-in user.
+// NEW: Function to get all resumes for the logged-in user.
 export async function fetchResumes() {
     return apiFetch('/resumes');
 }

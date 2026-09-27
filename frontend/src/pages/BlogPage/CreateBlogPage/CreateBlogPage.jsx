@@ -4,30 +4,11 @@ import { Save, Sparkles, ArrowLeft, Edit, Trash2 } from 'lucide-react';
 import { useBlogForm } from '../hooks/useBlogForm';
 import BlogEditor from './BlogEditor/BlogEditor';
 import toast, { Toaster } from 'react-hot-toast';
-import './CreateBlogPage.css';
 import Pagination from '../../../components/Pagination/Pagination';
-
-// --- Global Theme Listener Hook ---
-const useGlobalTheme = () => {
-  const [theme, setTheme] = useState(
-    () => document.documentElement.getAttribute('data-theme') || 'light'
-  );
-
-  useEffect(() => {
-    const observer = new MutationObserver(mutations => {
-      mutations.forEach(mutation => {
-        if (mutation.type === 'attributes' && mutation.attributeName === 'data-theme') {
-          setTheme(mutation.target.getAttribute('data-theme') || 'light');
-        }
-      });
-    });
-
-    observer.observe(document.documentElement, { attributes: true });
-    return () => observer.disconnect();
-  }, []);
-
-  return theme;
-};
+import { Button } from '../../../components/ui/Button';
+import { Card, CardContent } from '../../../components/ui/Card';
+import { Skeleton } from '../../../components/ui/Skeleton';
+import { useTheme } from '../../../contexts/ThemeContext';
 
 // Helper function to get current user from localStorage
 function getCurrentUser() {
@@ -41,7 +22,7 @@ function getCurrentUser() {
 }
 
 const CreateBlogPage = () => {
-  const theme = useGlobalTheme();
+  const { theme } = useTheme();
   const [isGenerating, setIsGenerating] = useState(false);
   const [userBlogs, setUserBlogs] = useState([]);
   const [blogsLoading, setBlogsLoading] = useState(true);
@@ -156,8 +137,8 @@ const CreateBlogPage = () => {
   
   // Scroll sidebar list to top on its own page change
   useEffect(() => {
-    if(listRef.current) {
-        listRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    if (listRef.current) {
+      listRef.current.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [sidebarCurrentPage]);
 
@@ -197,198 +178,261 @@ const CreateBlogPage = () => {
     }
   };
   
-    const handleDeleteFromSidebar = async (blogIdToDelete, e) => {
-        e.stopPropagation();
-        if (window.confirm('Are you sure you want to delete this blog?')) {
-            const toastId = toast.loading('Deleting...');
-            try {
-                const response = await fetch(`http://127.0.0.1:8001/api/blogs/${blogIdToDelete}`, { method: 'DELETE' });
-                if (response.ok) {
-                    toast.success('Blog deleted.', { id: toastId });
-                    setUserBlogs(currentBlogs => currentBlogs.filter(b => b.id !== blogIdToDelete));
-                } else {
-                    throw new Error('Failed to delete blog.');
-                }
-            } catch (error) {
-                console.error('Error deleting blog from sidebar:', error);
-                toast.error('Could not delete blog.', { id: toastId });
-            }
+  const handleDeleteFromSidebar = async (blogIdToDelete, e) => {
+    e.stopPropagation();
+    if (window.confirm('Are you sure you want to delete this blog?')) {
+      const toastId = toast.loading('Deleting...');
+      try {
+        const response = await fetch(`http://127.0.0.1:8001/api/blogs/${blogIdToDelete}`, { method: 'DELETE' });
+        if (response.ok) {
+          toast.success('Blog deleted.', { id: toastId });
+          setUserBlogs(currentBlogs => currentBlogs.filter(b => b.id !== blogIdToDelete));
+        } else {
+          throw new Error('Failed to delete blog.');
         }
-    };
+      } catch (error) {
+        console.error('Error deleting blog from sidebar:', error);
+        toast.error('Could not delete blog.', { id: toastId });
+      }
+    }
+  };
 
-    const isEditorEmpty = (htmlContent) => {
-        if (!htmlContent) return true;
-        const temp = document.createElement('div');
-        temp.innerHTML = htmlContent;
-        return (temp.textContent || temp.innerText).trim() === '';
-    };
+  const isEditorEmpty = (htmlContent) => {
+    if (!htmlContent) return true;
+    const temp = document.createElement('div');
+    temp.innerHTML = htmlContent;
+    return (temp.textContent || temp.innerText).trim() === '';
+  };
 
-    const isFormValid = useMemo(() => {
-        return formData.title.trim() && formData.author.trim() && !isEditorEmpty(formData.content) && !loading;
-    }, [formData.title, formData.author, formData.content, loading]);
-    
-    const handleGenerateAI = async () => {
-        if (isEditorEmpty(formData.content) && !formData.title.trim()) {
-            toast.error("Please provide a title or some content to generate a blog post.");
-            return;
-        }
+  const isFormValid = useMemo(() => {
+    return formData.title.trim() && formData.author.trim() && !isEditorEmpty(formData.content) && !loading;
+  }, [formData.title, formData.author, formData.content, loading]);
+  
+  const handleGenerateAI = async () => {
+    if (isEditorEmpty(formData.content) && !formData.title.trim()) {
+      toast.error("Please provide a title or some content to generate a blog post.");
+      return;
+    }
 
-        setIsGenerating(true);
-        const toastId = toast.loading('Generating content with AI...');
-        try {
-            const response = await fetch('http://127.0.0.1:8001/api/blogs/generateWithAI', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title: formData.title, content: formData.content || null })
-            });
-            if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
-            const result = await response.json();
-            if (result.generated_blog) {
-                handleInputChange({ target: { name: 'content', value: result.generated_blog } });
-                toast.success('Content generated successfully!', { id: toastId });
-            } else {
-                throw new Error("Invalid response from server");
-            }
-        } catch (aiError) {
-            console.error("AI Generation Error:", aiError);
-            toast.error('Failed to generate content. Please try again.', { id: toastId });
-        } finally {
-            setIsGenerating(false);
-        }
-    };
+    setIsGenerating(true);
+    const toastId = toast.loading('Generating content with AI...');
+    try {
+      const response = await fetch('http://127.0.0.1:8001/api/blogs/generateWithAI', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: formData.title, content: formData.content || null })
+      });
+      if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
+      const result = await response.json();
+      if (result.generated_blog) {
+        handleInputChange({ target: { name: 'content', value: result.generated_blog } });
+        toast.success('Content generated successfully!', { id: toastId });
+      } else {
+        throw new Error("Invalid response from server");
+      }
+    } catch (aiError) {
+      console.error("AI Generation Error:", aiError);
+      toast.error('Failed to generate content. Please try again.', { id: toastId });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
-    const getPreview = (content, maxLength = 100) => {
-        if (!content) return '';
-        const text = content.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-        return text.length > maxLength ? text.slice(0, maxLength) + '...' : text;
-    };
-    
-    return (
-        <div className="create-blog-page" data-theme={theme}>
-            <Toaster position="top-right" toastOptions={{
-                style: {
-                    background: theme === 'dark' ? '#374151' : '#ffffff',
-                    color: theme === 'dark' ? '#f3f4f6' : '#1f2937',
-                },
-            }}/>
-            <div className="create-blog-left-column">
-                <div className="create-blog-header">
-                    <h1 className="create-blog-title">{isEditMode ? 'Edit Blog' : 'Create Blog'}</h1>
-                    <p className="create-blog-subtitle">
-                        {isEditMode ? 'Refine your story and update your post.' : 'Craft a new story for your audience.'}
-                    </p>
+  const getPreview = (content, maxLength = 100) => {
+    if (!content) return '';
+    const text = content.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    return text.length > maxLength ? text.slice(0, maxLength) + '...' : text;
+  };
+
+  return (
+    <div className="min-h-dvh bg-bg-page text-text-primary px-4 sm:px-6 lg:px-8 py-10 max-w-7xl mx-auto">
+      <Toaster 
+        position="top-right" 
+        toastOptions={{
+          style: {
+            background: theme === 'dark' ? '#1e293b' : '#ffffff',
+            color: theme === 'dark' ? '#f8fafc' : '#0f172a',
+            border: '1px solid var(--color-border-subtle)'
+          }
+        }}
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+        {/* Left Column - Meta & Controls */}
+        <aside className="lg:col-span-4 space-y-6">
+          <div className="space-y-2">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-text-primary">
+              {isEditMode ? 'Edit Story' : 'Write New Story'}
+            </h1>
+            <p className="text-sm text-text-secondary leading-relaxed">
+              {isEditMode ? 'Refine your draft and update your publication.' : 'Share technical breakdowns, system architectures, or career insights.'}
+            </p>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <Button
+              variant="primary"
+              onClick={handleSubmit}
+              disabled={!isFormValid || formLoading || isDeleting}
+              isLoading={formLoading}
+              className="flex-1"
+            >
+              <Save size={16} className="mr-1.5" />
+              {isEditMode ? 'Update' : 'Publish'}
+            </Button>
+            
+            <Button
+              variant="secondary"
+              onClick={handleGenerateAI}
+              disabled={isGenerating}
+              isLoading={isGenerating}
+            >
+              <Sparkles size={16} className="mr-1.5 text-brand-gold-500" />
+              AI Draft
+            </Button>
+
+            {isEditMode && (
+              <Button
+                variant="destructive"
+                onClick={handleDelete}
+                disabled={isDeleting}
+                isLoading={isDeleting}
+              >
+                <Trash2 size={16} />
+              </Button>
+            )}
+          </div>
+
+          {/* Your Published Articles Sidebar */}
+          <Card className="overflow-hidden">
+            <CardContent className="p-5 space-y-4">
+              <h3 className="text-sm font-bold text-text-primary uppercase tracking-wider">
+                Your Published Stories
+              </h3>
+
+              {blogsLoading ? (
+                <div className="space-y-3">
+                  {[1, 2, 3].map((i) => (
+                    <Skeleton key={i} className="h-16 w-full rounded-lg" />
+                  ))}
                 </div>
-
-                <div className="create-blog-controls-row">
-                    <button onClick={handleSubmit} disabled={!isFormValid || formLoading || isDeleting} className="small publish-btn">
-                        <Save size={16} />
-                        {formLoading ? (isEditMode ? '...' : '...') : (isEditMode ? 'Update' : 'Publish')}
-                    </button>
-                    <button onClick={handleGenerateAI} disabled={isGenerating} className="small ai-generate-btn">
-                         <Sparkles size={18} />
-                        {isGenerating ? '...' : 'Gen AI'}
-                    </button>
-                    {isEditMode && (
-                        <button onClick={handleDelete} disabled={isDeleting} className="small delete-btn">
-                            <Trash2 size={16} />
-                            {isDeleting ? '...' : 'Delete'}
-                        </button>
-                    )}
-                </div>
-
-                <div className="user-blogs-section">
-                    <h3 className="section-title">Your Blogs</h3>
-                    {blogsLoading ? (
-                        <div className="blogs-loading">
-                            {[...Array(3)].map((_, i) => <div key={i} className="blog-item-skeleton" />)}
+              ) : userBlogs.length > 0 ? (
+                <>
+                  <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-1" ref={listRef}>
+                    {paginatedUserBlogs.map(blog => (
+                      <div
+                        key={blog.id}
+                        onClick={() => handleEditNavigation(blog.id)}
+                        className="p-3 rounded-xl border border-border-subtle bg-bg-surface hover:border-brand-blue-500/40 hover:bg-bg-elevated transition-all cursor-pointer flex items-start justify-between gap-3 group"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <h4 className="text-xs font-bold text-text-primary truncate group-hover:text-brand-blue-500 transition-colors">
+                            {blog.title}
+                          </h4>
+                          <p className="text-[11px] text-text-muted line-clamp-2 mt-0.5">
+                            {getPreview(blog.content, 80)}
+                          </p>
                         </div>
-                    ) : userBlogs.length > 0 ? (
-                        <>
-                            <div className="user-blogs-list" ref={listRef}>
-                                {paginatedUserBlogs.map(blog => (
-                                    <div key={blog.id} className="user-blog-item" onClick={() => handleEditNavigation(blog.id)}>
-                                        <div className="blog-item-content">
-                                            <h4 className="blog-item-title">{blog.title}</h4>
-                                            <p className="blog-item-preview">{getPreview(blog.content)}</p>
-                                        </div>
-                                        <div className="blog-item-actions">
-                                            <button className="edit-blog-btn" onClick={(e) => { e.stopPropagation(); handleEditNavigation(blog.id); }}>
-                                                <Edit size={16} />
-                                            </button>
-                                            <button className="delete-blog-btn" onClick={(e) => handleDeleteFromSidebar(blog.id, e)}>
-                                                <Trash2 size={16} />
-                                            </button>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                            {sidebarTotalPages > 1 && (
-                                <div className="sidebar-pagination-wrapper">
-                                    <Pagination
-                                        currentPage={sidebarCurrentPage}
-                                        setPage={setSidebarCurrentPage}
-                                        totalPages={sidebarTotalPages}
-                                    />
-                                </div>
-                            )}
-                        </>
-                    ) : (
-                        <p className="no-blogs">No blogs yet. Create your first one!</p>
-                    )}
-                </div>
-            </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); handleEditNavigation(blog.id); }}
+                            className="p-1 rounded-md text-text-muted hover:text-brand-blue-500 transition-colors"
+                            title="Edit story"
+                          >
+                            <Edit size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => handleDeleteFromSidebar(blog.id, e)}
+                            className="p-1 rounded-md text-text-muted hover:text-rose-500 transition-colors"
+                            title="Delete story"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
 
-            <div className="create-blog-right-column">
-                <div className="back-navigation">
-                    <button className="back-btn" onClick={handleBackNavigation}>
-                        <ArrowLeft size={16} />
-                        {isEditMode ? 'My Blogs' : 'Blog Feed'}
-                    </button>
-                </div>
-                {(loading && isEditMode) ? (
-                    <div className="form-skeleton">
-                        <div className="skeleton-input" style={{ height: '4rem', marginBottom: '1rem' }}></div>
-                        <div className="skeleton-input" style={{ height: '2rem', marginBottom: '2rem' }}></div>
-                        <div className="skeleton-editor"></div>
+                  {sidebarTotalPages > 1 && (
+                    <div className="pt-2 flex justify-center">
+                      <Pagination
+                        currentPage={sidebarCurrentPage}
+                        setPage={setSidebarCurrentPage}
+                        totalPages={sidebarTotalPages}
+                      />
                     </div>
-                ) : (
-                    <form className="blog-form" onSubmit={handleSubmit}>
-                        <div className="form-group">
-                            <input
-                                type="text"
-                                name="title"
-                                className="blog-title-input"
-                                placeholder="Blog Title..."
-                                value={formData.title}
-                                onChange={handleInputChange}
-                                autoComplete="off"
-                            />
-                        </div>
-                        <div className="form-group">
-                            <input
-                                type="text"
-                                name="author"
-                                className="blog-author-input"
-                                placeholder="Author Name"
-                                value={formData.author}
-                                onChange={handleInputChange}
-                                autoComplete="off"
-                            />
-                        </div>
-                        <div className="form-group">
-                            <BlogEditor
-                                value={formData.content}
-                                onChange={(content) => handleInputChange({ target: { name: 'content', value: content } })}
-                                placeholder="Start writing your amazing blog post here..."
-                                theme={theme}
-                            />
-                        </div>
-                    </form>
-                )}
+                  )}
+                </>
+              ) : (
+                <p className="text-xs text-text-muted text-center py-4">
+                  No published stories yet. Start writing your first one!
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        </aside>
+
+        {/* Right Column - Editor Canvas */}
+        <main className="lg:col-span-8 space-y-6">
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={handleBackNavigation}
+              className="inline-flex items-center gap-2 text-sm text-text-muted hover:text-text-primary transition-colors cursor-pointer"
+            >
+              <ArrowLeft size={16} />
+              <span>{isEditMode ? 'Back to My Stories' : 'Back to Article Feed'}</span>
+            </button>
+          </div>
+
+          {loading && isEditMode ? (
+            <div className="space-y-4">
+              <Skeleton className="h-14 w-full rounded-xl" />
+              <Skeleton className="h-10 w-1/2 rounded-lg" />
+              <Skeleton className="h-96 w-full rounded-2xl" />
             </div>
-        </div>
-    );
+          ) : (
+            <form className="space-y-4" onSubmit={handleSubmit}>
+              <div>
+                <input
+                  type="text"
+                  name="title"
+                  placeholder="Article Headline..."
+                  value={formData.title}
+                  onChange={handleInputChange}
+                  autoComplete="off"
+                  className="w-full text-2xl sm:text-4xl font-extrabold tracking-tight bg-transparent text-text-primary placeholder:text-text-muted pb-3 border-b border-border-subtle focus:border-brand-blue-500 outline-hidden transition-colors"
+                />
+              </div>
+
+              <div>
+                <input
+                  type="text"
+                  name="author"
+                  placeholder="Author Byline (e.g., Alex Sharma)"
+                  value={formData.author}
+                  onChange={handleInputChange}
+                  autoComplete="off"
+                  className="w-full text-sm font-medium bg-transparent text-text-secondary placeholder:text-text-muted pb-2 border-b border-border-subtle focus:border-brand-blue-500 outline-hidden transition-colors"
+                />
+              </div>
+
+              <div className="pt-2">
+                <BlogEditor
+                  value={formData.content}
+                  onChange={(content) => handleInputChange({ target: { name: 'content', value: content } })}
+                  placeholder="Start drafting your article here. You can use markdown, format code blocks, create lists, or generate drafts using AI..."
+                />
+              </div>
+            </form>
+          )}
+        </main>
+      </div>
+    </div>
+  );
 };
 
 export default CreateBlogPage;
-

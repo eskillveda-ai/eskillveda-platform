@@ -139,19 +139,19 @@
 
     /* AI Enhance Button Specific Styles */
     .ai-enhance-btn {
-      background: linear-gradient(135deg, #8b5cf6, #a855f7) !important;
+      background: linear-gradient(135deg, #0c53a0, #1b74cb) !important;
       color: #fff !important;
-      border: 1px solid #8b5cf6 !important;
+      border: 1px solid #0c53a0 !important;
       min-width: auto !important;
       width: auto !important;
       padding: 0.5rem 0.75rem !important;
       gap: 0.25rem;
     }
     .ai-enhance-btn:hover:not(.disabled) {
-      background: linear-gradient(135deg, #7c3aed, #9333ea) !important;
-      border-color: #7c3aed !important;
+      background: linear-gradient(135deg, #0a4484, #0c53a0) !important;
+      border-color: #0a4484 !important;
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+      box-shadow: 0 4px 12px rgba(12, 83, 160, 0.3);
     }
     .ai-enhance-btn.disabled {
       background: var(--surface-button) !important;

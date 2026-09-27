@@ -238,7 +238,7 @@ export const hiringService = {
         return response.data.applications;
       }
       throw new Error('Invalid applications list');
-    } catch (error) {
+    } catch {
       const local = JSON.parse(localStorage.getItem('eskillveda_candidate_apps') || '[]');
       return local;
     }
@@ -252,7 +252,7 @@ export const hiringService = {
         return response.data.applications;
       }
       throw new Error('Invalid recruiter applications');
-    } catch (error) {
+    } catch {
       const local = JSON.parse(localStorage.getItem('eskillveda_candidate_apps') || '[]');
       if (local.length === 0) {
         return [
@@ -291,7 +291,7 @@ export const hiringService = {
     try {
       const response = await axios.patch(`${API_BASE_URL}/api/v1/hiring_ai_agent/recruiter/applications/${appId}/status`, { status: newStatus }, { timeout: 5000 });
       return response.data;
-    } catch (error) {
+    } catch {
       const local = JSON.parse(localStorage.getItem('eskillveda_candidate_apps') || '[]');
       const updated = local.map(a => a.id === appId ? { ...a, status: newStatus } : a);
       localStorage.setItem('eskillveda_candidate_apps', JSON.stringify(updated));
@@ -389,7 +389,6 @@ export const hiringService = {
 
 // Client-side local hybrid reranker
 function runLocalReranker(jdData) {
-  const jdText = `${jdData.job_title} ${jdData.description} ${(jdData.required_skills || []).join(' ')}`.toLowerCase();
   const reqSkills = (jdData.required_skills || []).map(s => s.toLowerCase());
 
   const scored = sampleCandidates.map((cand, idx) => {

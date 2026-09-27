@@ -2,10 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Sparkles, Video, Play, Download, Copy, Check, 
-  RotateCcw, Sliders, Film, HelpCircle, AlertCircle, RefreshCw
+  RotateCcw, Sliders, Film, HelpCircle, AlertCircle, RefreshCw,
+  Palette, Mic, Clock
 } from 'lucide-react';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
+import { Select } from '../../../components/ui';
 import './ReelGenerator.css';
 
 // API base URL matching our backend server config
@@ -198,8 +200,10 @@ const ReelGenerator = () => {
           <div className="settings-grid">
             <div className="form-group">
               <label className="form-label">Visual Style</label>
-              <select 
-                className="select-input" 
+              <Select 
+                fullWidth
+                size="md"
+                leftIcon={<Palette />}
                 value={style} 
                 onChange={(e) => setStyle(e.target.value)}
                 disabled={isGenerating}
@@ -208,13 +212,15 @@ const ReelGenerator = () => {
                 <option value="Minimalist">Minimalist Tech</option>
                 <option value="Ambient">Ambient Flow</option>
                 <option value="Cinematic">Epic Cinematic</option>
-              </select>
+              </Select>
             </div>
 
             <div className="form-group">
               <label className="form-label">Voice Settings</label>
-              <select 
-                className="select-input" 
+              <Select 
+                fullWidth
+                size="md"
+                leftIcon={<Mic />}
                 value={voiceKey} 
                 onChange={(e) => setVoiceKey(e.target.value)}
                 disabled={isGenerating}
@@ -228,13 +234,15 @@ const ReelGenerator = () => {
                 <option value="male_gb">UK Male (Ryan)</option>
                 <option value="female_gb">UK Female (Sonia)</option>
                 <option value="male_deep">Deep Bass (Christopher)</option>
-              </select>
+              </Select>
             </div>
 
             <div className="form-group">
               <label className="form-label">Emotional Tone</label>
-              <select 
-                className="select-input" 
+              <Select 
+                fullWidth
+                size="md"
+                leftIcon={<Sparkles />}
                 value={tone} 
                 onChange={(e) => setTone(e.target.value)}
                 disabled={isGenerating}
@@ -244,13 +252,15 @@ const ReelGenerator = () => {
                 <option value="Humorous">Humorous & Relaxed</option>
                 <option value="Dramatic">Dramatic & Suspenseful</option>
                 <option value="Mysterious">Intriguing & Deep</option>
-              </select>
+              </Select>
             </div>
 
             <div className="form-group">
               <label className="form-label">Duration Limit</label>
-              <select 
-                className="select-input" 
+              <Select 
+                fullWidth
+                size="md"
+                leftIcon={<Clock />}
                 value={targetLength} 
                 onChange={(e) => setTargetLength(Number(e.target.value))}
                 disabled={isGenerating}
@@ -258,7 +268,7 @@ const ReelGenerator = () => {
                 <option value={15}>15 Seconds</option>
                 <option value={30}>30 Seconds</option>
                 <option value={60}>60 Seconds</option>
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -289,8 +299,8 @@ const ReelGenerator = () => {
                     key={step.key} 
                     className={`step-row ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}`}
                   >
-                    <div className="step-indicator">
-                      {isCompleted ? '✓' : idx + 1}
+                    <div className="step-indicator flex items-center justify-center">
+                      {isCompleted ? <Check size={12} className="shrink-0" /> : idx + 1}
                     </div>
                     <span className="step-text">{step.label}</span>
                     {isActive && <div className="loader-spinner" />}

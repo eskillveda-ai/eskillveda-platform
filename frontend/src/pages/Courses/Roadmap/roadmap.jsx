@@ -10,6 +10,12 @@ import {
   ExternalLink,
   Check,
   Loader,
+  Search,
+  Heart,
+  Star,
+  Tv,
+  Map,
+  Sparkles,
 } from "lucide-react";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion } from "framer-motion";
@@ -115,7 +121,7 @@ const parseSearchTextResources = (text) => {
     const url = urlMatch?.[1] || "";
     const title = line
       .replace(urlRegex, "")
-      .replace(/^[-•\d\.\s]+/, "")
+      .replace(/^[-•\d.\s]+/, "")
       .trim();
     if (url && title) {
       const lower = line.toLowerCase();
@@ -443,7 +449,7 @@ const ResourcesTab = ({ item, statusMap, onStatusChange }) => {
           {!hasSearch && !topicRemoteLoading && topicRemoteResources.length > 0 && (
             <div className="resource-section tavily-section">
               <div className="resource-section-header tavily-header">
-                <span className="resource-section-icon">🔎</span>
+                <Search size={14} className="resource-section-icon shrink-0" />
                 <span>Topic Resources from Tavily</span>
               </div>
               <div className="resource-list">
@@ -476,7 +482,7 @@ const ResourcesTab = ({ item, statusMap, onStatusChange }) => {
           {!hasSearch && remoteResources.length > 0 && (
             <div className="resource-section tavily-section">
               <div className="resource-section-header tavily-header">
-                <span className="resource-section-icon">🔎</span>
+                <Search size={14} className="resource-section-icon shrink-0" />
                 <span>More Resources from Tavily</span>
               </div>
               <div className="resource-list">
@@ -505,7 +511,7 @@ const ResourcesTab = ({ item, statusMap, onStatusChange }) => {
           {resources.free && resources.free.length > 0 && (
             <div className="resource-section">
               <div className="resource-section-header free-header">
-                <span className="resource-section-icon">♥</span>
+                <Heart size={14} className="resource-section-icon shrink-0" />
                 <span>Free Resources</span>
               </div>
               <div className="resource-list">
@@ -529,7 +535,7 @@ const ResourcesTab = ({ item, statusMap, onStatusChange }) => {
           {resources.paid && resources.paid.length > 0 && (
             <div className="resource-section">
               <div className="resource-section-header premium-header">
-                <span className="resource-section-icon">★</span>
+                <Star size={14} className="resource-section-icon shrink-0" />
                 <span>Premium Resources</span>
               </div>
               <div className="resource-list">
@@ -571,7 +577,7 @@ const AITutorTab = ({ item }) => {
   const [messages, setMessages] = useState([
     {
       sender: "bot",
-      content: "Hey, I am your AI instructor. How can I help you today? 🤖",
+      content: "Hey, I am your AI instructor. How can I help you today?",
     },
   ]);
   const [inputValue, setInputValue] = useState("");
@@ -588,7 +594,7 @@ const AITutorTab = ({ item }) => {
     setMessages([
       {
         sender: "bot",
-        content: "Hey, I am your AI instructor. How can I help you today? 🤖",
+        content: "Hey, I am your AI instructor. How can I help you today?",
       },
     ]);
     setInputValue("");
@@ -654,7 +660,7 @@ Be concise, educational, and encouraging. Use markdown formatting where helpful 
         if (isResourceSearch && retrievedResources.length > 0) {
           text += `\n\n${formatTavilyResourcesForChat(retrievedResources)}`;
         }
-      } else if (geminiApiKey) {
+      } else if (tavilyApiKey) {
         const response = await fetch(tavilyEndpoint, {
           method: "POST",
           headers: {
@@ -711,7 +717,7 @@ Be concise, educational, and encouraging. Use markdown formatting where helpful 
         {
           sender: "bot",
           content:
-            "⚠️ Gemini is unavailable. Please check your API key or network.",
+            "Gemini is unavailable. Please check your API key or network.",
         },
       ]);
     } finally {
@@ -837,7 +843,11 @@ Be concise, educational, and encouraging. Use markdown formatting where helpful 
       <div className="tutor-chat-messages">
         {messages.map((msg, i) => (
           <div key={i} className={`tutor-bubble ${msg.sender}`}>
-            {msg.sender === "bot" && <div className="bot-avatar">🤖</div>}
+            {msg.sender === "bot" && (
+              <div className="bot-avatar flex items-center justify-center">
+                <Bot size={14} className="text-brand-blue-600" />
+              </div>
+            )}
             <div className={`tutor-bubble-content ${msg.sender}`}>
               {msg.sender === "bot"
                 ? renderBotContent(msg.content)
@@ -847,7 +857,9 @@ Be concise, educational, and encouraging. Use markdown formatting where helpful 
         ))}
         {isLoading && (
           <div className="tutor-bubble bot">
-            <div className="bot-avatar">🤖</div>
+            <div className="bot-avatar flex items-center justify-center">
+              <Bot size={14} className="text-brand-blue-600" />
+            </div>
             <div className="tutor-bubble-content bot loading-indicator">
               <span />
               <span />
@@ -1127,23 +1139,29 @@ const Roadmap = () => {
 
   if (viewMode === 'player') {
     return (
-      <div style={{ background: '#080b12', minHeight: '100vh' }}>
-        <div style={{ padding: '0.75rem 2rem', background: '#0f1624', borderBottom: '1px solid rgba(255,255,255,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-          <button onClick={() => navigate("/courses")} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#fff', background: 'none', border: 'none', cursor: 'pointer', fontWeight: '700', fontSize: '0.9rem' }}>
+      <div style={{ background: 'var(--color-bg-canvas)', minHeight: '100vh', color: 'var(--color-text-primary)', transition: 'background-color 0.2s ease, color 0.2s ease' }}>
+        <div style={{ padding: '0.75rem 2rem', background: 'var(--color-bg-surface)', borderBottom: '1px solid var(--color-border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <button onClick={() => navigate("/courses")} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: 'var(--color-text-primary)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: '700', fontSize: '0.9rem' }}>
             <ArrowLeft size={16} /> All Courses
           </button>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             <button 
               onClick={() => setViewMode('player')}
-              style={{ padding: '0.45rem 1.1rem', background: '#fbb03b', color: '#080b12', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}
+              style={{ padding: '0.45rem 1.1rem', background: '#0c53a0', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}
             >
-              📺 Udemy Video Player
+              <span className="inline-flex items-center gap-1.5">
+                <Tv size={14} className="shrink-0" />
+                <span>Udemy Video Player</span>
+              </span>
             </button>
             <button 
               onClick={() => setViewMode('mindmap')}
-              style={{ padding: '0.45rem 1.1rem', background: 'rgba(255,255,255,0.08)', color: '#cbd5e1', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', fontSize: '0.85rem' }}
+              style={{ padding: '0.45rem 1.1rem', background: 'var(--color-bg-canvas)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border-subtle)', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', fontSize: '0.85rem' }}
             >
-              🗺️ Mindmap Roadmap View
+              <span className="inline-flex items-center gap-1.5">
+                <Map size={14} className="shrink-0" />
+                <span>Mindmap Roadmap View</span>
+              </span>
             </button>
           </div>
         </div>
@@ -1160,9 +1178,12 @@ const Roadmap = () => {
         </button>
         <button 
           onClick={() => setViewMode('player')}
-          style={{ padding: '0.45rem 1.1rem', background: '#fbb03b', color: '#080b12', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}
+          style={{ padding: '0.45rem 1.1rem', background: '#0c53a0', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}
         >
-          📺 Switch to Video Player
+          <span className="inline-flex items-center gap-1.5">
+            <Tv size={14} className="shrink-0" />
+            <span>Switch to Video Player</span>
+          </span>
         </button>
       </nav>
 
@@ -1199,14 +1220,14 @@ const Roadmap = () => {
             }}>
               <Check size={16} /> Enrolled & Active in Journey
             </button>
-          ) : (
-            <>
+          ) : isPaidCourse ? (
+            <div className="roadmap-payment-wrapper">
               <div className="roadmap-payment-card">
                 <div className="payment-widget-header">
                   <div>
-                    <p className="payment-widget-label">Secure payment options</p>
+                    <p className="payment-widget-label">Secure Payment Checkout</p>
                     <p className="payment-widget-copy">
-                      Choose the method you prefer and complete payment to enroll.
+                      Choose your preferred payment method to unlock this roadmap.
                     </p>
                   </div>
                 </div>
@@ -1234,7 +1255,7 @@ const Roadmap = () => {
                 <div className="roadmap-payment-fields">
                   {paymentMethod === 'upi' ? (
                     <label className="payment-field-label">
-                      UPI ID
+                      <span>UPI ID</span>
                       <input
                         type="text"
                         placeholder="example@bank"
@@ -1245,7 +1266,7 @@ const Roadmap = () => {
                   ) : (
                     <>
                       <label className="payment-field-label">
-                        Cardholder name
+                        <span>Cardholder name</span>
                         <input
                           type="text"
                           placeholder="Name on card"
@@ -1254,7 +1275,7 @@ const Roadmap = () => {
                         />
                       </label>
                       <label className="payment-field-label">
-                        Card number
+                        <span>Card number</span>
                         <input
                           type="text"
                           placeholder="1234 5678 9012 3456"
@@ -1264,7 +1285,7 @@ const Roadmap = () => {
                       </label>
                       <div className="payment-field-grid">
                         <label className="payment-field-label">
-                          Expiry
+                          <span>Expiry</span>
                           <input
                             type="text"
                             placeholder="MM/YY"
@@ -1273,7 +1294,7 @@ const Roadmap = () => {
                           />
                         </label>
                         <label className="payment-field-label">
-                          CVV
+                          <span>CVV</span>
                           <input
                             type="password"
                             placeholder="123"
@@ -1288,33 +1309,23 @@ const Roadmap = () => {
                 </div>
               </div>
 
-              <button className="enroll-course-btn" onClick={handleEnroll} style={{
-                background: 'linear-gradient(135deg, var(--roadmap-primary-blue, #3b82f6) 0%, #1d4ed8 100%)',
-                color: '#fff',
-                border: 'none',
-                padding: '0.7rem 2rem',
-                borderRadius: '24px',
-                fontSize: '0.95rem',
-                fontWeight: '600',
-                cursor: 'pointer',
-                boxShadow: '0 4px 15px rgba(59, 130, 246, 0.4)',
-                transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem'
-              }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.boxShadow = '0 6px 20px rgba(59, 130, 246, 0.6)';
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 4px 15px rgba(59, 130, 246, 0.4)';
-              }}
+              <button 
+                className="enroll-course-btn" 
+                onClick={handleEnroll} 
+                disabled={paymentProcessing}
               >
-                {paymentProcessing ? `Processing payment...` : `Pay ₹${coursePrice} & Enroll`}
+                {paymentProcessing ? `Processing Payment...` : `Pay ₹${coursePrice} & Enroll`}
               </button>
-            </>
+            </div>
+          ) : (
+            <button
+              className="enroll-course-btn free-enroll-btn"
+              onClick={handleEnroll}
+              disabled={paymentProcessing}
+            >
+              <Sparkles size={16} />
+              <span>{paymentProcessing ? 'Enrolling...' : 'Enroll for Free & Start Learning'}</span>
+            </button>
           )}
         </div>
       </header>
@@ -1338,7 +1349,9 @@ const Roadmap = () => {
           if (mod.isLabelOnly) {
             return (
               <div key={mod.id} className="tree-row label-row">
-                <span className="spine-label">{mod.title}</span>
+                <div className="spine-label-card">
+                  <span className="spine-label">{mod.title}</span>
+                </div>
               </div>
             );
           }

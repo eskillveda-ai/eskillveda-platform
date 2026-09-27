@@ -1,12 +1,32 @@
 /* --- Roadmap Page CSS (Dynamic Theme & roadmap.sh Visual Structure) --- */
 
-:root {
+:root,
+[data-theme='light'] {
+  --roadmap-bg: #f8fafc;
+  --roadmap-surface: rgba(255, 255, 255, 0.96);
+  --roadmap-surface-subtle: #f1f5f9;
+  --roadmap-card-bg: #ffffff;
+  --roadmap-border: #e2e8f0;
+  --roadmap-primary-blue: #0c53a0;
+  --roadmap-accent-gold: #d97706;
+  --roadmap-text-primary: #0f172a;
+  --roadmap-text-secondary: #475569;
+  --roadmap-spine: rgba(12, 83, 160, 0.35);
+  --roadmap-node-bg: #ffffff;
+  --roadmap-topic-bg: #ffffff;
+  --roadmap-topic-border: #cbd5e1;
+  --roadmap-hover-shadow: 0 8px 20px -4px rgba(12, 83, 160, 0.15);
+}
+
+[data-theme='dark'],
+.dark {
   --roadmap-bg: #090d16;
   --roadmap-surface: rgba(15, 23, 42, 0.85);
+  --roadmap-surface-subtle: rgba(30, 41, 59, 0.6);
   --roadmap-card-bg: rgba(30, 41, 59, 0.7);
   --roadmap-border: rgba(56, 189, 248, 0.2);
   --roadmap-primary-blue: #38bdf8;
-  --roadmap-accent-gold: #fbb03b;
+  --roadmap-accent-gold: #fcd00f;
   --roadmap-text-primary: #f8fafc;
   --roadmap-text-secondary: #94a3b8;
   --roadmap-spine: rgba(56, 189, 248, 0.4);
@@ -14,22 +34,6 @@
   --roadmap-topic-bg: rgba(15, 23, 42, 0.95);
   --roadmap-topic-border: rgba(148, 163, 184, 0.25);
   --roadmap-hover-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.3);
-}
-
-[data-theme='light'] {
-  --roadmap-bg: #f8fafc;
-  --roadmap-surface: rgba(255, 255, 255, 0.9);
-  --roadmap-card-bg: #ffffff;
-  --roadmap-border: rgba(14, 165, 233, 0.2);
-  --roadmap-primary-blue: #0284c7;
-  --roadmap-accent-gold: #d97706;
-  --roadmap-text-primary: #0f172a;
-  --roadmap-text-secondary: #64748b;
-  --roadmap-spine: rgba(14, 165, 233, 0.3);
-  --roadmap-node-bg: #ffffff;
-  --roadmap-topic-bg: #ffffff;
-  --roadmap-topic-border: rgba(203, 213, 225, 0.8);
-  --roadmap-hover-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.2);
 }
 
 .roadmap-container {
@@ -64,18 +68,34 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--roadmap-border);
-  color: var(--roadmap-text-primary);
+  background: var(--roadmap-card-bg, #ffffff);
+  border: 1px solid var(--roadmap-border, #e2e8f0);
+  color: var(--roadmap-text-primary, #0f172a);
   padding: 0.45rem 0.9rem;
   border-radius: 8px;
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .back-btn:hover {
+  background: rgba(12, 83, 160, 0.08);
+  border-color: var(--roadmap-primary-blue, #0c53a0);
+  color: var(--roadmap-primary-blue, #0c53a0);
+}
+
+[data-theme='dark'] .back-btn,
+.dark .back-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--roadmap-border);
+  color: var(--roadmap-text-primary);
+  box-shadow: none;
+}
+
+[data-theme='dark'] .back-btn:hover,
+.dark .back-btn:hover {
   background: rgba(56, 189, 248, 0.15);
   border-color: var(--roadmap-primary-blue);
   color: var(--roadmap-primary-blue);
@@ -112,7 +132,7 @@
 
 .roadmap-mode-toggle {
   display: flex;
-  background: rgba(15, 23, 42, 0.8);
+  background: var(--roadmap-card-bg);
   border: 1px solid var(--roadmap-border);
   border-radius: 10px;
   padding: 3px;
@@ -141,7 +161,7 @@
 .mode-toggle-btn.active {
   background: var(--roadmap-accent-gold);
   color: #080b12;
-  box-shadow: 0 2px 8px rgba(251, 176, 59, 0.35);
+  box-shadow: 0 2px 8px rgba(252, 208, 15, 0.35);
 }
 
 .roadmap-share-btn {
@@ -178,8 +198,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(251, 176, 59, 0.1);
-  border: 1px solid rgba(251, 176, 59, 0.25);
+  background: rgba(252, 208, 15, 0.1);
+  border: 1px solid rgba(252, 208, 15, 0.25);
   color: var(--roadmap-accent-gold);
   padding: 0.35rem 0.9rem;
   border-radius: 999px;
@@ -310,9 +330,9 @@
 }
 
 .roadmap-price-chip.paid {
-  background: rgba(251, 176, 59, 0.15);
-  color: #fbb03b;
-  border: 1px solid rgba(251, 176, 59, 0.3);
+  background: rgba(252, 208, 15, 0.15);
+  color: #fcd00f;
+  border: 1px solid rgba(252, 208, 15, 0.3);
 }
 
 .enrolled-status-badge {
@@ -328,22 +348,164 @@
   font-weight: 700;
 }
 
-.enroll-course-btn {
-  background: linear-gradient(135deg, var(--roadmap-primary-blue), #0284c7);
-  color: #fff;
-  border: none;
-  padding: 0.6rem 1.4rem;
-  border-radius: 999px;
-  font-size: 0.9rem;
+/* --- Roadmap Payment Card & Checkout --- */
+.roadmap-payment-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 480px;
+  margin: 1.25rem auto 0;
+}
+
+.roadmap-payment-card {
+  width: 100%;
+  background: var(--roadmap-card-bg, #ffffff);
+  border: 1px solid var(--roadmap-border, #e2e8f0);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+  text-align: left;
+}
+
+[data-theme='dark'] .roadmap-payment-card,
+.dark .roadmap-payment-card {
+  background: rgba(30, 41, 59, 0.7);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.payment-widget-header {
+  margin-bottom: 0.75rem;
+}
+
+.payment-widget-label {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--roadmap-text-primary);
+}
+
+.payment-widget-copy {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  color: var(--roadmap-text-secondary);
+}
+
+.payment-method-options.roadmap-payment-methods {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.85rem 0 1.1rem;
+}
+
+.payment-method-pill {
+  flex: 1;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--roadmap-border, #e2e8f0);
+  background: var(--roadmap-surface-subtle, #f1f5f9);
+  color: var(--roadmap-text-secondary, #475569);
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.payment-method-pill:hover {
+  border-color: var(--roadmap-primary-blue);
+  color: var(--roadmap-primary-blue);
+}
+
+.payment-method-pill.selected {
+  background: var(--roadmap-primary-blue);
+  color: #ffffff;
+  border-color: var(--roadmap-primary-blue);
+  box-shadow: 0 2px 8px rgba(12, 83, 160, 0.25);
+}
+
+.roadmap-payment-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.payment-field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--roadmap-text-secondary);
+  text-align: left;
+}
+
+.payment-field-label input {
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--roadmap-border, #cbd5e1);
+  background: var(--roadmap-bg, #ffffff);
+  color: var(--roadmap-text-primary, #0f172a);
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+[data-theme='dark'] .payment-field-label input,
+.dark .payment-field-label input {
+  background: rgba(15, 23, 42, 0.8);
+  border-color: var(--roadmap-border);
+  color: #f8fafc;
+}
+
+.payment-field-label input:focus {
+  border-color: var(--roadmap-primary-blue);
+  box-shadow: 0 0 0 3px rgba(12, 83, 160, 0.12);
+}
+
+.payment-field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.payment-error-text {
+  margin: 0.25rem 0 0;
+  color: #ef4444;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.enroll-course-btn {
+  background: linear-gradient(135deg, var(--roadmap-primary-blue, #0c53a0) 0%, #0a4484 100%);
+  color: #ffffff;
+  border: none;
+  padding: 0.65rem 2rem;
+  border-radius: 24px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(12, 83, 160, 0.35);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .enroll-course-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
+  box-shadow: 0 6px 20px rgba(12, 83, 160, 0.5);
+}
+
+.enroll-course-btn.free-enroll-btn {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
+}
+
+.enroll-course-btn.free-enroll-btn:hover {
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
 }
 
 /* --- Tree Mindmap Layout (roadmap.sh style) --- */
@@ -389,20 +551,32 @@
 }
 
 .label-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   padding: 1rem 0;
   z-index: 3;
+  position: relative;
 }
 
 .spine-label-card {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  background: var(--roadmap-surface);
-  border: 1px solid var(--roadmap-border);
+  background: var(--roadmap-card-bg, #ffffff);
+  border: 1px solid var(--roadmap-border, #e2e8f0);
   border-radius: 999px;
-  padding: 0.6rem 1.4rem;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  padding: 0.55rem 1.4rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
   backdrop-filter: blur(12px);
+  z-index: 3;
+}
+
+[data-theme='dark'] .spine-label-card,
+.dark .spine-label-card {
+  background: var(--roadmap-surface);
+  border-color: var(--roadmap-border);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
 }
 
 .spine-label {
@@ -588,21 +762,32 @@
   right: 2rem;
   width: 56px;
   height: 56px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--roadmap-accent-gold), #f59e0b);
-  border: none;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, var(--roadmap-accent-gold, #fcd00f), #f59e0b);
+  border: 2.5px solid #fcd00f !important;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 8px 25px rgba(251, 176, 59, 0.4);
+  box-shadow: 0 8px 25px rgba(252, 208, 15, 0.5) !important;
   z-index: 100;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  overflow: hidden !important;
+  padding: 0 !important;
 }
 
 .chat-fab:hover {
   transform: scale(1.08);
-  box-shadow: 0 12px 30px rgba(251, 176, 59, 0.6);
+  box-shadow: 0 12px 30px rgba(252, 208, 15, 0.7) !important;
+  border-color: #fde047 !important;
+}
+
+.chat-fab-icon {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+  display: block !important;
 }
 
 /* --- Slide-out / Floating Topic Details Drawer --- */
@@ -614,10 +799,10 @@
   max-width: calc(100vw - 2rem);
   height: 600px;
   max-height: calc(100vh - 8rem);
-  background: var(--roadmap-surface);
-  border: 1px solid var(--roadmap-border);
+  background: var(--roadmap-card-bg, #ffffff);
+  border: 1px solid var(--roadmap-border, #e2e8f0);
   border-radius: 20px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
   backdrop-filter: blur(20px);
   z-index: 99;
   display: flex;
@@ -625,13 +810,26 @@
   overflow: hidden;
 }
 
+[data-theme='dark'] .floating-window,
+.dark .floating-window {
+  background: var(--roadmap-surface);
+  border-color: var(--roadmap-border);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+}
+
 .fw-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--roadmap-border);
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--roadmap-border, #e2e8f0);
+  background: var(--roadmap-surface-subtle, #f8fafc);
+}
+
+[data-theme='dark'] .fw-header,
+.dark .fw-header {
   background: rgba(15, 23, 42, 0.6);
+  border-bottom-color: var(--roadmap-border);
 }
 
 .fw-tabs {
@@ -641,8 +839,8 @@
 
 .fw-tab {
   background: none;
-  border: none;
-  color: var(--roadmap-text-secondary);
+  border: 1px solid transparent;
+  color: var(--roadmap-text-secondary, #64748b);
   font-size: 0.82rem;
   font-weight: 700;
   padding: 0.4rem 0.75rem;
@@ -655,19 +853,33 @@
 }
 
 .fw-tab:hover {
-  color: var(--roadmap-text-primary);
+  color: var(--roadmap-text-primary, #0f172a);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme='dark'] .fw-tab:hover,
+.dark .fw-tab:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .fw-tab.active {
+  background: rgba(12, 83, 160, 0.08);
+  color: var(--roadmap-primary-blue, #0c53a0);
+  border: 1px solid rgba(12, 83, 160, 0.25);
+}
+
+[data-theme='dark'] .fw-tab.active,
+.dark .fw-tab.active {
   background: rgba(56, 189, 248, 0.15);
-  color: var(--roadmap-primary-blue);
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.3);
 }
 
 .fw-controls .close {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.05);
   border: none;
-  color: var(--roadmap-text-secondary);
+  color: var(--roadmap-text-secondary, #64748b);
   width: 28px;
   height: 28px;
   border-radius: 50%;
@@ -675,17 +887,30 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+[data-theme='dark'] .fw-controls .close,
+.dark .fw-controls .close {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--roadmap-text-secondary);
 }
 
 .fw-controls .close:hover {
   color: #fff;
-  background: rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.85);
 }
 
 .fw-body {
   flex: 1;
   overflow: hidden;
   position: relative;
+  background: var(--roadmap-card-bg, #ffffff);
+}
+
+[data-theme='dark'] .fw-body,
+.dark .fw-body {
+  background: transparent;
 }
 
 .tab-content {
@@ -695,17 +920,32 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  box-sizing: border-box;
 }
 
 /* Resources Tab */
 .resource-search-bar input {
   width: 100%;
   padding: 0.65rem 1rem;
-  background: rgba(15, 23, 42, 0.7);
-  border: 1px solid var(--roadmap-border);
+  background: var(--roadmap-surface-subtle, #f8fafc);
+  border: 1px solid var(--roadmap-border, #cbd5e1);
   border-radius: 10px;
-  color: var(--roadmap-text-primary);
+  color: var(--roadmap-text-primary, #0f172a);
   font-size: 0.85rem;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.resource-search-bar input:focus {
+  border-color: var(--roadmap-primary-blue);
+}
+
+[data-theme='dark'] .resource-search-bar input,
+.dark .resource-search-bar input {
+  background: rgba(15, 23, 42, 0.7);
+  border-color: var(--roadmap-border);
+  color: #f8fafc;
 }
 
 .rt-title-row {
@@ -717,9 +957,9 @@
 
 .rt-title {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 800;
-  color: var(--roadmap-text-primary);
+  color: var(--roadmap-text-primary, #0f172a);
 }
 
 .status-dropdown-wrap {
@@ -727,16 +967,29 @@
 }
 
 .status-btn {
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid var(--roadmap-border);
+  background: var(--roadmap-surface-subtle, #f1f5f9);
+  border: 1px solid var(--roadmap-border, #cbd5e1);
   border-radius: 8px;
   padding: 0.35rem 0.75rem;
   font-size: 0.8rem;
   font-weight: 700;
+  color: var(--roadmap-text-primary, #0f172a);
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  transition: all 0.15s ease;
+}
+
+.status-btn:hover {
+  border-color: var(--roadmap-primary-blue);
+}
+
+[data-theme='dark'] .status-btn,
+.dark .status-btn {
+  background: rgba(15, 23, 42, 0.8);
+  border-color: var(--roadmap-border);
+  color: #f8fafc;
 }
 
 .status-menu {
@@ -744,20 +997,27 @@
   top: 100%;
   right: 0;
   margin-top: 5px;
-  background: #0f172a;
-  border: 1px solid var(--roadmap-border);
+  background: var(--roadmap-card-bg, #ffffff);
+  border: 1px solid var(--roadmap-border, #e2e8f0);
   border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
   padding: 5px;
   z-index: 10;
   width: 140px;
+}
+
+[data-theme='dark'] .status-menu,
+.dark .status-menu {
+  background: #0f172a;
+  border-color: var(--roadmap-border);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
 .status-menu-item {
   width: 100%;
   background: none;
   border: none;
-  color: #cbd5e1;
+  color: var(--roadmap-text-primary, #334155);
   padding: 0.45rem 0.75rem;
   font-size: 0.8rem;
   text-align: left;
@@ -766,10 +1026,23 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  transition: all 0.15s ease;
 }
 
 .status-menu-item:hover,
 .status-menu-item.active {
+  background: rgba(12, 83, 160, 0.08);
+  color: var(--roadmap-primary-blue, #0c53a0);
+}
+
+[data-theme='dark'] .status-menu-item {
+  color: #cbd5e1;
+}
+
+[data-theme='dark'] .status-menu-item:hover,
+[data-theme='dark'] .status-menu-item.active,
+.dark .status-menu-item:hover,
+.dark .status-menu-item.active {
   background: rgba(56, 189, 248, 0.15);
   color: #fff;
 }
@@ -782,26 +1055,37 @@
 
 .rt-description {
   margin: 0;
-  font-size: 0.9rem;
-  color: var(--roadmap-text-secondary);
+  font-size: 0.88rem;
+  color: var(--roadmap-text-secondary, #475569);
   line-height: 1.6;
 }
 
 .rt-subtopics-card {
-  background: rgba(56, 189, 248, 0.05);
-  border: 1px solid rgba(56, 189, 248, 0.18);
+  background: rgba(12, 83, 160, 0.05);
+  border: 1px solid rgba(12, 83, 160, 0.15);
   border-radius: 10px;
   padding: 0.9rem 1.1rem;
+}
+
+[data-theme='dark'] .rt-subtopics-card,
+.dark .rt-subtopics-card {
+  background: rgba(56, 189, 248, 0.05);
+  border-color: rgba(56, 189, 248, 0.18);
 }
 
 .rt-subtopics-title {
   font-size: 0.82rem;
   font-weight: 800;
-  color: var(--roadmap-primary-blue);
+  color: var(--roadmap-primary-blue, #0c53a0);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   display: block;
   margin-bottom: 0.5rem;
+}
+
+[data-theme='dark'] .rt-subtopics-title,
+.dark .rt-subtopics-title {
+  color: #38bdf8;
 }
 
 .rt-subtopics-list {
@@ -812,7 +1096,12 @@
   flex-direction: column;
   gap: 0.35rem;
   font-size: 0.85rem;
-  color: var(--roadmap-text-primary);
+  color: var(--roadmap-text-primary, #0f172a);
+}
+
+[data-theme='dark'] .rt-subtopics-list,
+.dark .rt-subtopics-list {
+  color: #f8fafc;
 }
 
 .resource-section-header {
@@ -824,8 +1113,11 @@
   margin-bottom: 0.6rem;
 }
 
-.free-header { color: #22c55e; }
-.premium-header { color: #fbb03b; }
+.free-header { color: #16a34a; }
+.premium-header { color: #d97706; }
+
+[data-theme='dark'] .free-header { color: #22c55e; }
+[data-theme='dark'] .premium-header { color: #fcd00f; }
 
 .resource-list {
   display: flex;
@@ -837,20 +1129,35 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid var(--roadmap-border);
+  background: var(--roadmap-surface-subtle, #f8fafc);
+  border: 1px solid var(--roadmap-border, #e2e8f0);
   border-radius: 8px;
   padding: 0.55rem 0.85rem;
   text-decoration: none;
-  color: var(--roadmap-text-primary);
+  color: var(--roadmap-text-primary, #0f172a);
   font-size: 0.85rem;
   transition: all 0.2s ease;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
 }
 
 .resource-item:hover {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: var(--roadmap-primary-blue);
+  background: #eff6fc;
+  border-color: var(--roadmap-primary-blue, #0c53a0);
   transform: translateX(3px);
+}
+
+[data-theme='dark'] .resource-item,
+.dark .resource-item {
+  background: rgba(15, 23, 42, 0.6);
+  border-color: var(--roadmap-border);
+  color: #f8fafc;
+  box-shadow: none;
+}
+
+[data-theme='dark'] .resource-item:hover,
+.dark .resource-item:hover {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: #38bdf8;
 }
 
 .resource-badge {
@@ -868,29 +1175,45 @@
 }
 
 .resource-ext-icon {
-  color: var(--roadmap-text-secondary);
+  color: var(--roadmap-text-secondary, #64748b);
 }
 
 /* AI Tutor Tab */
 .tutor-topic-box {
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.2);
+  background: rgba(12, 83, 160, 0.06);
+  border: 1px solid rgba(12, 83, 160, 0.18);
   border-radius: 10px;
   padding: 0.75rem 1rem;
+}
+
+[data-theme='dark'] .tutor-topic-box,
+.dark .tutor-topic-box {
+  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.2);
 }
 
 .tutor-complete-label {
   margin: 0 0 0.25rem 0;
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--roadmap-primary-blue);
+  color: var(--roadmap-primary-blue, #0c53a0);
   text-transform: uppercase;
+}
+
+[data-theme='dark'] .tutor-complete-label,
+.dark .tutor-complete-label {
+  color: #38bdf8;
 }
 
 .breadcrumb-chip {
   font-size: 0.9rem;
   font-weight: 800;
-  color: var(--roadmap-text-primary);
+  color: var(--roadmap-text-primary, #0f172a);
+}
+
+[data-theme='dark'] .breadcrumb-chip,
+.dark .breadcrumb-chip {
+  color: #f8fafc;
 }
 
 .tutor-actions-row {
@@ -899,9 +1222,9 @@
 }
 
 .tutor-btn {
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid var(--roadmap-border);
-  color: var(--roadmap-text-primary);
+  background: var(--roadmap-card-bg, #ffffff);
+  border: 1px solid var(--roadmap-border, #cbd5e1);
+  color: var(--roadmap-text-primary, #0f172a);
   padding: 0.45rem 0.8rem;
   border-radius: 8px;
   font-size: 0.78rem;
@@ -910,11 +1233,29 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: all 0.15s ease;
 }
 
 .tutor-btn:hover {
+  background: #eff6fc;
+  border-color: var(--roadmap-primary-blue, #0c53a0);
+  color: var(--roadmap-primary-blue, #0c53a0);
+}
+
+[data-theme='dark'] .tutor-btn,
+.dark .tutor-btn {
+  background: rgba(15, 23, 42, 0.8);
+  border-color: var(--roadmap-border);
+  color: #f8fafc;
+  box-shadow: none;
+}
+
+[data-theme='dark'] .tutor-btn:hover,
+.dark .tutor-btn:hover {
   background: rgba(56, 189, 248, 0.15);
-  border-color: var(--roadmap-primary-blue);
+  border-color: #38bdf8;
+  color: #38bdf8;
 }
 
 .explain-wrap {
@@ -926,28 +1267,46 @@
   top: 100%;
   left: 0;
   margin-top: 5px;
-  background: #0f172a;
-  border: 1px solid var(--roadmap-border);
+  background: var(--roadmap-card-bg, #ffffff);
+  border: 1px solid var(--roadmap-border, #e2e8f0);
   border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
   padding: 5px;
   z-index: 10;
   width: 190px;
+}
+
+[data-theme='dark'] .explain-menu,
+.dark .explain-menu {
+  background: #0f172a;
+  border-color: var(--roadmap-border);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
 .explain-menu-item {
   width: 100%;
   background: none;
   border: none;
-  color: #cbd5e1;
+  color: var(--roadmap-text-primary, #334155);
   padding: 0.45rem 0.75rem;
   font-size: 0.8rem;
   text-align: left;
   border-radius: 6px;
   cursor: pointer;
+  transition: all 0.15s ease;
 }
 
 .explain-menu-item:hover {
+  background: rgba(12, 83, 160, 0.08);
+  color: var(--roadmap-primary-blue, #0c53a0);
+}
+
+[data-theme='dark'] .explain-menu-item {
+  color: #cbd5e1;
+}
+
+[data-theme='dark'] .explain-menu-item:hover,
+.dark .explain-menu-item:hover {
   background: rgba(56, 189, 248, 0.15);
   color: #fff;
 }
@@ -980,35 +1339,54 @@
 }
 
 .tutor-bubble-content.user {
-  background: linear-gradient(135deg, var(--roadmap-primary-blue), #0284c7);
-  color: #fff;
+  background: linear-gradient(135deg, var(--roadmap-primary-blue, #0c53a0), #0284c7);
+  color: #ffffff;
 }
 
 .tutor-bubble-content.bot {
+  background: var(--roadmap-surface-subtle, #f1f5f9);
+  border: 1px solid var(--roadmap-border, #e2e8f0);
+  color: var(--roadmap-text-primary, #0f172a);
+}
+
+[data-theme='dark'] .tutor-bubble-content.bot,
+.dark .tutor-bubble-content.bot {
   background: rgba(30, 41, 59, 0.7);
-  border: 1px solid var(--roadmap-border);
-  color: var(--roadmap-text-primary);
+  border-color: var(--roadmap-border);
+  color: #f8fafc;
 }
 
 .tutor-footer {
   display: flex;
   gap: 0.5rem;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--roadmap-border);
+  border-top: 1px solid var(--roadmap-border, #e2e8f0);
 }
 
 .tutor-input {
   flex: 1;
   padding: 0.65rem 1rem;
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid var(--roadmap-border);
+  background: var(--roadmap-card-bg, #ffffff);
+  border: 1px solid var(--roadmap-border, #cbd5e1);
   border-radius: 10px;
-  color: var(--roadmap-text-primary);
+  color: var(--roadmap-text-primary, #0f172a);
   font-size: 0.85rem;
+  outline: none;
+}
+
+.tutor-input:focus {
+  border-color: var(--roadmap-primary-blue);
+}
+
+[data-theme='dark'] .tutor-input,
+.dark .tutor-input {
+  background: rgba(15, 23, 42, 0.8);
+  border-color: var(--roadmap-border);
+  color: #f8fafc;
 }
 
 .tutor-send-btn {
-  background: var(--roadmap-accent-gold);
+  background: var(--roadmap-accent-gold, #fcd00f);
   border: none;
   color: #080b12;
   width: 40px;
@@ -1017,6 +1395,12 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  font-weight: 700;
+  transition: transform 0.15s ease;
+}
+
+.tutor-send-btn:hover {
+  transform: scale(1.05);
 }
 
 /* Mobile Responsiveness */

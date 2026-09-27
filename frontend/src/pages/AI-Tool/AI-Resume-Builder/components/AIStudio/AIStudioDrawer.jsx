@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from "react";
 import {
   Sparkles, Bot, Palette, BarChart3, Send, CheckCircle2,
   Wand2, Cpu, ArrowRight, RefreshCw, Layers, ShieldCheck,
-  AlertCircle, ChevronRight, Check
+  AlertCircle, ChevronRight, Check,
+  Star, FileText, Target, Search, User, Rocket, TreePine, Gem
 } from "lucide-react";
 import toast from "react-hot-toast";
 import {
@@ -203,28 +204,32 @@ const AIStudioDrawer = ({
                 <p className="quick-prompts-title">Instant Agent Actions:</p>
                 <div className="quick-prompt-chips">
                   <button
-                    className="quick-chip"
+                    className="quick-chip inline-flex items-center gap-1.5"
                     onClick={() => handleSendMessage("Re-architect my work experience bullet points using the Google XYZ / STAR formula with measurable metrics.")}
                   >
-                    ⭐ STAR Bullet Optimizer
+                    <Star size={13} className="shrink-0 text-amber-400" />
+                    <span>STAR Bullet Optimizer</span>
                   </button>
                   <button
-                    className="quick-chip"
+                    className="quick-chip inline-flex items-center gap-1.5"
                     onClick={handleAutoGenerateSummary}
                   >
-                    📝 Auto-Draft Executive Summary
+                    <FileText size={13} className="shrink-0 text-brand-blue-400" />
+                    <span>Auto-Draft Executive Summary</span>
                   </button>
                   <button
-                    className="quick-chip"
+                    className="quick-chip inline-flex items-center gap-1.5"
                     onClick={() => handleSendMessage("Give me a list of the top 10 highest-impact ATS keywords to include for my target role.")}
                   >
-                    🎯 Top 10 ATS Keywords
+                    <Target size={13} className="shrink-0 text-emerald-400" />
+                    <span>Top 10 ATS Keywords</span>
                   </button>
                   <button
-                    className="quick-chip"
+                    className="quick-chip inline-flex items-center gap-1.5"
                     onClick={() => handleSendMessage("Critique my current resume draft and suggest 3 high-impact upgrades to stand out to recruiters.")}
                   >
-                    🔍 3-Point Recruiter Critique
+                    <Search size={13} className="shrink-0 text-purple-400" />
+                    <span>3-Point Recruiter Critique</span>
                   </button>
                 </div>
               </div>
@@ -233,8 +238,8 @@ const AIStudioDrawer = ({
               <div className="copilot-chat-thread">
                 {messages.map((m, idx) => (
                   <div key={idx} className={`chat-message-bubble ${m.role}`}>
-                    <div className="chat-avatar">
-                      {m.role === "user" ? "👤" : <Sparkles size={14} className="text-cyan-400" />}
+                    <div className="chat-avatar flex items-center justify-center">
+                      {m.role === "user" ? <User size={14} className="text-slate-300" /> : <Sparkles size={14} className="text-cyan-400" />}
                     </div>
                     <div className="chat-content">
                       <div className="chat-text" style={{ whiteSpace: "pre-wrap" }}>
@@ -385,31 +390,34 @@ const AIStudioDrawer = ({
                 <div className="genai-presets">
                   <span className="presets-label">Popular AI Vibes:</span>
                   <button
-                    className="preset-btn"
+                    className="preset-btn inline-flex items-center gap-1.5"
                     onClick={() => {
                       setStylePrompt("Silicon Valley Clean Minimalist with deep indigo accents and refined gray borders");
                       handleGenerateGenAiTheme("Silicon Valley Clean Minimalist with deep indigo accents and refined gray borders");
                     }}
                   >
-                    🚀 Silicon Valley Indigo
+                    <Rocket size={13} className="shrink-0 text-indigo-400" />
+                    <span>Silicon Valley Indigo</span>
                   </button>
                   <button
-                    className="preset-btn"
+                    className="preset-btn inline-flex items-center gap-1.5"
                     onClick={() => {
                       setStylePrompt("Nordic Slate & Emerald with crisp typography, modern cards, and subtle dividers");
                       handleGenerateGenAiTheme("Nordic Slate & Emerald with crisp typography, modern cards, and subtle dividers");
                     }}
                   >
-                    🌲 Nordic Emerald
+                    <TreePine size={13} className="shrink-0 text-emerald-400" />
+                    <span>Nordic Emerald</span>
                   </button>
                   <button
-                    className="preset-btn"
+                    className="preset-btn inline-flex items-center gap-1.5"
                     onClick={() => {
                       setStylePrompt("Wall Street Midnight with rich gold highlights, serif headings, and sharp margins");
                       handleGenerateGenAiTheme("Wall Street Midnight with rich gold highlights, serif headings, and sharp margins");
                     }}
                   >
-                    💎 Wall Street Gold
+                    <Gem size={13} className="shrink-0 text-amber-400" />
+                    <span>Wall Street Gold</span>
                   </button>
                 </div>
 

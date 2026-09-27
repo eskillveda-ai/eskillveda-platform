@@ -20,7 +20,7 @@ body,
   --resume-card-accent-dark: rgba(30, 58, 138, 0.15);
   --upload-card-bg: linear-gradient(180deg, rgba(59, 130, 246, 0.08), rgba(59, 130, 246, 0.02));
   --upload-card-border: rgba(59, 130, 246, 0.35);
-  --upload-btn-bg: #2563eb;
+  --upload-btn-bg: #0c53a0;
   --upload-btn-text: #ffffff;
 }
 
@@ -330,7 +330,7 @@ body,
 
 .upload-btn:hover {
   transform: translateY(-1px);
-  background: #1d4ed8;
+  background: #0a4484;
 }
 
 .upload-status-panel {

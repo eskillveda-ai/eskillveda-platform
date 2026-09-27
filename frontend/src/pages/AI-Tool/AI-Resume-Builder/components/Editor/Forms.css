@@ -749,7 +749,7 @@ textarea.form-input {
 }
 
 [data-theme="dark"] .skill-chip:hover {
-  border-color: #3b82f6;
+  border-color: #0c53a0;
 }
 
 [data-theme="dark"] .skills-dropdown,
@@ -771,7 +771,7 @@ textarea.form-input {
 [data-theme="dark"] .custom-dropdown-menu .dropdown-item:hover,
 [data-theme="dark"] .custom-dropdown-menu .dropdown-item.selected {
   background: rgba(37, 99, 235, 0.2);
-  color: #3b82f6;
+  color: #0c53a0;
 }
 
 [data-theme="dark"] .form-sliding-panel {
@@ -792,10 +792,10 @@ textarea.form-input {
 
 [data-theme="dark"] .form-panel-item:hover {
   background: #1f2937;
-  border-color: #3b82f6;
+  border-color: #0c53a0;
 }
 
 [data-theme="dark"] .form-panel-item.active {
   background: rgba(59, 130, 246, 0.1);
-  border-color: #3b82f6;
+  border-color: #0c53a0;
 }

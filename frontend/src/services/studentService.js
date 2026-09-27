@@ -12,7 +12,7 @@ export const studentService = {
   getProfile: async () => {
     try {
       return await restRequest(`${getBaseUrl()}/profile`);
-    } catch (e) {
+    } catch {
       return await restRequest(`${STUDENT_SERVICE_BASE}/profile`);
     }
   },
@@ -23,7 +23,7 @@ export const studentService = {
   getEnrolledCourses: async () => {
     try {
       return await restRequest(`${getBaseUrl()}/courses`);
-    } catch (e) {
+    } catch {
       return await restRequest(`${STUDENT_SERVICE_BASE}/courses`);
     }
   },
@@ -38,7 +38,7 @@ export const studentService = {
         method: 'POST',
         body: JSON.stringify(payload),
       });
-    } catch (e) {
+    } catch {
       return await restRequest(`${STUDENT_SERVICE_BASE}/ai/skill-gap`, {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -56,7 +56,7 @@ export const studentService = {
         method: 'POST',
         body: JSON.stringify(payload),
       });
-    } catch (e) {
+    } catch {
       return await restRequest(`${STUDENT_SERVICE_BASE}/ai/study-plan`, {
         method: 'POST',
         body: JSON.stringify(payload),

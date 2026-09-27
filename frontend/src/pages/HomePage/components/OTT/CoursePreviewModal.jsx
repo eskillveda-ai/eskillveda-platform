@@ -1,6 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Play, Check, Plus, Star, Clock, Users, BookOpen, Share2, Award } from 'lucide-react';
+import { Play, Plus, Star, Share2, Check } from 'lucide-react';
+import { Modal, Button, Badge } from '../../../../components/ui';
+import { cn } from '../../../../lib/utils';
 import toast from 'react-hot-toast';
 
 const CoursePreviewModal = ({ course, onClose, isEnrolled, onEnroll }) => {
@@ -18,168 +20,210 @@ const CoursePreviewModal = ({ course, onClose, isEnrolled, onEnroll }) => {
   };
 
   const handleMyList = () => {
-    toast.success(`"${course.title}" added to My List!`, {
-      icon: '✨',
-      style: {
-        borderRadius: '10px',
-        background: '#0f1624',
-        color: '#fff',
-        border: '1px solid #fbb03b',
-      },
-    });
+    toast.success(`"${course.title}" added to My List!`);
   };
 
   return (
-    <div className="ott-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
-      <div className="ott-modal-container" onClick={(e) => e.stopPropagation()}>
-        {/* Close Button */}
-        <button className="ott-modal-close-btn" onClick={onClose} aria-label="Close modal">
-          <X size={20} />
-        </button>
+    <Modal isOpen={Boolean(course)} onClose={onClose} size="xl" showCloseButton={true}>
+      {/* Modal Hero Banner */}
+      <div
+        className="relative w-full h-44 sm:h-52 bg-cover bg-center overflow-hidden shrink-0"
+        style={{ backgroundImage: `url(${course.bannerImage || course.thumbnail})` }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg-surface)] via-[var(--color-bg-surface)]/60 to-transparent" />
 
-        {/* Modal Hero Preview */}
-        <div 
-          className="ott-modal-hero" 
-          style={{ backgroundImage: `url(${course.bannerImage || course.thumbnail})` }}
-        >
-          <div className="ott-modal-hero-overlay"></div>
-          <div className="ott-modal-hero-content">
-            <div className="ott-brand-pill">
-              <img src="/logo.png" alt="eSkillVeda" className="ott-brand-logo-icon" />
-              <span>{course.badge || "eSkillVeda Masterclass"}</span>
-            </div>
-            <h2 className="ott-modal-title">{course.title}</h2>
-            
-            <div className="ott-hero-meta">
-              <span className="ott-match-badge">98% Match</span>
-              <span className="ott-rating-badge">
-                <Star size={16} fill="#fbbf24" /> {course.rating} ({course.reviewsCount || 850}+ reviews)
-              </span>
-              <span className="ott-quality-badge">4K ULTRA HD</span>
-              <span>{course.duration}</span>
-              <span className="ott-quality-badge">{course.level}</span>
-            </div>
+        <div className="absolute bottom-3 left-6 right-6 z-10 flex flex-col gap-1.5">
+          <div className="inline-flex items-center gap-1.5">
+            <Badge variant="pro" size="sm">
+              {course.badge || 'Masterclass'}
+            </Badge>
+          </div>
 
-            <div className="ott-hero-actions">
-              <button 
-                className="ott-btn-play"
-                onClick={() => {
-                  navigate(`/roadmap/${course.id}`);
-                  onClose();
-                }}
-              >
-                🗺️ Open Visual Roadmap
-              </button>
+          <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-white drop-shadow-md m-0 line-clamp-1">
+            {course.title}
+          </h2>
 
-              <button 
-                className="ott-btn-play"
-                style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', border: '1px solid rgba(255,255,255,0.3)' }}
-                onClick={() => {
-                  onEnroll(course);
-                  onClose();
-                }}
-              >
-                <Play size={18} fill="#fff" />
-                {isEnrolled ? "Resume Masterclass" : course.price > 0 ? `Enroll for ₹${course.price}` : "Watch Masterclass"}
-              </button>
-
-              <button className="ott-btn-icon-round" onClick={handleMyList} title="Add to My List">
-                <Plus size={20} />
-              </button>
-
-              <button className="ott-btn-icon-round" onClick={handleShare} title="Share Course">
-                <Share2 size={18} />
-              </button>
-            </div>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-slate-200 font-medium">
+            <span className="text-emerald-400 font-bold">98% Match</span>
+            <span className="flex items-center gap-1 text-amber-400 font-bold">
+              <Star size={14} fill="#fcd00f" /> {course.rating}
+            </span>
+            <span>•</span>
+            <span>{course.duration}</span>
+            <span>•</span>
+            <span className="text-[var(--color-accent)] font-bold">{course.level}</span>
           </div>
         </div>
+      </div>
 
-        {/* Modal Body Info */}
-        <div className="ott-modal-body">
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '2rem' }}>
+      {/* Modal Hero Quick Action Buttons */}
+      <div className="px-6 py-3 border-b border-[var(--color-border-subtle)] flex flex-wrap items-center gap-3 bg-[var(--color-bg-canvas)]/50 shrink-0">
+        <Button
+          variant="primary"
+          onClick={() => {
+            navigate(`/roadmap/${course.id}`);
+            onClose();
+          }}
+          leftIcon={<Play size={16} className="fill-current" />}
+        >
+          Open Visual Roadmap
+        </Button>
+
+        <Button
+          onClick={() => {
+            onEnroll(course);
+            onClose();
+          }}
+          className={cn(
+            isEnrolled
+              ? 'bg-[#0c53a0] text-white hover:bg-[#0a4484]'
+              : course.price > 0
+              ? 'bg-[#fcd00f] text-slate-950 font-bold hover:bg-[#e6bd05] shadow-sm'
+              : 'bg-[#22c55e] text-slate-950 font-extrabold hover:bg-[#16a34a] hover:text-white shadow-sm'
+          )}
+        >
+          {isEnrolled
+            ? 'Resume Masterclass'
+            : course.price > 0
+            ? `Enroll for ₹${course.price}`
+            : 'Watch Free'}
+        </Button>
+
+        <button
+          type="button"
+          onClick={handleMyList}
+          className="h-10 w-10 rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] hover:bg-[var(--color-bg-elevated)] flex items-center justify-center transition-colors cursor-pointer text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+          title="Add to My List"
+          aria-label="Add to My List"
+        >
+          <Plus size={18} />
+        </button>
+
+        <button
+          type="button"
+          onClick={handleShare}
+          className="h-10 w-10 rounded-[var(--radius-md)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] hover:bg-[var(--color-bg-elevated)] flex items-center justify-center transition-colors cursor-pointer text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+          title="Share Course"
+          aria-label="Share Course"
+        >
+          <Share2 size={16} />
+        </button>
+      </div>
+
+      {/* Modal Content Details */}
+      <div className="p-6 overflow-y-auto flex-1 min-h-0">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Left 2 Columns: Description, Skills & Curriculum */}
+          <div className="md:col-span-2 space-y-6">
             <div>
-              <p className="ott-modal-description">{course.description}</p>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
+                Overview
+              </h4>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed m-0">
+                {course.description}
+              </p>
+            </div>
 
-              {/* Skills covered */}
-              <div style={{ marginBottom: '1.5rem' }}>
-                <h4 style={{ fontSize: '0.9rem', color: '#94a3b8', marginBottom: '0.6rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  Skills You Will Master
-                </h4>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                  {course.skills?.map((skill, idx) => (
-                    <span key={idx} className="ott-skill-tag" style={{ padding: '0.3rem 0.75rem', fontSize: '0.82rem' }}>
-                      ✓ {skill}
-                    </span>
+            {/* Skills You Will Master */}
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2.5">
+                Skills You Will Master
+              </h4>
+              <div className="flex flex-wrap gap-1.5">
+                {course.skills?.map((skill, idx) => (
+                  <span
+                    key={idx}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--color-primary-subtle)] text-[var(--color-primary)] border border-[var(--color-primary)]/20"
+                  >
+                    <Check size={12} className="shrink-0" />
+                    <span>{skill}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Curriculum Episodes / Modules */}
+            {course.modules && course.modules.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] m-0">
+                    Curriculum Episodes ({course.modules.length} Modules)
+                  </h4>
+                  <span className="text-xs text-[var(--color-text-muted)] font-medium">
+                    Certificate Included
+                  </span>
+                </div>
+
+                <div className="divide-y divide-[var(--color-border-subtle)] rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] overflow-hidden bg-[var(--color-bg-canvas)]">
+                  {course.modules.map((mod) => (
+                    <div
+                      key={mod.episode}
+                      className="p-3.5 flex items-center justify-between text-sm hover:bg-[var(--color-bg-surface)] transition-colors"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded bg-[var(--color-bg-surface)] text-[var(--color-text-muted)] border border-[var(--color-border-subtle)]">
+                          EP {mod.episode}
+                        </span>
+                        <span className="font-medium text-[var(--color-text-primary)]">
+                          {mod.title}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
+                        <span>{mod.duration}</span>
+                        <Play size={12} className="text-[var(--color-accent)] fill-current" />
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>
+            )}
+          </div>
 
-              {/* Curriculum Episodes / Modules */}
-              {course.modules && course.modules.length > 0 && (
-                <div className="ott-modal-modules-section">
-                  <div className="ott-modal-modules-title">
-                    <span>Curriculum Episodes ({course.modules.length} Modules)</span>
-                    <span style={{ fontSize: '0.85rem', color: '#94a3b8', fontWeight: '500' }}>
-                      Certificate Included
-                    </span>
-                  </div>
+          {/* Right Column: Instructor & Metadata Panel */}
+          <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] space-y-5 h-fit">
+            {course.instructor && (
+              <div className="text-center">
+                <img
+                  src={course.instructor.image}
+                  alt={course.instructor.name}
+                  className="w-16 h-16 rounded-full object-cover border-2 border-[var(--color-accent)] mx-auto mb-3"
+                  onError={(e) => {
+                    e.currentTarget.src =
+                      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80';
+                  }}
+                />
+                <h4 className="font-bold text-base text-[var(--color-text-primary)] m-0">
+                  {course.instructor.name}
+                </h4>
+                <p className="text-xs font-semibold text-[var(--color-accent)] mt-0.5 mb-1">
+                  {course.instructor.role}
+                </p>
+                <p className="text-xs text-[var(--color-text-muted)] m-0">
+                  {course.instructor.company}
+                </p>
+              </div>
+            )}
 
-                  <div className="ott-modules-list">
-                    {course.modules.map((mod) => (
-                      <div key={mod.episode} className="ott-module-item">
-                        <div className="ott-module-left">
-                          <span className="ott-module-index">EP {mod.episode}</span>
-                          <span className="ott-module-name">{mod.title}</span>
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                          <span className="ott-module-duration">{mod.duration}</span>
-                          <Play size={14} color="#fbb03b" />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Right Column: Instructor & Details */}
-            <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '1.25rem', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
-              {course.instructor && (
-                <div style={{ marginBottom: '1.5rem', textAlign: 'center' }}>
-                  <img 
-                    src={course.instructor.image} 
-                    alt={course.instructor.name}
-                    style={{ width: '72px', height: '72px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #fbb03b', margin: '0 auto 0.75rem auto' }} 
-                  />
-                  <h4 style={{ color: '#fff', fontSize: '1.05rem', fontWeight: '700', marginBottom: '0.2rem' }}>
-                    {course.instructor.name}
-                  </h4>
-                  <p style={{ color: '#fbb03b', fontSize: '0.82rem', fontWeight: '600', marginBottom: '0.3rem' }}>
-                    {course.instructor.role}
-                  </p>
-                  <p style={{ color: '#94a3b8', fontSize: '0.75rem' }}>{course.instructor.company}</p>
-                </div>
-              )}
-
-              <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.85rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#cbd5e1' }}>
-                  <span style={{ color: '#94a3b8' }}>Enrolled Students</span>
-                  <strong>{course.studentsCount || '10k+'}</strong>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#cbd5e1' }}>
-                  <span style={{ color: '#94a3b8' }}>Access Type</span>
-                  <strong>Lifetime Access</strong>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#cbd5e1' }}>
-                  <span style={{ color: '#94a3b8' }}>Certification</span>
-                  <strong style={{ color: '#fbb03b' }}>Verified eSkillVeda</strong>
-                </div>
+            <div className="pt-4 border-t border-[var(--color-border-subtle)] space-y-2.5 text-xs">
+              <div className="flex items-center justify-between text-[var(--color-text-secondary)]">
+                <span>Enrolled Students</span>
+                <strong className="text-[var(--color-text-primary)]">
+                  {course.studentsCount || '10k+'}
+                </strong>
+              </div>
+              <div className="flex items-center justify-between text-[var(--color-text-secondary)]">
+                <span>Access Type</span>
+                <strong className="text-[var(--color-text-primary)]">Lifetime Access</strong>
+              </div>
+              <div className="flex items-center justify-between text-[var(--color-text-secondary)]">
+                <span>Certification</span>
+                <strong className="text-[var(--color-accent)]">Verified eSkillVeda</strong>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };
 

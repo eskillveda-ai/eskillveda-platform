@@ -4,7 +4,7 @@ import './Forms.css';
 const ContactForm = () => {
   const { resumeData, setResumeData } = useResume();
 
-  // ✅ FIXED: This function now updates the correct 'personal_info' object.
+  // FIXED: This function now updates the correct 'personal_info' object.
   const handleChange = (e) => {
     const { name, value } = e.target;
     setResumeData(prevData => ({
@@ -16,8 +16,8 @@ const ContactForm = () => {
     }));
   };
 
-  // ✅ This JSX is restored to your original layout and structure,
-  // but now points to the correct data fields.
+  // Restored to standard layout and structure,
+  // pointing to the correct data fields.
   return (
     <div className="form-section">
       <div className="form-card unified-form-card">

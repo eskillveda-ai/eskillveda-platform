@@ -6,12 +6,12 @@ const SummaryForm = () => {
   const { resumeData, setResumeData } = useResume();
 
   const handleSummaryChange = (value) => {
-    // ✅ FIXED: Use functional update to avoid stale state.
+    // FIXED: Use functional update to avoid stale state.
     setResumeData(prevData => ({ ...prevData, summary: value }));
   };
 
   const handleTargetRoleChange = (e) => {
-    // ✅ FIXED: Use functional update.
+    // FIXED: Use functional update.
     setResumeData(prevData => ({ ...prevData, targetRole: e.target.value }));
   };
 
@@ -39,14 +39,12 @@ const SummaryForm = () => {
       <div className="form-card unified-form-card">
         <div className="form-main-content">
 
-          {/* ✅ REMOVED: Standardized title has been taken out. */}
-
           <div className="form-group">
             <label htmlFor="targetRole">Target Role (Optional)</label>
             <input
-              id="targetRole"
               type="text"
-              className="form-input"
+              id="targetRole"
+              name="targetRole"
               value={resumeData.targetRole || ''}
               onChange={handleTargetRoleChange}
               placeholder="e.g. Software Engineer, Marketing Manager"
@@ -58,7 +56,7 @@ const SummaryForm = () => {
             <RichTextEditor
               value={resumeData.summary || ''}
               onChange={handleSummaryChange}
-              placeholder="✨ AI will only work after adding skills along with anyone of Experience/Projects/Education"
+              placeholder="AI will only work after adding skills along with anyone of Experience/Projects/Education"
               enhancerType="summary"
               formData={summaryPayload}
               isFormComplete={isFormComplete}

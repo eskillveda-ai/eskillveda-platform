@@ -43,7 +43,7 @@ function preprocessMarkdown(content) {
 /**
  * Visual Diagram / Box Diagram Viewer
  */
-function VisualDiagramCard({ code, lang }) {
+function VisualDiagramCard({ code }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
@@ -131,19 +131,19 @@ function CalloutBlockquote({ children }) {
   let Icon = Info;
   let title = 'Key Takeaway';
 
-  if (/\[!TIP\]|💡|Tip|intuition|Visual/i.test(textContent)) {
+  if (/\[!TIP\]|Tip|intuition|Visual/i.test(textContent)) {
     calloutType = 'tip';
     Icon = Lightbulb;
     title = 'Visual Intuition & Tip';
-  } else if (/\[!WARNING\]|\[!CAUTION\]|⚠️|Caution|Mistake|Alert/i.test(textContent)) {
+  } else if (/\[!WARNING\]|\[!CAUTION\]|Caution|Mistake|Alert/i.test(textContent)) {
     calloutType = 'warning';
     Icon = AlertTriangle;
     title = 'Important / Exam Note';
-  } else if (/\[!FORMULA\]|⚡|Formula|Law|Derivation/i.test(textContent)) {
+  } else if (/\[!FORMULA\]|Formula|Law|Derivation/i.test(textContent)) {
     calloutType = 'formula';
     Icon = Zap;
     title = 'Formula & Law';
-  } else if (/\[!NOTE\]|📌|Note|Remember/i.test(textContent)) {
+  } else if (/\[!NOTE\]|Note|Remember/i.test(textContent)) {
     calloutType = 'note';
     Icon = Layers;
     title = 'Core Concept Note';
@@ -175,7 +175,7 @@ export default function GeminiMarkdownRenderer({ text, className = '' }) {
         rehypePlugins={[rehypeKatex]}
         components={{
           // Code & Visual Diagrams
-          code({ node, inline, className: codeClass, children, ...props }) {
+          code({ inline, className: codeClass, children, ...props }) {
             const match = /language-(\w+)/.exec(codeClass || '');
             const lang = match ? match[1].toLowerCase() : '';
             const codeString = String(children).replace(/\n$/, '');

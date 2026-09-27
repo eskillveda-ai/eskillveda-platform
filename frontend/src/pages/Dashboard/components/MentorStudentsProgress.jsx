@@ -42,29 +42,28 @@ const mockMentees = [
 ];
 
 const MentorStudentsProgress = () => {
-  const [mentees, setMentees] = useState(mockMentees);
+  const [mentees] = useState(mockMentees);
 
   const handleSendFeedback = (mentee) => {
     toast.success(`Feedback ping sent to ${mentee.name}!`, {
-      icon: '💬',
-      style: { background: '#0f1624', color: '#fff', border: '1px solid #fbb03b' }
+      style: { background: '#0f1624', color: '#fff', border: '1px solid #fcd00f' }
     });
   };
 
   return (
-    <div style={{ background: '#0f1624', border: '1px solid rgba(59, 130, 246, 0.25)', borderRadius: '16px', padding: '2rem', boxShadow: '0 10px 30px rgba(0,0,0,0.4)' }}>
+    <div style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '16px', padding: '2rem', boxShadow: 'var(--shadow-sm)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <span style={{ color: '#fbb03b', fontSize: '0.85rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          <span style={{ color: '#0c53a0', fontSize: '0.85rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             Mentee Analytics
           </span>
-          <h3 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#fff', marginTop: '0.2rem' }}>
+          <h3 style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-text-primary)', marginTop: '0.2rem' }}>
             Student Course Progress & Reviews
           </h3>
         </div>
-        <div style={{ display: 'flex', gap: '1.5rem', color: '#cbd5e1', fontSize: '0.9rem' }}>
-          <span>Total Mentees: <strong style={{ color: '#fff' }}>{mentees.length}</strong></span>
-          <span>Avg Completion: <strong style={{ color: '#4ade80' }}>71.6%</strong></span>
+        <div style={{ display: 'flex', gap: '1.5rem', color: 'var(--color-text-secondary)', fontSize: '0.9rem' }}>
+          <span>Total Mentees: <strong style={{ color: 'var(--color-text-primary)' }}>{mentees.length}</strong></span>
+          <span>Avg Completion: <strong style={{ color: '#22c55e' }}>71.6%</strong></span>
         </div>
       </div>
 
@@ -72,36 +71,36 @@ const MentorStudentsProgress = () => {
         {mentees.map((mentee) => (
           <div 
             key={mentee.id} 
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1.25rem', background: 'rgba(8, 11, 18, 0.65)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', flexWrap: 'wrap', gap: '1rem' }}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1.25rem', background: 'var(--color-bg-canvas)', border: '1px solid var(--color-border-subtle)', borderRadius: '12px', flexWrap: 'wrap', gap: '1rem' }}
           >
             {/* Student Info */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', minWidth: '240px' }}>
               <img 
                 src={mentee.avatar} 
                 alt={mentee.name} 
-                style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #fbb03b' }} 
+                style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #fcd00f' }} 
               />
               <div>
-                <h4 style={{ color: '#fff', fontSize: '1rem', fontWeight: '700', marginBottom: '0.2rem' }}>{mentee.name}</h4>
-                <p style={{ color: '#94a3b8', fontSize: '0.8rem' }}>{mentee.email}</p>
+                <h4 style={{ color: 'var(--color-text-primary)', fontSize: '1rem', fontWeight: '700', marginBottom: '0.2rem' }}>{mentee.name}</h4>
+                <p style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem' }}>{mentee.email}</p>
               </div>
             </div>
 
             {/* Course & Module */}
             <div style={{ minWidth: '220px' }}>
-              <p style={{ color: '#93c5fd', fontSize: '0.85rem', fontWeight: '600', marginBottom: '0.25rem' }}>{mentee.courseTitle}</p>
-              <p style={{ color: '#cbd5e1', fontSize: '0.8rem' }}>{mentee.currentModule}</p>
+              <p style={{ color: '#0c53a0', fontSize: '0.85rem', fontWeight: '600', marginBottom: '0.25rem' }}>{mentee.courseTitle}</p>
+              <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.8rem' }}>{mentee.currentModule}</p>
             </div>
 
             {/* Progress Bar */}
             <div style={{ minWidth: '160px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#cbd5e1', marginBottom: '0.35rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--color-text-secondary)', marginBottom: '0.35rem' }}>
                 <span>{mentee.completedEpisodes}</span>
-                <strong style={{ color: mentee.progress === 100 ? '#4ade80' : '#fbb03b' }}>{mentee.progress}%</strong>
+                <strong style={{ color: mentee.progress === 100 ? '#22c55e' : '#0c53a0' }}>{mentee.progress}%</strong>
               </div>
-              <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '9999px', overflow: 'hidden' }}>
+              <div style={{ width: '100%', height: '6px', background: 'var(--color-border-subtle)', borderRadius: '9999px', overflow: 'hidden' }}>
                 <div 
-                  style={{ width: `${mentee.progress}%`, height: '100%', background: mentee.progress === 100 ? '#22c55e' : 'linear-gradient(90deg, #0c53a0, #fbb03b)', borderRadius: '9999px' }} 
+                  style={{ width: `${mentee.progress}%`, height: '100%', background: mentee.progress === 100 ? '#22c55e' : 'linear-gradient(90deg, #0c53a0, #fcd00f)', borderRadius: '9999px' }} 
                 />
               </div>
             </div>
@@ -109,7 +108,7 @@ const MentorStudentsProgress = () => {
             {/* Actions */}
             <button 
               onClick={() => handleSendFeedback(mentee)}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.55rem 1rem', background: 'rgba(251, 176, 59, 0.15)', border: '1px solid #fbb03b', color: '#fbb03b', borderRadius: '6px', fontSize: '0.82rem', fontWeight: '700', cursor: 'pointer' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.55rem 1rem', background: 'rgba(12, 83, 160, 0.1)', border: '1px solid rgba(12, 83, 160, 0.3)', color: '#0c53a0', borderRadius: '6px', fontSize: '0.82rem', fontWeight: '700', cursor: 'pointer' }}
             >
               <MessageSquare size={14} /> Send Note
             </button>

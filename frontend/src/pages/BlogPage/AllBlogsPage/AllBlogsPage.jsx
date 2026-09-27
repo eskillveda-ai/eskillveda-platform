@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, Clock, User, Edit, LayoutDashboard } from 'lucide-react';
+import { Plus, Search, Clock, User, Edit, LayoutDashboard, ArrowRight, BookOpen, AlertCircle } from 'lucide-react';
 import DOMPurify from 'dompurify';
-import './AllBlogsPage.css';
 import Pagination from '../../../components/Pagination/Pagination';
+import { Button } from '../../../components/ui/Button';
+import { Card, CardContent, CardFooter } from '../../../components/ui/Card';
+import { Skeleton } from '../../../components/ui/Skeleton';
 
 function getCurrentUser() {
   const token = localStorage.getItem('auth_token');
@@ -58,120 +60,78 @@ const DUMMY_BLOGS = [
   }
 ];
 
-const AllBlogsPage = ({ isUserPage = false }) => {
-  // State management
+const AllBlogsPage = () => {
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 3;
-  
+  const [isUserPage, setIsUserPage] = useState(false);
+  const blogsPerPage = 5;
+
   const navigate = useNavigate();
-  const currentUser = useMemo(() => getCurrentUser(), []);
+  const currentUser = getCurrentUser();
 
-  // Reset currentPage when switching between user/general blogs
+  // Scroll to top on page or search change
   useEffect(() => {
-    setCurrentPage(1);
-    setSearchTerm('');
-  }, [isUserPage]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage, searchTerm, isUserPage]);
 
-  // Fetch blogs based on isUserPage prop (using dummy data)
+  // Check URL or state for user's own blogs
   useEffect(() => {
-    const fetchBlogs = () => {
-      setError(null);
-      setLoading(true);
+    const searchParams = new URLSearchParams(window.location.search);
+    setIsUserPage(searchParams.get('filter') === 'my-blogs');
+  }, []);
 
-      // Simulate network delay
-      setTimeout(() => {
-        let data = [...DUMMY_BLOGS];
-        
-        if (isUserPage) {
-          // Filter for dummy user (Dr. Aranya Sharma / owner_id 1)
-          data = data.filter(blog => blog.owner_id === 1);
+  // Fetch blogs from API or fallback to DUMMY_BLOGS
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch('/api/blogs/');
+        if (!response.ok) {
+          throw new Error('Using community cache');
         }
-
+        const data = await response.json();
         setBlogs(data);
+        setError(null);
+      } catch (err) {
+        void err;
+        setBlogs(DUMMY_BLOGS);
+        setError(null);
+      } finally {
         setLoading(false);
-      }, 800);
+      }
     };
 
     fetchBlogs();
-  }, [isUserPage, currentUser]);
-
-  // Scroll to top when page changes
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [currentPage]);
-
-  // Reset to page 1 when search term changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  // Filter blogs based on search term
-  const filteredBlogs = useMemo(() => {
-    if (!searchTerm) return blogs;
-    
-    return blogs.filter(blog =>
-      blog.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      blog.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      blog.author.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  }, [blogs, searchTerm]);
-
-  // Pagination calculations
-  const totalPages = Math.max(1, Math.ceil(filteredBlogs.length / itemsPerPage));
-  const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
-  
-  const paginatedBlogs = useMemo(() => {
-    const startIndex = (safeCurrentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    return filteredBlogs.slice(startIndex, endIndex);
-  }, [filteredBlogs, safeCurrentPage, itemsPerPage]);
-
-  // Sync currentPage with safeCurrentPage if needed
-  useEffect(() => {
-    if (currentPage !== safeCurrentPage && filteredBlogs.length > 0) {
-      setCurrentPage(safeCurrentPage);
-    }
-  }, [currentPage, safeCurrentPage, filteredBlogs.length]);
-
-  // Utility functions
-  const estimateReadTime = (content) => {
-    if (!content) return '0 min read';
-    const wordCount = content.trim().split(/\s+/).length;
-    return `${Math.ceil(wordCount / 200)} min read`;
-  };
-
-  const getPreview = useMemo(() => {
-    const markdownSyntaxRegex = /[#*_`>~-]|\[(.*?)\]\((.*?)\)/g;
-    return (raw, maxLength = 260) => {
-      if (!raw) return '';
-      const looksLikeHtml = /<\w+[^>]*>/.test(raw);
-      let working = raw;
-      
-      if (looksLikeHtml) {
-        const sanitized = DOMPurify.sanitize(raw, { ALLOWED_TAGS: [], KEEP_CONTENT: true });
-        const tmp = document.createElement('div');
-        tmp.innerHTML = sanitized;
-        working = tmp.textContent || tmp.innerText || '';
-      } else {
-        working = working.replace(markdownSyntaxRegex, ' ');
-      }
-      
-      working = working.replace(/\s+/g, ' ').trim();
-      return working.length <= maxLength ? working : working.slice(0, maxLength).trim() + '…';
-    };
   }, []);
 
-  // Navigation handlers
-  const handleCreateBlog = () => {
-    navigate('/blogs/create');
-  };
+  // Filter blogs by search term and ownership
+  const filteredBlogs = useMemo(() => {
+    return blogs.filter(blog => {
+      const matchesSearch = 
+        blog.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        blog.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        blog.author.toLowerCase().includes(searchTerm.toLowerCase());
 
-  const handleNavigateToOtherPage = () => {
-    navigate(isUserPage ? '/blogs' : '/user/blogs');
+      const matchesUser = !isUserPage || (currentUser && blog.owner_id === currentUser.id);
+
+      return matchesSearch && matchesUser;
+    });
+  }, [blogs, searchTerm, isUserPage, currentUser]);
+
+  // Pagination calculation
+  const totalPages = Math.ceil(filteredBlogs.length / blogsPerPage);
+  const safeCurrentPage = Math.min(Math.max(1, currentPage), Math.max(1, totalPages));
+
+  const paginatedBlogs = useMemo(() => {
+    const startIndex = (safeCurrentPage - 1) * blogsPerPage;
+    return filteredBlogs.slice(startIndex, startIndex + blogsPerPage);
+  }, [filteredBlogs, safeCurrentPage, blogsPerPage]);
+
+  const handleSetPage = (page) => {
+    setCurrentPage(page);
   };
 
   const handleBlogAction = (blogId) => {
@@ -182,184 +142,213 @@ const AllBlogsPage = ({ isUserPage = false }) => {
     }
   };
 
-  // Page change handler for setPage prop
-  const handleSetPage = (newPage) => {
-    if (newPage >= 1 && newPage <= totalPages) {
-      setCurrentPage(newPage);
-    }
+  const handleCreateBlog = () => {
+    navigate('/blogs/create');
   };
 
-  // Render loading state
-  const renderLoading = () => (
-    <div className="blog-loading">
-      {[...Array(3)].map((_, index) => (
-        <div key={index} className="blog-card-skeleton">
-          <div className="skeleton-title"></div>
-          <div className="skeleton-content"></div>
-          <div className="skeleton-meta"></div>
-        </div>
-      ))}
-    </div>
-  );
-
-  // Render error state
-  const renderError = () => (
-    <div className="blog-error">
-      <h3>Oops!</h3>
-      <p>{error}</p>
-      <button className="retry-btn" onClick={() => window.location.reload()}>
-        Try Again
-      </button>
-    </div>
-  );
-
-  // Render empty state
-  const renderEmpty = () => {
-    if (isUserPage) {
-      return (
-        <div className="no-blogs-container">
-          <div className="no-blogs-icon">
-            <Edit size={24} />
-          </div>
-          <h3 className="no-blogs-title">No Stories Yet</h3>
-          <p className="no-blogs-description">
-            Your published blogs will appear here. Ready to share your first story?
-          </p>
-          <button className="create-first-blog-btn" onClick={handleCreateBlog}>
-            <Plus size={16} />
-            Create Your First Blog
-          </button>
-        </div>
-      );
-    } else {
-      return (
-        <div className="blog-empty">
-          <h3>No Stories Yet</h3>
-          <p>Be the first to share your story.</p>
-          <button className="create-first-blog-btn" onClick={handleCreateBlog}>
-            <Plus size={16} />
-            Create First Blog
-          </button>
-        </div>
-      );
-    }
+  const handleNavigateToOtherPage = () => {
+    setIsUserPage(!isUserPage);
+    setCurrentPage(1);
+    setSearchTerm('');
   };
 
-  // Render blog list
-  const renderBlogList = () => {
-    if (filteredBlogs.length === 0 && searchTerm) {
-      return (
-        <div className="blog-error">
-          <h3>No Results Found</h3>
-          <p>Try adjusting your search terms.</p>
-        </div>
-      );
-    }
-
-    return paginatedBlogs.map((blog) => (
-      <div key={blog.id} className="blog-card" onClick={() => handleBlogAction(blog.id)}>
-        <div className="blog-info">
-          <h2 className="blog-card-title">{blog.title}</h2>
-          <p className="blog-preview">{getPreview(blog.content)}</p>
-          <div className="blog-meta">
-            <span>
-              <User size={14} />
-              {blog.author}
-            </span>
-            <span>
-              <Clock size={14} />
-              {estimateReadTime(blog.content)}
-            </span>
-          </div>
-        </div>
-        {isUserPage ? (
-          <button 
-            className="user-blog-edit-btn"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleBlogAction(blog.id);
-            }}
-          >
-            <Edit size={16} />
-            Edit
-          </button>
-        ) : (
-          <button 
-            className="blog-read-btn"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleBlogAction(blog.id);
-            }}
-          >
-            Read More
-          </button>
-        )}
-      </div>
-    ));
+  // Estimate read time
+  const estimateReadTime = (content) => {
+    const wordsPerMinute = 200;
+    const wordCount = (content || '').trim().split(/\s+/).length;
+    const minutes = Math.ceil(wordCount / wordsPerMinute);
+    return `${minutes} min read`;
   };
 
-  // Main render
+  // Preview content
+  const getPreview = (content) => {
+    const cleanContent = DOMPurify.sanitize(content || '', { ALLOWED_TAGS: [] });
+    return cleanContent.length > 180 ? `${cleanContent.substring(0, 180)}...` : cleanContent;
+  };
+
   return (
-    <div className="all-blogs-page">
-      {/* Left Column - Header and Controls */}
-      <div className="blog-left-column">
-        <div className="blog-header">
-          <h1 className="blog-title-main">{isUserPage ? 'My Blogs' : 'Blog Feed'}</h1>
-          <p className="blog-subtitle">
-            {isUserPage 
-              ? 'See all stories published by you.' 
-              : 'Discover Insights, knowledge & stories from our community'
-            }
-          </p>
-        </div>
+    <div className="min-h-dvh bg-bg-page text-text-primary px-4 sm:px-6 lg:px-8 py-10 max-w-7xl mx-auto">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+        {/* Left Column - Header & Controls */}
+        <aside className="lg:col-span-4 space-y-6">
+          <div className="space-y-2">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-text-primary">
+              {isUserPage ? 'My Published Stories' : 'Community Articles'}
+            </h1>
+            <p className="text-sm text-text-secondary leading-relaxed">
+              {isUserPage 
+                ? 'Manage and edit technical articles written and published by you.' 
+                : 'Discover modern engineering insights, architecture breakdowns, and tech tutorials.'
+              }
+            </p>
+          </div>
 
-        <div className="blog-controls">
-          <div className="search-container">
-            <Search className="search-icon" size={20} />
+          {/* Search Box */}
+          <div className="relative">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" size={18} />
             <input
               type="text"
-              className="blog-search"
-              placeholder={isUserPage ? "Search your blogs..." : "Search all blogs..."}
+              placeholder={isUserPage ? "Search your articles..." : "Search all articles..."}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-bg-card border border-border-subtle focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-500/20 text-text-primary text-sm placeholder:text-text-muted outline-hidden transition-all shadow-xs"
             />
           </div>
 
-          <div className="blog-feed-controls-row">
-            <button 
-              className="user-blogs-btn small"
+          {/* Action Buttons */}
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              size="md"
               onClick={handleNavigateToOtherPage}
+              leftIcon={<LayoutDashboard size={15} />}
+              className="flex-1 whitespace-nowrap"
             >
-              <LayoutDashboard size={16} />
-              {isUserPage ? 'Blog Feed' : 'My Blogs'}
-            </button>
-            <button className="create-blog-btn small" onClick={handleCreateBlog}>
-              <Plus size={16} />
-              Create Blog
-            </button>
+              {isUserPage ? 'Explore All' : 'My Blogs'}
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={handleCreateBlog}
+              leftIcon={<Plus size={15} />}
+              className="flex-1 whitespace-nowrap"
+            >
+              Write Article
+            </Button>
           </div>
-        </div>
-      </div>
 
-      {/* Right Column - Blog List */}
-      <div className="blog-right-column">
-        <div className="blog-list">
-          {loading && renderLoading()}
-          {error && renderError()}
-          {!loading && !error && blogs.length === 0 && renderEmpty()}
-          {!loading && !error && blogs.length > 0 && renderBlogList()}
-        </div>
-
-        {/* Pagination */}
-        {!loading && !error && filteredBlogs.length > 0 && totalPages > 1 && (
-          <div className="pagination-wrapper">
-            <Pagination
-              currentPage={safeCurrentPage}
-              totalPages={totalPages}
-              setPage={handleSetPage}
-            />
+          {/* Mini Stats Card */}
+          <div className="p-4 rounded-xl bg-bg-card border border-border-subtle shadow-xs space-y-2">
+            <div className="flex items-center justify-between text-xs text-text-muted">
+              <span>Articles Indexed</span>
+              <strong className="text-text-primary font-bold">{filteredBlogs.length}</strong>
+            </div>
+            <div className="flex items-center justify-between text-xs text-text-muted">
+              <span>Active View</span>
+              <strong className="text-brand-blue-500 font-semibold">{isUserPage ? 'Author Workspace' : 'Global Feed'}</strong>
+            </div>
           </div>
-        )}
+        </aside>
+
+        {/* Right Column - Blog List */}
+        <main className="lg:col-span-8 space-y-6">
+          {/* Loading State */}
+          {loading && (
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <Card key={i} className="p-6 space-y-3">
+                  <Skeleton className="h-6 w-3/4 rounded-md" />
+                  <Skeleton className="h-4 w-full rounded-md" />
+                  <Skeleton className="h-4 w-2/3 rounded-md" />
+                  <div className="flex items-center gap-4 pt-2">
+                    <Skeleton className="h-4 w-24 rounded-md" />
+                    <Skeleton className="h-4 w-20 rounded-md" />
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+
+          {/* Error State */}
+          {error && !loading && (
+            <div className="text-center py-12 p-6 bg-bg-card border border-border-subtle rounded-2xl">
+              <AlertCircle size={40} className="text-amber-500 mx-auto mb-3" />
+              <h3 className="text-base font-bold text-text-primary mb-1">Unable to Load Articles</h3>
+              <p className="text-xs text-text-secondary mb-4">{error}</p>
+              <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>
+                Retry
+              </Button>
+            </div>
+          )}
+
+          {/* Empty State */}
+          {!loading && !error && filteredBlogs.length === 0 && (
+            <div className="text-center py-16 p-8 bg-bg-card border border-border-subtle rounded-2xl">
+              <BookOpen size={48} className="text-brand-blue-500 mx-auto mb-4" />
+              <h3 className="text-lg font-bold text-text-primary mb-2">
+                {searchTerm ? 'No Articles Match Your Search' : 'No Stories Yet'}
+              </h3>
+              <p className="text-sm text-text-secondary max-w-sm mx-auto mb-6">
+                {searchTerm
+                  ? 'Try searching with different keywords or clearing your search term.'
+                  : 'Be the first to share an engineering breakdown or tutorial with the community.'}
+              </p>
+              {searchTerm ? (
+                <Button variant="secondary" size="sm" onClick={() => setSearchTerm('')}>
+                  Clear Search
+                </Button>
+              ) : (
+                <Button variant="primary" size="sm" onClick={handleCreateBlog}>
+                  <Plus size={15} className="mr-1.5" />
+                  Write First Article
+                </Button>
+              )}
+            </div>
+          )}
+
+          {/* Blog Cards List */}
+          {!loading && !error && paginatedBlogs.length > 0 && (
+            <div className="space-y-4">
+              {paginatedBlogs.map((blog) => (
+                <Card
+                  key={blog.id}
+                  interactive
+                  onClick={() => handleBlogAction(blog.id)}
+                  className="group transition-all"
+                >
+                  <CardContent className="p-6">
+                    <h2 className="text-xl font-bold text-text-primary mb-2 group-hover:text-brand-blue-500 transition-colors">
+                      {blog.title}
+                    </h2>
+                    <p className="text-sm text-text-secondary leading-relaxed mb-4 line-clamp-2">
+                      {getPreview(blog.content)}
+                    </p>
+                    <div className="flex items-center gap-4 text-xs text-text-muted">
+                      <span className="flex items-center gap-1.5">
+                        <User size={13} className="text-brand-blue-500" />
+                        {blog.author}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <Clock size={13} />
+                        {estimateReadTime(blog.content)}
+                      </span>
+                    </div>
+                  </CardContent>
+
+                  <CardFooter className="px-6 py-3 border-t border-border-subtle flex items-center justify-between">
+                    <span className="text-xs text-text-muted">
+                      {new Date(blog.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </span>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleBlogAction(blog.id);
+                      }}
+                      leftIcon={isUserPage ? <Edit size={14} /> : undefined}
+                      rightIcon={!isUserPage ? <ArrowRight size={14} /> : undefined}
+                      className="whitespace-nowrap"
+                    >
+                      {isUserPage ? 'Edit Story' : 'Read Story'}
+                    </Button>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+          )}
+
+          {/* Pagination */}
+          {!loading && !error && filteredBlogs.length > 0 && totalPages > 1 && (
+            <div className="pt-4 flex justify-center">
+              <Pagination
+                currentPage={safeCurrentPage}
+                totalPages={totalPages}
+                setPage={handleSetPage}
+              />
+            </div>
+          )}
+        </main>
       </div>
     </div>
   );

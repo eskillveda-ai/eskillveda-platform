@@ -3,7 +3,6 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Linkedin, Instagram, Facebook, Twitter } from 'lucide-react';
 import { mentorData } from '../mentorData';
-import './Mentors.css';
 
 const Mentors = () => {
   // Split data into two rows: 3 on first, 3 on second

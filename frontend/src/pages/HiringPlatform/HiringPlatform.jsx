@@ -1,7 +1,37 @@
 import React, { useState, useEffect } from 'react';
 import './HiringPlatform.css';
+import { Select } from '../../components/ui/Select';
 import { hiringService } from '../../services/hiringService';
 import { sampleCandidates } from './sampleCandidateData';
+import {
+  Bot,
+  Building2,
+  GraduationCap,
+  Zap,
+  Inbox,
+  Calendar,
+  Briefcase,
+  FileEdit,
+  FolderUp,
+  Loader2,
+  Trophy,
+  Mail,
+  Phone,
+  MapPin,
+  FileText,
+  Video,
+  Send,
+  Search,
+  Sparkles,
+  Target,
+  BarChart2,
+  RefreshCw,
+  Copy,
+  CalendarPlus,
+  ClipboardList,
+  Clock,
+  X
+} from 'lucide-react';
 
 export const HiringPlatform = () => {
   // -------------------------------------------------------------------------
@@ -28,7 +58,6 @@ export const HiringPlatform = () => {
   // Common Data State
   // -------------------------------------------------------------------------
   const [jobs, setJobs] = useState([]);
-  const [loadingJobs, setLoadingJobs] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
 
   const showToast = (msg) => {
@@ -46,7 +75,6 @@ export const HiringPlatform = () => {
     description: 'We are seeking a Senior AI/LLM Architect to design multi-agent systems, scalable RAG architectures, and fine-tune transformer models for high-throughput enterprise deployments.',
     required_skills: ['Python', 'LangChain', 'Vector DBs', 'RAG', 'FastAPI', 'PyTorch', 'Llama-3', 'PostgreSQL']
   });
-  const [recruiterResumes, setRecruiterResumes] = useState([]);
   const [rankingResults, setRankingResults] = useState(null);
   const [isRanking, setIsRanking] = useState(false);
   const [recruiterApps, setRecruiterApps] = useState([]);
@@ -93,6 +121,7 @@ export const HiringPlatform = () => {
         loadCandidateApplications(currentUser.id || currentUser.email);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser]);
 
   const loadInterviews = async () => {
@@ -106,7 +135,6 @@ export const HiringPlatform = () => {
   };
 
   const loadJobs = async () => {
-    setLoadingJobs(true);
     try {
       const data = await hiringService.getJobs();
       setJobs(data);
@@ -115,8 +143,6 @@ export const HiringPlatform = () => {
       }
     } catch (err) {
       console.error(err);
-    } finally {
-      setLoadingJobs(false);
     }
   };
 
@@ -147,7 +173,7 @@ export const HiringPlatform = () => {
       if (res.user) {
         setCurrentUser(res.user);
         localStorage.setItem('eskillveda_hiring_user', JSON.stringify(res.user));
-        showToast(`🎉 Welcome ${res.user.full_name}! Signed in as ${res.user.role.toUpperCase()}`);
+        showToast(`Welcome ${res.user.full_name}! Signed in as ${res.user.role.toUpperCase()}`);
       }
     } else {
       const res = await hiringService.signIn({
@@ -157,7 +183,7 @@ export const HiringPlatform = () => {
       if (res.user) {
         setCurrentUser(res.user);
         localStorage.setItem('eskillveda_hiring_user', JSON.stringify(res.user));
-        showToast(`👋 Welcome back ${res.user.full_name}! Signed in as ${res.user.role.toUpperCase()}`);
+        showToast(`Welcome back ${res.user.full_name}! Signed in as ${res.user.role.toUpperCase()}`);
       }
     }
   };
@@ -172,7 +198,7 @@ export const HiringPlatform = () => {
     };
     setCurrentUser(demoUser);
     localStorage.setItem('eskillveda_hiring_user', JSON.stringify(demoUser));
-    showToast(`⚡ Quick Demo Mode Activated: Signed in as ${role.toUpperCase()}`);
+    showToast(`Quick Demo Mode Activated: Signed in as ${role.toUpperCase()}`);
   };
 
   const handleSignOut = () => {
@@ -204,7 +230,7 @@ export const HiringPlatform = () => {
       };
       const result = await hiringService.matchCandidates(payload);
       setRankingResults(result);
-      showToast(`🎯 AI Reranker finished! Evaluated ${result.total_resumes_processed || 55} resumes across chunks.`);
+      showToast(`AI Reranker finished! Evaluated ${result.total_resumes_processed || 55} resumes across chunks.`);
     } catch (err) {
       showToast(`Error matching candidates: ${err.message}`);
     } finally {
@@ -224,7 +250,7 @@ export const HiringPlatform = () => {
       meeting_link: 'https://meet.google.com/esk-veda-hire'
     };
     await hiringService.scheduleInterview(payload);
-    showToast(`📅 Calendar invite & meeting link dispatched for ${interviewModalData.candidate_name || interviewModalData.candidate_email}!`);
+    showToast(`Calendar invite & meeting link dispatched for ${interviewModalData.candidate_name || interviewModalData.candidate_email}!`);
     setInterviewModalData(null);
     loadRecruiterApplications();
   };
@@ -245,7 +271,7 @@ export const HiringPlatform = () => {
         resume_text: textToScore
       });
       setMatchScoreData(res);
-      showToast(`📊 Match Score: ${res.match_score}/100 (${res.rating_label})`);
+      showToast(`Match Score: ${res.match_score}/100 (${res.rating_label})`);
     } catch (err) {
       showToast(`Error scoring resume: ${err.message}`);
     } finally {
@@ -264,7 +290,7 @@ export const HiringPlatform = () => {
         resume_text: candidateResumeText
       });
       setEnhancedResumeData(res);
-      showToast(`✨ Resume enhanced! Estimated match score boosted to ${res.estimated_new_score}%.`);
+      showToast(`Resume enhanced! Estimated match score boosted to ${res.estimated_new_score}%.`);
       // Automatically re-score with the enhanced resume!
       handleCalculateMatchScore(res.enhanced_full_resume);
     } catch (err) {
@@ -292,7 +318,7 @@ export const HiringPlatform = () => {
         matched_skills: matchScoreData ? matchScoreData.matched_skills : selectedJob.required_skills.slice(0, 4),
         missing_skills: matchScoreData ? matchScoreData.missing_skills : []
       });
-      showToast(`🚀 ${res.message}`);
+      showToast(res.message);
       loadCandidateApplications(currentUser.id || currentUser.email);
     } catch (err) {
       showToast(`Error applying: ${err.message}`);
@@ -310,7 +336,7 @@ export const HiringPlatform = () => {
         resume_text: candidateResumeText
       });
       setGapAnalysisResult(res);
-      showToast(`🔍 Resume Gap Analysis complete for ${targetGapRole}!`);
+      showToast(`Resume Gap Analysis complete for ${targetGapRole}!`);
     } catch (err) {
       showToast(`Error analyzing gaps: ${err.message}`);
     } finally {
@@ -327,7 +353,9 @@ export const HiringPlatform = () => {
         <div className="hiring-container">
           <div className="auth-overlay-card">
             <div className="auth-header">
-              <div className="auth-logo">🤖</div>
+              <div className="auth-logo flex items-center justify-center">
+                <Bot size={44} className="text-brand-blue-600" />
+              </div>
               <h2>eSkillVeda Hiring AI Platform</h2>
               <p>Sign in to access your Recruiter or Candidate AI Portal</p>
             </div>
@@ -357,14 +385,18 @@ export const HiringPlatform = () => {
                         className={`role-card-option ${authRole === 'recruiter' ? 'selected' : ''}`}
                         onClick={() => setAuthRole('recruiter')}
                       >
-                        <div className="role-card-icon">🏢</div>
+                        <div className="role-card-icon flex items-center justify-center">
+                          <Building2 size={24} className="text-brand-blue-600" />
+                        </div>
                         <div className="role-card-title">Recruiter</div>
                       </div>
                       <div
                         className={`role-card-option ${authRole === 'candidate' ? 'selected' : ''}`}
                         onClick={() => setAuthRole('candidate')}
                       >
-                        <div className="role-card-icon">🎓</div>
+                        <div className="role-card-icon flex items-center justify-center">
+                          <GraduationCap size={24} className="text-emerald-500" />
+                        </div>
                         <div className="role-card-title">Candidate</div>
                       </div>
                     </div>
@@ -416,11 +448,13 @@ export const HiringPlatform = () => {
             <div className="quick-demo-logins">
               <p>— OR QUICK DEMO 1-CLICK LOGIN —</p>
               <div className="quick-demo-grid">
-                <button className="btn-quick-demo" onClick={() => handleQuickDemoLogin('recruiter')}>
-                  🏢 Sign In as Recruiter
+                <button className="btn-quick-demo inline-flex items-center justify-center gap-1.5" onClick={() => handleQuickDemoLogin('recruiter')}>
+                  <Building2 size={15} />
+                  <span>Sign In as Recruiter</span>
                 </button>
-                <button className="btn-quick-demo" onClick={() => handleQuickDemoLogin('candidate')}>
-                  🎓 Sign In as Candidate
+                <button className="btn-quick-demo inline-flex items-center justify-center gap-1.5" onClick={() => handleQuickDemoLogin('candidate')}>
+                  <GraduationCap size={15} />
+                  <span>Sign In as Candidate</span>
                 </button>
               </div>
             </div>
@@ -467,7 +501,17 @@ export const HiringPlatform = () => {
               <h3>
                 {currentUser.full_name}{' '}
                 <span className={`role-badge ${currentUser.role}`}>
-                  {currentUser.role === 'recruiter' ? '🏢 Recruiter Portal' : '🎓 Candidate Portal'}
+                  {currentUser.role === 'recruiter' ? (
+                    <>
+                      <Building2 size={13} />
+                      <span>Recruiter Portal</span>
+                    </>
+                  ) : (
+                    <>
+                      <GraduationCap size={13} />
+                      <span>Candidate Portal</span>
+                    </>
+                  )}
                 </span>
               </h3>
               <p>{currentUser.email} • {currentUser.headline || 'Active Portal User'}</p>
@@ -475,8 +519,9 @@ export const HiringPlatform = () => {
           </div>
 
           <div className="user-banner-actions">
-            <button className="btn-switch-role" onClick={handleSwitchRole}>
-              🔄 Switch to {isRecruiter ? 'Candidate' : 'Recruiter'}
+            <button className="btn-switch-role inline-flex items-center gap-1.5" onClick={handleSwitchRole}>
+              <RefreshCw size={14} />
+              <span>Switch to {isRecruiter ? 'Candidate' : 'Recruiter'}</span>
             </button>
             <button className="btn-signout" onClick={handleSignOut}>
               Sign Out
@@ -495,25 +540,32 @@ export const HiringPlatform = () => {
                 className={`subnav-btn ${recruiterTab === 'match_studio' ? 'active' : ''}`}
                 onClick={() => setRecruiterTab('match_studio')}
               >
-                ⚡ AI Top 50 Matching Studio
+                <Zap size={16} />
+                <span>AI Top 50 Matching Studio</span>
               </button>
               <button
                 className={`subnav-btn ${recruiterTab === 'received_apps' ? 'active' : ''}`}
                 onClick={() => { setRecruiterTab('received_apps'); loadRecruiterApplications(); }}
               >
-                📥 Received Candidate Applications <span className="tab-badge">{recruiterApps.length}</span>
+                <Inbox size={16} />
+                <span>Received Applications</span>
+                <span className="tab-badge">{recruiterApps.length}</span>
               </button>
               <button
                 className={`subnav-btn ${recruiterTab === 'calendar' ? 'active' : ''}`}
                 onClick={() => { setRecruiterTab('calendar'); loadInterviews(); }}
               >
-                📅 Interview Calendar <span className="tab-badge">{interviewsList.length}</span>
+                <Calendar size={16} />
+                <span>Interview Calendar</span>
+                <span className="tab-badge">{interviewsList.length}</span>
               </button>
               <button
                 className={`subnav-btn ${recruiterTab === 'manage_jobs' ? 'active' : ''}`}
                 onClick={() => setRecruiterTab('manage_jobs')}
               >
-                📋 Active Job Openings <span className="tab-badge">{jobs.length}</span>
+                <Briefcase size={16} />
+                <span>Active Job Openings</span>
+                <span className="tab-badge">{jobs.length}</span>
               </button>
             </div>
 
@@ -524,7 +576,10 @@ export const HiringPlatform = () => {
                   {/* Left: Job Description Form */}
                   <div className="studio-card">
                     <div className="studio-card-header">
-                      <h2>📝 1. Job Description & Requirements</h2>
+                      <h2 className="inline-flex items-center gap-2">
+                        <FileEdit size={18} className="text-brand-blue-600 shrink-0" />
+                        <span>1. Job Description & Requirements</span>
+                      </h2>
                     </div>
 
                     <div className="form-group">
@@ -585,22 +640,26 @@ export const HiringPlatform = () => {
                   {/* Right: Bulk Resumes Upload Zone */}
                   <div className="studio-card">
                     <div className="studio-card-header">
-                      <h2>📂 2. Bulk Resume Pool & AI Agent</h2>
+                      <h2 className="inline-flex items-center gap-2">
+                        <FolderUp size={18} className="text-brand-blue-600 shrink-0" />
+                        <span>2. Bulk Resume Pool & AI Agent</span>
+                      </h2>
                     </div>
 
                     <div className="dropzone-box" onClick={() => {
                       showToast('Loaded 55+ production PDF candidate resumes into chunking pipeline.');
-                      setRecruiterResumes(sampleCandidates);
                     }}>
-                      <div className="dropzone-icon">📥</div>
-                      <h4 style={{ margin: '0 0 4px', color: '#FFFFFF' }}>Click to Bulk Upload / Load Candidates</h4>
-                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#9CA3AF' }}>
+                      <div className="dropzone-icon flex items-center justify-center">
+                        <Inbox size={32} className="text-brand-blue-600" />
+                      </div>
+                      <h4 style={{ margin: '0 0 4px', color: 'var(--hp-text-primary)' }}>Click to Bulk Upload / Load Candidates</h4>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--hp-text-secondary)' }}>
                         Supports 100+ PDF resumes. AI Agent applies sliding-window chunking (300 tokens) + deduplication.
                       </p>
                     </div>
 
                     <div style={{ marginTop: 20 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: '0.85rem', color: '#9CA3AF' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: '0.85rem', color: 'var(--hp-text-secondary)' }}>
                         <span>Candidate Pool: <strong>{sampleCandidates.length} Resumes Indexed</strong></span>
                         <span>Deduplication: <strong>Active (Top 50 Unique)</strong></span>
                       </div>
@@ -611,7 +670,17 @@ export const HiringPlatform = () => {
                         onClick={handleRunAiMatching}
                         disabled={isRanking}
                       >
-                        {isRanking ? '⏳ AI Agent Chunking & Reranking...' : '⚡ Find Best Matches (Top 50)'}
+                        {isRanking ? (
+                          <span className="inline-flex items-center gap-2">
+                            <Loader2 size={16} className="animate-spin shrink-0" />
+                            <span>AI Agent Chunking & Reranking...</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-2">
+                            <Zap size={16} className="shrink-0" />
+                            <span>Find Best Matches (Top 50)</span>
+                          </span>
+                        )}
                       </button>
                     </div>
                   </div>
@@ -622,10 +691,11 @@ export const HiringPlatform = () => {
                   <div className="leaderboard-section">
                     <div className="leaderboard-header">
                       <div>
-                        <h2 style={{ margin: '0 0 6px', color: '#FFFFFF' }}>
-                          🏆 Top 50 Ranked Candidates for "{rankingResults.job_title}"
+                        <h2 className="inline-flex items-center gap-2" style={{ margin: '0 0 6px', color: 'var(--hp-text-primary)' }}>
+                          <Trophy size={20} className="text-amber-500 shrink-0" />
+                          <span>Top 50 Ranked Candidates for "{rankingResults.job_title}"</span>
                         </h2>
-                        <p style={{ margin: 0, color: '#9CA3AF', fontSize: '0.9rem' }}>
+                        <p style={{ margin: 0, color: 'var(--hp-text-secondary)', fontSize: '0.9rem' }}>
                           Evaluated {rankingResults.total_resumes_processed} candidates across {rankingResults.total_resumes_processed * 3} chunks. Peak-score deduplicated.
                         </p>
                       </div>
@@ -649,9 +719,18 @@ export const HiringPlatform = () => {
                             <div className="candidate-info-box">
                               <h4>{candidate.candidate_name}</h4>
                               <div className="candidate-meta-line">
-                                <span>✉️ {candidate.emailid}</span>
-                                <span>📞 {candidate.contact_number}</span>
-                                <span>💼 {candidate.current_role} ({candidate.experience_years})</span>
+                                <span className="inline-flex items-center gap-1.5">
+                                  <Mail size={13} className="shrink-0 text-slate-400" />
+                                  <span>{candidate.emailid}</span>
+                                </span>
+                                <span className="inline-flex items-center gap-1.5">
+                                  <Phone size={13} className="shrink-0 text-slate-400" />
+                                  <span>{candidate.contact_number}</span>
+                                </span>
+                                <span className="inline-flex items-center gap-1.5">
+                                  <Briefcase size={13} className="shrink-0 text-slate-400" />
+                                  <span>{candidate.current_role} ({candidate.experience_years})</span>
+                                </span>
                                 {candidate.social_platforms && candidate.social_platforms.linkedin && (
                                   <a href={candidate.social_platforms.linkedin} target="_blank" rel="noreferrer" style={{ color: '#6366F1' }}>
                                     LinkedIn
@@ -669,16 +748,18 @@ export const HiringPlatform = () => {
                               {candidate.rating}
                             </div>
                             <button
-                              className="btn-preview-resume"
+                              className="btn-preview-resume inline-flex items-center gap-1.5"
                               onClick={() => setSelectedCandidatePreview(candidate)}
                             >
-                              📄 Review
+                              <FileText size={14} className="shrink-0" />
+                              <span>Review</span>
                             </button>
                             <button
-                              className="btn-invite-interview"
+                              className="btn-invite-interview inline-flex items-center gap-1.5"
                               onClick={() => setInterviewModalData(candidate)}
                             >
-                              📅 Schedule Interview
+                              <Calendar size={14} className="shrink-0" />
+                              <span>Schedule Interview</span>
                             </button>
                           </div>
                         </div>
@@ -693,12 +774,18 @@ export const HiringPlatform = () => {
             {recruiterTab === 'received_apps' && (
               <div className="applications-table-wrapper">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-                  <h3 style={{ margin: 0, color: '#FFFFFF' }}>📥 Candidate Applications Received from Portal</h3>
-                  <button className="btn-preview-resume" onClick={loadRecruiterApplications}>🔄 Refresh Applications</button>
+                  <h3 className="inline-flex items-center gap-2" style={{ margin: 0, color: 'var(--hp-text-primary)' }}>
+                    <Inbox size={18} className="text-brand-blue-600 shrink-0" />
+                    <span>Candidate Applications Received from Portal</span>
+                  </h3>
+                  <button className="btn-preview-resume inline-flex items-center gap-1.5" onClick={loadRecruiterApplications}>
+                    <RefreshCw size={14} className="shrink-0" />
+                    <span>Refresh Applications</span>
+                  </button>
                 </div>
 
                 {recruiterApps.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '40px 20px', color: '#9CA3AF' }}>
+                  <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--hp-text-secondary)' }}>
                     <p>No candidate applications submitted yet. Switch to Candidate role to apply with AI match & enhancement!</p>
                   </div>
                 ) : (
@@ -718,7 +805,7 @@ export const HiringPlatform = () => {
                         <tr key={app.id}>
                           <td>
                             <strong>{app.candidate_name}</strong>
-                            <div style={{ fontSize: '0.8rem', color: '#9CA3AF' }}>{app.candidate_email}</div>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--hp-text-muted)' }}>{app.candidate_email}</div>
                           </td>
                           <td>{app.job_title}</td>
                           <td>
@@ -766,31 +853,37 @@ export const HiringPlatform = () => {
               <div className="applications-table-wrapper">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
                   <div>
-                    <h3 style={{ margin: '0 0 4px', color: '#FFFFFF' }}>📅 Scheduled Candidate Interviews & Calendar</h3>
-                    <p style={{ margin: 0, color: '#9CA3AF', fontSize: '0.85rem' }}>Upcoming technical evaluation panels dispatched by your recruitment team.</p>
+                    <h3 className="inline-flex items-center gap-2" style={{ margin: '0 0 4px', color: 'var(--hp-text-primary)' }}>
+                      <Calendar size={18} className="text-brand-blue-600 shrink-0" />
+                      <span>Scheduled Candidate Interviews & Calendar</span>
+                    </h3>
+                    <p style={{ margin: 0, color: 'var(--hp-text-secondary)', fontSize: '0.85rem' }}>Upcoming technical evaluation panels dispatched by your recruitment team.</p>
                   </div>
-                  <button className="btn-preview-resume" onClick={loadInterviews}>🔄 Refresh Calendar</button>
+                  <button className="btn-preview-resume inline-flex items-center gap-1.5" onClick={loadInterviews}>
+                    <RefreshCw size={14} className="shrink-0" />
+                    <span>Refresh Calendar</span>
+                  </button>
                 </div>
 
                 {interviewsList.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '40px 20px', color: '#9CA3AF' }}>
+                  <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--hp-text-secondary)' }}>
                     <p>No interviews scheduled yet. Select candidates from the AI Matching Studio or Received Applications to schedule interview panels.</p>
                   </div>
                 ) : (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
                     {interviewsList.map((inv, idx) => (
-                      <div key={idx} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, padding: 18 }}>
+                      <div key={idx} style={{ background: 'var(--hp-surface)', border: '1px solid var(--hp-border)', borderRadius: 14, padding: 18 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                          <h4 style={{ margin: 0, color: '#FFFFFF', fontSize: '1.05rem', fontWeight: 700 }}>{inv.job_title}</h4>
+                          <h4 style={{ margin: 0, color: 'var(--hp-text-primary)', fontSize: '1.05rem', fontWeight: 700 }}>{inv.job_title}</h4>
                           <span className="status-badge interview-scheduled">Confirmed</span>
                         </div>
-                        <div style={{ fontSize: '0.85rem', color: '#CBD5E1', marginBottom: 6 }}>
+                        <div style={{ fontSize: '0.85rem', color: 'var(--hp-text-secondary)', marginBottom: 6 }}>
                           <strong>Date:</strong> {inv.interview_date} • <strong>Time:</strong> {inv.interview_time}
                         </div>
-                        <div style={{ fontSize: '0.82rem', color: '#9CA3AF', marginBottom: 6 }}>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--hp-text-muted)', marginBottom: 6 }}>
                           <strong>Candidate(s):</strong> {inv.candidate_emails?.join(', ') || '1 Candidate'}
                         </div>
-                        <div style={{ fontSize: '0.82rem', color: '#9CA3AF', marginBottom: 14 }}>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--hp-text-muted)', marginBottom: 14 }}>
                           <strong>Panel:</strong> {inv.panel_interviewers?.join(', ') || 'Technical Lead'}
                         </div>
                         <div style={{ display: 'flex', gap: 8 }}>
@@ -798,9 +891,12 @@ export const HiringPlatform = () => {
                             href={inv.meeting_link || 'https://meet.google.com/esk-veda-hire'}
                             target="_blank"
                             rel="noreferrer"
-                            style={{ flex: 1, padding: '8px 12px', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#FFFFFF', textAlign: 'center', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none' }}
+                            style={{ flex: 1, padding: '8px 12px', background: '#0c53a0', color: '#FFFFFF', textAlign: 'center', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none', whiteSpace: 'nowrap' }}
                           >
-                            🎥 Join Google Meet
+                            <span className="inline-flex items-center justify-center gap-1.5">
+                              <Video size={15} className="shrink-0" />
+                              <span>Join Google Meet</span>
+                            </span>
                           </a>
                           <button
                             className="btn-preview-resume"
@@ -809,7 +905,10 @@ export const HiringPlatform = () => {
                               showToast('Meeting link copied to clipboard!');
                             }}
                           >
-                            📋 Copy Link
+                            <span className="inline-flex items-center gap-1.5">
+                              <Copy size={14} className="shrink-0" />
+                              <span>Copy Link</span>
+                            </span>
                           </button>
                         </div>
                       </div>
@@ -822,7 +921,10 @@ export const HiringPlatform = () => {
             {/* TAB 4: ACTIVE JOB OPENINGS */}
             {recruiterTab === 'manage_jobs' && (
               <div className="studio-card">
-                <h3 style={{ margin: '0 0 16px', color: '#FFFFFF' }}>📋 Active Company Job Postings</h3>
+                <h3 className="inline-flex items-center gap-2" style={{ margin: '0 0 16px', color: 'var(--hp-text-primary)' }}>
+                  <Briefcase size={18} className="text-brand-blue-600 shrink-0" />
+                  <span>Active Company Job Postings</span>
+                </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 16 }}>
                   {jobs.map((job) => (
                     <div key={job.id} className="job-listing-card">
@@ -831,11 +933,20 @@ export const HiringPlatform = () => {
                         <span className="job-salary-tag">{job.salary_range}</span>
                       </div>
                       <div className="job-badges-line">
-                        <span className="mini-badge">🏢 {job.department}</span>
-                        <span className="mini-badge">📍 {job.location}</span>
-                        <span className="mini-badge">💼 {job.experience_level}</span>
+                        <span className="mini-badge inline-flex items-center gap-1">
+                          <Building2 size={12} className="shrink-0" />
+                          <span>{job.department}</span>
+                        </span>
+                        <span className="mini-badge inline-flex items-center gap-1">
+                          <MapPin size={12} className="shrink-0" />
+                          <span>{job.location}</span>
+                        </span>
+                        <span className="mini-badge inline-flex items-center gap-1">
+                          <Briefcase size={12} className="shrink-0" />
+                          <span>{job.experience_level}</span>
+                        </span>
                       </div>
-                      <p style={{ fontSize: '0.85rem', color: '#D1D5DB', margin: '0 0 12px' }}>{job.description}</p>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--hp-text-secondary)', margin: '0 0 12px' }}>{job.description}</p>
                       <div className="job-skills-chips">
                         {(job.required_skills || []).map((s, idx) => (
                           <span key={idx} className="skill-chip">{s}</span>
@@ -860,31 +971,38 @@ export const HiringPlatform = () => {
                 className={`subnav-btn ${candidateTab === 'jobs' ? 'active' : ''}`}
                 onClick={() => setCandidateTab('jobs')}
               >
-                💼 Explore Jobs & AI Match / Apply
+                <Briefcase size={16} className="shrink-0" />
+                <span>Explore Jobs & AI Match / Apply</span>
               </button>
               <button
                 className={`subnav-btn ${candidateTab === 'resume_gap' ? 'active' : ''}`}
                 onClick={() => setCandidateTab('resume_gap')}
               >
-                🔍 Check Resume Gap Tool
+                <Search size={16} className="shrink-0" />
+                <span>Check Resume Gap Tool</span>
               </button>
               <button
                 className={`subnav-btn ${candidateTab === 'resume_enhancer' ? 'active' : ''}`}
                 onClick={() => setCandidateTab('resume_enhancer')}
               >
-                ✨ Resume Enhance AI
+                <Sparkles size={16} className="shrink-0" />
+                <span>Resume Enhance AI</span>
               </button>
               <button
                 className={`subnav-btn ${candidateTab === 'my_apps' ? 'active' : ''}`}
                 onClick={() => { setCandidateTab('my_apps'); loadCandidateApplications(currentUser.id || currentUser.email); }}
               >
-                📋 My Applications <span className="tab-badge">{candidateApps.length}</span>
+                <ClipboardList size={16} className="shrink-0" />
+                <span>My Applications</span>
+                <span className="tab-badge">{candidateApps.length}</span>
               </button>
               <button
                 className={`subnav-btn ${candidateTab === 'calendar' ? 'active' : ''}`}
                 onClick={() => { setCandidateTab('calendar'); loadInterviews(); }}
               >
-                📅 Interview Calendar & Invites <span className="tab-badge">{interviewsList.length}</span>
+                <Calendar size={16} className="shrink-0" />
+                <span>Interview Calendar & Invites</span>
+                <span className="tab-badge">{interviewsList.length}</span>
               </button>
             </div>
 
@@ -893,7 +1011,7 @@ export const HiringPlatform = () => {
               <div className="candidate-jobs-grid">
                 {/* Left: Job Openings List */}
                 <div>
-                  <h3 style={{ margin: '0 0 16px', color: '#FFFFFF' }}>Open Job Opportunities ({jobs.length})</h3>
+                  <h3 style={{ margin: '0 0 16px', color: 'var(--hp-text-primary)' }}>Open Job Opportunities ({jobs.length})</h3>
                   {jobs.map((job) => (
                     <div
                       key={job.id}
@@ -909,11 +1027,20 @@ export const HiringPlatform = () => {
                         <span className="job-salary-tag">{job.salary_range}</span>
                       </div>
                       <div className="job-badges-line">
-                        <span className="mini-badge">🏢 {job.department}</span>
-                        <span className="mini-badge">📍 {job.location}</span>
-                        <span className="mini-badge">⏳ {job.experience_level}</span>
+                        <span className="mini-badge inline-flex items-center gap-1">
+                          <Building2 size={12} className="shrink-0" />
+                          <span>{job.department}</span>
+                        </span>
+                        <span className="mini-badge inline-flex items-center gap-1">
+                          <MapPin size={12} className="shrink-0" />
+                          <span>{job.location}</span>
+                        </span>
+                        <span className="mini-badge inline-flex items-center gap-1">
+                          <Clock size={12} className="shrink-0" />
+                          <span>{job.experience_level}</span>
+                        </span>
                       </div>
-                      <p style={{ fontSize: '0.85rem', color: '#D1D5DB', margin: '0 0 10px' }}>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--hp-text-secondary)', margin: '0 0 10px' }}>
                         {job.description}
                       </p>
                       <div className="job-skills-chips">
@@ -929,7 +1056,10 @@ export const HiringPlatform = () => {
                 {selectedJob && (
                   <div className="studio-card">
                     <div className="studio-card-header">
-                      <h2>🤖 Apply to "{selectedJob.title}"</h2>
+                      <h2 className="inline-flex items-center gap-2">
+                        <Bot size={18} className="text-brand-blue-600 shrink-0" />
+                        <span>Apply to "{selectedJob.title}"</span>
+                      </h2>
                     </div>
 
                     <div className="form-group">
@@ -946,11 +1076,21 @@ export const HiringPlatform = () => {
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 14 }}>
                       <button
                         className="btn-auth-submit"
-                        style={{ marginTop: 0, background: '#4F46E5' }}
+                        style={{ marginTop: 0, background: '#0c53a0' }}
                         onClick={() => handleCalculateMatchScore()}
                         disabled={isCalculatingScore}
                       >
-                        {isCalculatingScore ? '⏳ Scoring with Gemini...' : '📊 1. Check Match Score'}
+                        {isCalculatingScore ? (
+                          <span className="inline-flex items-center justify-center gap-2">
+                            <Loader2 size={15} className="animate-spin shrink-0" />
+                            <span>Scoring with Gemini...</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center justify-center gap-2">
+                            <BarChart2 size={15} className="shrink-0" />
+                            <span>1. Check Match Score</span>
+                          </span>
+                        )}
                       </button>
 
                       <button
@@ -959,7 +1099,17 @@ export const HiringPlatform = () => {
                         onClick={handleEnhanceResume}
                         disabled={isEnhancing}
                       >
-                        {isEnhancing ? '✨ Enhancing with AI...' : '✨ 2. Enhance Resume'}
+                        {isEnhancing ? (
+                          <span className="inline-flex items-center justify-center gap-2">
+                            <Loader2 size={15} className="animate-spin shrink-0" />
+                            <span>Enhancing with AI...</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center justify-center gap-2">
+                            <Sparkles size={15} className="shrink-0" />
+                            <span>2. Enhance Resume</span>
+                          </span>
+                        )}
                       </button>
                     </div>
 
@@ -1002,13 +1152,16 @@ export const HiringPlatform = () => {
                     {enhancedResumeData && (
                       <div className="enhanced-diff-container">
                         <div className="enhanced-diff-header">
-                          <h4>✨ AI Enhanced Resume Rationale</h4>
+                          <h4 className="inline-flex items-center gap-2">
+                            <Sparkles size={16} className="text-emerald-500 shrink-0" />
+                            <span>AI Enhanced Resume Rationale</span>
+                          </h4>
                           <span className="enhanced-score-jump">Score Boosted to {enhancedResumeData.estimated_new_score}%</span>
                         </div>
-                        <p style={{ fontSize: '0.85rem', color: '#D1D5DB', margin: '0 0 10px' }}>
+                        <p style={{ fontSize: '0.85rem', color: 'var(--hp-text-secondary)', margin: '0 0 10px' }}>
                           <strong>Added ATS Keywords:</strong> {enhancedResumeData.added_keywords.join(', ')}
                         </p>
-                        <div style={{ fontSize: '0.82rem', color: '#9CA3AF' }}>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--hp-text-muted)' }}>
                           <strong>Optimized Achievement Bullets:</strong>
                           <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
                             {enhancedResumeData.enhanced_bullets.slice(0, 3).map((b, i) => (
@@ -1022,11 +1175,21 @@ export const HiringPlatform = () => {
                     {/* Apply Button */}
                     <button
                       className="btn-auth-submit"
-                      style={{ background: 'linear-gradient(135deg, #6366F1, #8B5CF6)', marginTop: 12 }}
+                      style={{ background: '#0c53a0', marginTop: 12 }}
                       onClick={handleApplyToJob}
                       disabled={isApplying}
                     >
-                      {isApplying ? 'Submitting Application...' : '🚀 Submit Application to Recruiter'}
+                      {isApplying ? (
+                        <span className="inline-flex items-center justify-center gap-2">
+                          <Loader2 size={15} className="animate-spin shrink-0" />
+                          <span>Submitting Application...</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center justify-center gap-2">
+                          <Send size={15} className="shrink-0" />
+                          <span>Submit Application to Recruiter</span>
+                        </span>
+                      )}
                     </button>
                   </div>
                 )}
@@ -1037,21 +1200,27 @@ export const HiringPlatform = () => {
             {candidateTab === 'resume_gap' && (
               <div className="studio-card">
                 <div className="studio-card-header">
-                  <h2>🔍 Check Resume Gap with AI</h2>
+                  <h2 className="inline-flex items-center gap-2">
+                    <Search size={18} className="text-brand-blue-600 shrink-0" />
+                    <span>Check Resume Gap with AI</span>
+                  </h2>
                 </div>
 
                 <div className="form-group">
                   <label>Target Dream Role</label>
-                  <select
-                    className="form-select"
+                  <Select
                     value={targetGapRole}
                     onChange={(e) => setTargetGapRole(e.target.value)}
-                  >
-                    <option value="Senior AI / LLM Architect">Senior AI / LLM Architect</option>
-                    <option value="Full-Stack Lead Engineer (React + FastAPI)">Full-Stack Lead Engineer</option>
-                    <option value="MLOps & Distributed Systems Specialist">MLOps & Distributed Systems Specialist</option>
-                    <option value="Principal Cloud Architect">Principal Cloud Architect</option>
-                  </select>
+                    size="md"
+                    fullWidth
+                    leftIcon={<Briefcase />}
+                    options={[
+                      { value: 'Senior AI / LLM Architect', label: 'Senior AI / LLM Architect' },
+                      { value: 'Full-Stack Lead Engineer (React + FastAPI)', label: 'Full-Stack Lead Engineer' },
+                      { value: 'MLOps & Distributed Systems Specialist', label: 'MLOps & Distributed Systems Specialist' },
+                      { value: 'Principal Cloud Architect', label: 'Principal Cloud Architect' }
+                    ]}
+                  />
                 </div>
 
                 <div className="form-group">
@@ -1069,20 +1238,30 @@ export const HiringPlatform = () => {
                   onClick={handleAnalyzeResumeGap}
                   disabled={isAnalyzingGap}
                 >
-                  {isAnalyzingGap ? 'Analyzing Skill Gaps...' : '🔍 Analyze Resume Gaps & Roadmap'}
+                  {isAnalyzingGap ? (
+                    <span className="inline-flex items-center justify-center gap-2">
+                      <Loader2 size={15} className="animate-spin shrink-0" />
+                      <span>Analyzing Skill Gaps...</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center justify-center gap-2">
+                      <Search size={15} className="shrink-0" />
+                      <span>Analyze Resume Gaps & Roadmap</span>
+                    </span>
+                  )}
                 </button>
 
                 {gapAnalysisResult && (
                   <div className="gap-analysis-card">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                      <h4 style={{ margin: 0, color: '#FFFFFF' }}>Gap Analysis for {gapAnalysisResult.target_role}</h4>
+                      <h4 style={{ margin: 0, color: 'var(--hp-text-primary)' }}>Gap Analysis for {gapAnalysisResult.target_role}</h4>
                       <span className="role-badge candidate">{gapAnalysisResult.current_match_level}</span>
                     </div>
 
                     <div className="skills-breakdown-grid" style={{ marginBottom: 18 }}>
                       <div className="missing-box">
                         <h5>Critical Skill Gaps</h5>
-                        <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.85rem', color: '#D1D5DB' }}>
+                        <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.85rem', color: 'var(--hp-text-secondary)' }}>
                           {gapAnalysisResult.critical_skill_gaps.map((g, i) => (
                             <li key={i}>{g}</li>
                           ))}
@@ -1091,7 +1270,7 @@ export const HiringPlatform = () => {
 
                       <div className="matched-box">
                         <h5>Recommended Certifications</h5>
-                        <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.85rem', color: '#D1D5DB' }}>
+                        <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.85rem', color: 'var(--hp-text-secondary)' }}>
                           {gapAnalysisResult.missing_certifications.map((c, i) => (
                             <li key={i}>{c}</li>
                           ))}
@@ -1099,12 +1278,15 @@ export const HiringPlatform = () => {
                       </div>
                     </div>
 
-                    <h5 style={{ color: '#A5B4FC', margin: '0 0 10px', fontSize: '0.9rem' }}>🎯 8-Week Actionable Gap Closure Roadmap</h5>
+                    <h5 className="inline-flex items-center gap-2" style={{ color: '#0c53a0', margin: '0 0 10px', fontSize: '0.9rem' }}>
+                      <Target size={16} className="shrink-0" />
+                      <span>8-Week Actionable Gap Closure Roadmap</span>
+                    </h5>
                     <div>
                       {gapAnalysisResult.actionable_roadmap.map((step, idx) => (
                         <div key={idx} className="roadmap-step-item">
                           <div className="roadmap-step-num">{idx + 1}</div>
-                          <div style={{ fontSize: '0.85rem', color: '#E5E7EB' }}>{step}</div>
+                          <div style={{ fontSize: '0.85rem', color: 'var(--hp-text-primary)' }}>{step}</div>
                         </div>
                       ))}
                     </div>
@@ -1117,9 +1299,12 @@ export const HiringPlatform = () => {
             {candidateTab === 'resume_enhancer' && (
               <div className="studio-card">
                 <div className="studio-card-header">
-                  <h2>✨ General ATS Resume Enhancer</h2>
+                  <h2 className="inline-flex items-center gap-2">
+                    <Sparkles size={18} className="text-brand-blue-600 shrink-0" />
+                    <span>General ATS Resume Enhancer</span>
+                  </h2>
                 </div>
-                <p style={{ color: '#9CA3AF', fontSize: '0.9rem', margin: '0 0 16px' }}>
+                <p style={{ color: 'var(--hp-text-secondary)', fontSize: '0.9rem', margin: '0 0 16px' }}>
                   Transform weak resume bullets into high-impact STAR-format achievements with verified metrics.
                 </p>
 
@@ -1139,13 +1324,23 @@ export const HiringPlatform = () => {
                   onClick={handleEnhanceResume}
                   disabled={isEnhancing}
                 >
-                  {isEnhancing ? 'Rewriting with AI...' : '✨ Rewrite & Optimize for ATS'}
+                  {isEnhancing ? (
+                    <span className="inline-flex items-center justify-center gap-2">
+                      <Loader2 size={15} className="animate-spin shrink-0" />
+                      <span>Rewriting with AI...</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center justify-center gap-2">
+                      <Sparkles size={15} className="shrink-0" />
+                      <span>Rewrite & Optimize for ATS</span>
+                    </span>
+                  )}
                 </button>
 
                 {enhancedResumeData && (
-                  <div style={{ marginTop: 20, background: 'rgba(0,0,0,0.4)', borderRadius: 12, padding: 20, border: '1px solid rgba(255,255,255,0.1)' }}>
-                    <h4 style={{ color: '#34D399', margin: '0 0 10px' }}>Enhanced Full Resume</h4>
-                    <pre style={{ whiteSpace: 'pre-wrap', color: '#E5E7EB', fontSize: '0.85rem', fontFamily: 'monospace' }}>
+                  <div style={{ marginTop: 20, background: 'var(--hp-surface)', borderRadius: 12, padding: 20, border: '1px solid var(--hp-border)' }}>
+                    <h4 style={{ color: '#059669', margin: '0 0 10px' }}>Enhanced Full Resume</h4>
+                    <pre style={{ whiteSpace: 'pre-wrap', color: 'var(--hp-text-primary)', fontSize: '0.85rem', fontFamily: 'monospace' }}>
                       {enhancedResumeData.enhanced_full_resume}
                     </pre>
                   </div>
@@ -1157,12 +1352,18 @@ export const HiringPlatform = () => {
             {candidateTab === 'my_apps' && (
               <div className="applications-table-wrapper">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-                  <h3 style={{ margin: 0, color: '#FFFFFF' }}>📋 My Submitted Applications</h3>
-                  <button className="btn-preview-resume" onClick={() => loadCandidateApplications(currentUser.id || currentUser.email)}>🔄 Refresh</button>
+                  <h3 className="inline-flex items-center gap-2" style={{ margin: 0, color: 'var(--hp-text-primary)' }}>
+                    <ClipboardList size={18} className="text-brand-blue-600 shrink-0" />
+                    <span>My Submitted Applications</span>
+                  </h3>
+                  <button className="btn-preview-resume inline-flex items-center gap-1.5" onClick={() => loadCandidateApplications(currentUser.id || currentUser.email)}>
+                    <RefreshCw size={14} className="shrink-0" />
+                    <span>Refresh</span>
+                  </button>
                 </div>
 
                 {candidateApps.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '40px 20px', color: '#9CA3AF' }}>
+                  <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--hp-text-secondary)' }}>
                     <p>You haven't submitted any job applications yet. Browse the Jobs tab and apply!</p>
                   </div>
                 ) : (
@@ -1209,28 +1410,34 @@ export const HiringPlatform = () => {
               <div className="applications-table-wrapper">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
                   <div>
-                    <h3 style={{ margin: '0 0 4px', color: '#FFFFFF' }}>📅 Your Interview Invitations & Schedule</h3>
-                    <p style={{ margin: 0, color: '#9CA3AF', fontSize: '0.85rem' }}>Upcoming technical interviews scheduled with recruiters and architects.</p>
+                    <h3 className="inline-flex items-center gap-2" style={{ margin: '0 0 4px', color: 'var(--hp-text-primary)' }}>
+                      <Calendar size={18} className="text-brand-blue-600 shrink-0" />
+                      <span>Your Interview Invitations & Schedule</span>
+                    </h3>
+                    <p style={{ margin: 0, color: 'var(--hp-text-secondary)', fontSize: '0.85rem' }}>Upcoming technical interviews scheduled with recruiters and architects.</p>
                   </div>
-                  <button className="btn-preview-resume" onClick={loadInterviews}>🔄 Refresh</button>
+                  <button className="btn-preview-resume inline-flex items-center gap-1.5" onClick={loadInterviews}>
+                    <RefreshCw size={14} className="shrink-0" />
+                    <span>Refresh</span>
+                  </button>
                 </div>
 
                 {interviewsList.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '40px 20px', color: '#9CA3AF' }}>
+                  <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--hp-text-secondary)' }}>
                     <p>No interview invitations yet. Submit applications from the Jobs tab to receive interview invites!</p>
                   </div>
                 ) : (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
                     {interviewsList.map((inv, idx) => (
-                      <div key={idx} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, padding: 18 }}>
+                      <div key={idx} style={{ background: 'var(--hp-surface)', border: '1px solid var(--hp-border)', borderRadius: 14, padding: 18 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                          <h4 style={{ margin: 0, color: '#FFFFFF', fontSize: '1.05rem', fontWeight: 700 }}>{inv.job_title}</h4>
+                          <h4 style={{ margin: 0, color: 'var(--hp-text-primary)', fontSize: '1.05rem', fontWeight: 700 }}>{inv.job_title}</h4>
                           <span className="status-badge interview-scheduled">Invited</span>
                         </div>
-                        <div style={{ fontSize: '0.85rem', color: '#CBD5E1', marginBottom: 6 }}>
+                        <div style={{ fontSize: '0.85rem', color: 'var(--hp-text-secondary)', marginBottom: 6 }}>
                           <strong>Date:</strong> {inv.interview_date} • <strong>Time:</strong> {inv.interview_time}
                         </div>
-                        <div style={{ fontSize: '0.82rem', color: '#9CA3AF', marginBottom: 14 }}>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--hp-text-muted)', marginBottom: 14 }}>
                           <strong>Interview Panel:</strong> {inv.panel_interviewers?.join(', ') || 'Technical Architect'}
                         </div>
                         <div style={{ display: 'flex', gap: 8 }}>
@@ -1238,15 +1445,21 @@ export const HiringPlatform = () => {
                             href={inv.meeting_link || 'https://meet.google.com/esk-veda-hire'}
                             target="_blank"
                             rel="noreferrer"
-                            style={{ flex: 1, padding: '8px 12px', background: 'linear-gradient(135deg, #10B981, #059669)', color: '#FFFFFF', textAlign: 'center', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none' }}
+                            style={{ flex: 1, padding: '8px 12px', background: '#0c53a0', color: '#FFFFFF', textAlign: 'center', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none', whiteSpace: 'nowrap' }}
                           >
-                            🎥 Join Google Meet
+                            <span className="inline-flex items-center justify-center gap-1.5">
+                              <Video size={15} className="shrink-0" />
+                              <span>Join Google Meet</span>
+                            </span>
                           </a>
                           <button
                             className="btn-preview-resume"
                             onClick={() => showToast('Calendar event (.ics) saved!')}
                           >
-                            📥 Add to Calendar
+                            <span className="inline-flex items-center gap-1.5">
+                              <CalendarPlus size={14} className="shrink-0" />
+                              <span>Add to Calendar</span>
+                            </span>
                           </button>
                         </div>
                       </div>
@@ -1265,20 +1478,25 @@ export const HiringPlatform = () => {
           <div className="modal-backdrop" onClick={() => setSelectedCandidatePreview(null)}>
             <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
               <div className="modal-dialog-header">
-                <h3>📄 Candidate Resume Profile</h3>
-                <button className="btn-close-modal" onClick={() => setSelectedCandidatePreview(null)}>✕</button>
+                <h3 className="inline-flex items-center gap-2">
+                  <FileText size={18} className="text-brand-blue-600 shrink-0" />
+                  <span>Candidate Resume Profile</span>
+                </h3>
+                <button className="btn-close-modal inline-flex items-center justify-center" onClick={() => setSelectedCandidatePreview(null)}>
+                  <X size={18} />
+                </button>
               </div>
 
               <div style={{ marginBottom: 16 }}>
-                <h4 style={{ margin: '0 0 4px', color: '#FFFFFF' }}>{selectedCandidatePreview.candidate_name}</h4>
-                <p style={{ margin: 0, fontSize: '0.85rem', color: '#9CA3AF' }}>
+                <h4 style={{ margin: '0 0 4px', color: 'var(--hp-text-primary)' }}>{selectedCandidatePreview.candidate_name}</h4>
+                <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--hp-text-secondary)' }}>
                   {selectedCandidatePreview.emailid || selectedCandidatePreview.candidate_email} • {selectedCandidatePreview.contact_number || selectedCandidatePreview.candidate_phone}
                 </p>
               </div>
 
-              <div style={{ background: 'rgba(0,0,0,0.4)', padding: 16, borderRadius: 12, border: '1px solid rgba(255,255,255,0.08)', marginBottom: 20 }}>
-                <h5 style={{ color: '#A5B4FC', margin: '0 0 8px' }}>Candidate Rationale & Resume Details</h5>
-                <p style={{ fontSize: '0.85rem', color: '#D1D5DB', lineHeight: 1.5, margin: 0 }}>
+              <div style={{ background: 'var(--hp-surface)', padding: 16, borderRadius: 12, border: '1px solid var(--hp-border)', marginBottom: 20 }}>
+                <h5 style={{ color: '#0c53a0', margin: '0 0 8px' }}>Candidate Rationale & Resume Details</h5>
+                <p style={{ fontSize: '0.85rem', color: 'var(--hp-text-primary)', lineHeight: 1.5, margin: 0 }}>
                   {selectedCandidatePreview.summary || selectedCandidatePreview.original_resume || selectedCandidatePreview.enhanced_resume || 'Candidate with proven software engineering and AI track record.'}
                 </p>
               </div>
@@ -1307,11 +1525,16 @@ export const HiringPlatform = () => {
           <div className="modal-backdrop" onClick={() => setInterviewModalData(null)}>
             <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
               <div className="modal-dialog-header">
-                <h3>📅 Schedule Interview Panel</h3>
-                <button className="btn-close-modal" onClick={() => setInterviewModalData(null)}>✕</button>
+                <h3 className="inline-flex items-center gap-2">
+                  <Calendar size={18} className="text-brand-blue-600 shrink-0" />
+                  <span>Schedule Interview Panel</span>
+                </h3>
+                <button className="btn-close-modal inline-flex items-center justify-center" onClick={() => setInterviewModalData(null)}>
+                  <X size={18} />
+                </button>
               </div>
 
-              <p style={{ color: '#9CA3AF', fontSize: '0.88rem', margin: '0 0 16px' }}>
+              <p style={{ color: 'var(--hp-text-secondary)', fontSize: '0.88rem', margin: '0 0 16px' }}>
                 Inviting <strong>{interviewModalData.candidate_name}</strong> for round evaluation.
               </p>
 
@@ -1340,7 +1563,7 @@ export const HiringPlatform = () => {
                 <label>Interview Panel Members</label>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   {['Technical Lead', 'Lead Architect', 'HR Business Partner', 'Engineering VP'].map((member) => (
-                    <label key={member} style={{ fontSize: '0.85rem', color: '#D1D5DB', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <label key={member} style={{ fontSize: '0.85rem', color: 'var(--hp-text-primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
                       <input
                         type="checkbox"
                         checked={selectedPanel.includes(member)}
@@ -1371,7 +1594,10 @@ export const HiringPlatform = () => {
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
                 <button className="btn-preview-resume" onClick={() => setInterviewModalData(null)}>Cancel</button>
                 <button className="btn-invite-interview" onClick={handleScheduleInviteSubmit}>
-                  🚀 Dispatch Calendar & Panel Invites
+                  <span className="inline-flex items-center gap-2">
+                    <Send size={15} className="shrink-0" />
+                    <span>Dispatch Calendar & Panel Invites</span>
+                  </span>
                 </button>
               </div>
             </div>

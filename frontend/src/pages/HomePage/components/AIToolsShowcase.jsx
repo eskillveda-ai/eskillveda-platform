@@ -21,9 +21,9 @@ const aiToolsData = [
     category: 'Career & Resume',
     badge: 'Popular',
     icon: FileText,
-    accentColor: '#3b82f6',
-    gradient: 'linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(37, 99, 235, 0.05) 100%)',
-    borderGlow: 'rgba(59, 130, 246, 0.4)',
+    accentColor: '#0c53a0',
+    gradient: 'linear-gradient(135deg, rgba(12, 83, 160, 0.15) 0%, rgba(10, 68, 132, 0.05) 100%)',
+    borderGlow: 'rgba(12, 83, 160, 0.4)',
     capabilities: ['ATS Score > 90', 'Auto-Bullet Enhancer', 'Custom LaTeX / Modern Formats'],
     route: '/resume-homepage',
     stats: '15k+ Resumes Built'
@@ -49,9 +49,9 @@ const aiToolsData = [
     category: 'Hiring & Jobs',
     badge: 'Enterprise AI',
     icon: Briefcase,
-    accentColor: '#f59e0b',
-    gradient: 'linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.05) 100%)',
-    borderGlow: 'rgba(245, 158, 11, 0.4)',
+    accentColor: '#fcd00f',
+    gradient: 'linear-gradient(135deg, rgba(252, 208, 15, 0.15) 0%, rgba(230, 189, 5, 0.05) 100%)',
+    borderGlow: 'rgba(252, 208, 15, 0.4)',
     capabilities: ['Top 50 Reranking', 'JD Match Analyzer', 'Automated Scheduler'],
     route: '/hiring-platform',
     stats: '500+ Recruiter Matches'
@@ -108,11 +108,11 @@ const AIToolsShowcase = () => {
       <div className="ott-section-header-row" style={{ padding: '0 4%', marginBottom: '1.25rem' }}>
         <div className="ott-section-title-wrap">
           <div className="ott-ai-section-pill">
-            <Sparkles size={14} className="text-amber-400" />
+            <Sparkles size={14} className="text-[#fcd00f]" />
             <span>AI Innovation Suite</span>
           </div>
           <h2 className="ott-section-title">
-            <Bot size={24} color="#fbb03b" />
+            <Bot size={24} color="#fcd00f" />
             Empower Your Career with Next-Gen AI Tools
           </h2>
           <p className="ott-ai-section-desc">
@@ -137,11 +137,13 @@ const AIToolsShowcase = () => {
           return (
             <div 
               key={tool.id}
-              className="ott-ai-tool-card"
+              className="ott-ai-tool-card relative overflow-hidden"
               style={{
                 background: tool.gradient,
                 '--tool-border-glow': tool.borderGlow,
-                '--tool-accent': tool.accentColor
+                '--tool-accent': tool.accentColor,
+                position: 'relative',
+                overflow: 'hidden'
               }}
               onClick={() => navigate(tool.route)}
               role="button"
@@ -153,18 +155,18 @@ const AIToolsShowcase = () => {
                 }
               }}
             >
+              {/* Glassmorphed Badge — absolute top-right */}
+              <span className="absolute -top-0 -right-0 z-10 px-2 py-0.5 rounded-bl-lg rounded-tr-[var(--radius-lg)] text-[9px] font-bold uppercase tracking-wider text-white bg-[#0c53a0]/85 backdrop-blur-md border-b border-l border-white/20 shadow-sm select-none">
+                {tool.badge}
+              </span>
+
               {/* Card Header */}
-              <div className="ott-ai-card-top">
+              <div className="ott-ai-card-top" style={{ marginBottom: '1rem' }}>
                 <div 
                   className="ott-ai-icon-box"
                   style={{ background: `rgba(255, 255, 255, 0.08)`, color: tool.accentColor, borderColor: tool.borderGlow }}
                 >
                   <IconComp size={22} />
-                </div>
-                <div className="ott-ai-badge-group">
-                  <span className="ott-ai-badge" style={{ borderColor: tool.borderGlow, color: tool.accentColor }}>
-                    {tool.badge}
-                  </span>
                 </div>
               </div>
 

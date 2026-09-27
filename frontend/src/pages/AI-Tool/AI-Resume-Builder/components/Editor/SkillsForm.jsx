@@ -94,7 +94,7 @@ const SkillsForm = () => {
   const addSkill = (skillToAdd) => {
     const trimmedSkill = skillToAdd.trim();
     if (trimmedSkill) {
-        // ✅ FIXED: Use functional update to avoid stale state.
+        // FIXED: Use functional update to avoid stale state.
         setResumeData(prevData => {
             if (!prevData.skills.includes(trimmedSkill)) {
                 return { ...prevData, skills: [...prevData.skills, trimmedSkill] };
@@ -107,7 +107,7 @@ const SkillsForm = () => {
   };
 
   const removeSkill = (skillToRemove) => {
-    // ✅ FIXED: Use functional update.
+    // FIXED: Use functional update.
     setResumeData(prevData => ({
         ...prevData,
         skills: prevData.skills.filter((skill) => skill !== skillToRemove)
@@ -115,7 +115,7 @@ const SkillsForm = () => {
   };
   
   
-  // ✅ REFACTORED: New logic to get suggestions.
+  // REFACTORED: Logic to get suggestions.
   const getFinalSuggestions = () => {
     // 1. Never show suggestions if the search bar is empty.
     if (!searchTerm.trim()) {
@@ -153,7 +153,7 @@ const SkillsForm = () => {
     }
   };
   
-  // ✅ MODIFIED: Dropdown only shows when there is a search term.
+  // MODIFIED: Dropdown only shows when there is a search term.
   const showSearchDropdown = searchTerm.trim() && (loading || error || finalSuggestions.length > 0 || !loading);
 
   return (
@@ -181,7 +181,7 @@ const SkillsForm = () => {
                     <div className="skills-dropdown">
                       {loading && <p className="dropdown-message">Searching...</p>}
                       {error && <p className="dropdown-message error">{error}</p>}
-                      {/* ✅ Use finalSuggestions list */}
+                      {/* Use finalSuggestions list */}
                       {!loading && finalSuggestions.map((skill) => (
                         <button
                           key={skill}
@@ -192,7 +192,7 @@ const SkillsForm = () => {
                           {skill}
                         </button>
                       ))}
-                      {/* ✅ Use finalSuggestions list */}
+                      {/* Use finalSuggestions list */}
                       {!loading && !error && finalSuggestions.length === 0 && searchTerm && (
                         <p className="dropdown-message">
                           No skills found. Press Enter to add "{searchTerm}"

@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   FileText,
   Mic,
@@ -13,18 +12,18 @@ import {
   Zap,
   CheckCircle2,
   Lock,
-  Compass,
-  Briefcase,
-  Play,
-  X,
-  ExternalLink,
   Layers,
-  GraduationCap
+  GraduationCap,
+  Clock
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import toast from 'react-hot-toast';
-import './AI_ToolsPage.css';
+import { Button } from '../../../components/ui/Button';
+import { Card, CardContent, CardFooter } from '../../../components/ui/Card';
+import { Badge } from '../../../components/ui/Badge';
+import { Modal, ModalHeader, ModalTitle, ModalBody, ModalFooter } from '../../../components/ui/Modal';
+import { cn } from '../../../lib/utils';
 
 // --- AI Tools Data with Categories ---
 const aiToolsData = [
@@ -47,7 +46,7 @@ const aiToolsData = [
     path: '/resume-homepage',
     availableForRoles: ['all', 'student', 'job_seeker'],
     icon: FileText,
-    gradient: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
+    gradient: 'from-blue-600 to-indigo-600',
     stats: '50k+ Resumes Built'
   },
   {
@@ -68,7 +67,7 @@ const aiToolsData = [
     path: '/resume-homepage',
     availableForRoles: ['all', 'job_seeker'],
     icon: Edit3,
-    gradient: 'linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)',
+    gradient: 'from-sky-500 to-cyan-600',
     stats: '94% ATS Match Rate'
   },
 
@@ -91,140 +90,77 @@ const aiToolsData = [
     path: '/reel-generator',
     availableForRoles: ['all', 'creator', 'mentor'],
     icon: Film,
-    gradient: 'linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)',
+    gradient: 'from-pink-500 to-purple-600',
     stats: '10x Faster Creation'
   },
 
   // 3. Interview & Coaching
   {
     id: 'mock-interview',
-    name: 'AI Mock Interview Coach',
+    name: 'AI Mock Interview Simulator',
     category: 'Interview & Prep',
     categoryKey: 'interview',
     badge: 'High Impact',
-    description: 'Practice real-time technical and behavioral interviews with speech recognition, AI interviewer feedback, and detailed performance scorecards.',
+    description: 'Conduct realistic, role-adaptive technical and behavioral interviews with real-time speech synthesis and Gemini evaluation rubrics.',
     features: [
-      'Real-Time Speech & Text Q&A',
-      'STAR Method Behavioral Analysis',
-      'Immediate Feedback & Scorecards',
-      'Role-Specific Question Banks'
+      'Role & Experience Calibration',
+      'Speech-to-Text & Neural Audio',
+      'STAR Method Rubric Scoring',
+      'Detailed Performance Report'
     ],
-    skills: ['Speech Recognition', 'STAR Method', 'Instant Feedback', 'Scorecard'],
+    skills: ['Voice AI', 'STAR Framework', 'Live Feedback', 'Tech Interviews'],
     status: 'Active',
     path: '/mock-interview',
     availableForRoles: ['all', 'student', 'job_seeker'],
     icon: Mic,
-    gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-    stats: 'Real-time Voice/Text'
+    gradient: 'from-amber-500 to-orange-600',
+    stats: '12k+ Sessions Completed'
   },
 
-  // 4. Content & Technical Writing
+  // 4. Content & Writing
   {
-    id: 'blog-writer',
-    name: 'AI Technical Blog Writer',
-    category: 'Content & Publishing',
+    id: 'tech-blog-writer',
+    name: 'AI Tech Blog & Article Studio',
+    category: 'Content & Writing',
     categoryKey: 'writing',
     badge: 'Popular',
-    description: 'Draft SEO-optimized technical articles, deep dives, and tutorial posts with syntax-highlighted code blocks in seconds.',
+    description: 'Draft authoritative engineering blog posts, system design breakdowns, and tutorials with automated code snippets and SEO keywords.',
     features: [
-      'Full Article Outline & Drafting',
-      'Markdown & Code Syntax Support',
-      'SEO Keyword Optimization',
-      'Instant Publication to Blog Feed'
+      'Outline & Architecture Generator',
+      'Syntax Highlighting Snippets',
+      'SEO & Readability Scoring',
+      'Direct Markdown / HTML Export'
     ],
-    skills: ['Technical Drafting', 'SEO Keywords', 'Markdown Editor', 'Code Blocks'],
+    skills: ['Markdown', 'Code Explainer', 'SEO Optimized', 'Tech Content'],
     status: 'Active',
     path: '/blogs/create',
     availableForRoles: ['all', 'mentor', 'creator'],
     icon: PenTool,
-    gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-    stats: 'Instant SEO Drafts'
-  },
-  {
-    id: 'blog-publisher',
-    name: 'Omni-Channel Blog Publisher',
-    category: 'Content & Publishing',
-    categoryKey: 'writing',
-    badge: 'Coming Soon',
-    description: 'Syndicate your tech articles automatically to eSkillVeda Feed, Dev.to, Medium, and partner developer networks with one click.',
-    features: [
-      'Multi-Platform Syndication',
-      'Canonical URL Preservation',
-      'Social Share Generation',
-      'Reader Analytics Dashboard'
-    ],
-    skills: ['Syndication', 'Dev.to & Medium', 'Analytics', 'Automated Push'],
-    status: 'Coming Soon',
-    path: '/blogs/create',
-    availableForRoles: ['all', 'mentor'],
-    icon: Compass,
-    gradient: 'linear-gradient(135deg, #64748b 0%, #475569 100%)',
-    stats: 'Multi-platform Sync'
-  },
-  {
-    id: 'mentor-feedback',
-    name: 'Mentor Feedback Assistant',
-    category: 'Content & Publishing',
-    categoryKey: 'writing',
-    badge: 'Coming Soon',
-    description: 'Generate structured assessment reports, student code review rubrics, and personalized mentorship guidance effortlessly.',
-    features: [
-      'Code Review Summaries',
-      'Rubric-Based Scoring',
-      'Constructive Action Points',
-      'Mentorship Log Sync'
-    ],
-    skills: ['Code Review', 'Rubrics', 'Action Plans', 'Mentorship'],
-    status: 'Coming Soon',
-    path: '#',
-    availableForRoles: ['mentor', 'admin'],
-    icon: Briefcase,
-    gradient: 'linear-gradient(135deg, #6366f1 0%, #4338ca 100%)',
-    stats: 'For Certified Mentors'
+    gradient: 'from-emerald-500 to-teal-600',
+    stats: '8k+ Articles Drafted'
   },
 
-  // 5. Learning & Study Assistants
+  // 5. Adaptive Learning & Study
   {
-    id: 'study-advisor',
-    name: 'Adaptive Study & Roadmap Advisor',
+    id: 'smart-study-companion',
+    name: 'VidyAI K-12 Smart Study Classroom',
     category: 'Learning & Study',
     categoryKey: 'study',
-    badge: 'Smart Learning',
-    description: 'Diagnose your current skills, identify knowledge gaps, and generate customized week-wise masterclass roadmaps with milestone tracking.',
+    badge: 'Flagship',
+    description: 'CBSE, ICSE & State Board interactive curriculum tutor with real-time Tavily search syllabus groundings, homework solver, and quizzes.',
     features: [
-      'Skill Gap Assessment',
-      'Week-by-Week Learning Paths',
-      'Interactive Topic Checklists',
-      'Curated Free/Paid Vetted Resources'
+      'Socratic Dialogue AI Tutor',
+      'Multimodal Homework Vision Solver',
+      'Interactive Canvas SmartBoard',
+      'Sarvam Multilingual Engine'
     ],
-    skills: ['Personalized Roadmap', 'Skill Mapping', 'Milestone Tracker', 'roadmap.sh Sync'],
+    skills: ['CBSE/ICSE', 'Vision OCR', 'SmartBoard', 'Sarvam AI'],
     status: 'Active',
-    path: '/roadmap/rag-for-beginners',
-    availableForRoles: ['all', 'student'],
+    path: '/aischool',
+    availableForRoles: ['all', 'student', 'mentor'],
     icon: GraduationCap,
-    gradient: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
-    stats: 'Week-Wise Mindmaps'
-  },
-  {
-    id: 'course-ai-tutor',
-    name: 'Interactive Course AI Tutor',
-    category: 'Learning & Study',
-    categoryKey: 'study',
-    badge: 'Live on Roadmaps',
-    description: 'A 24/7 AI tutor embedded inside course roadmaps to explain complex topics, test your knowledge with quizzes, and break down code.',
-    features: [
-      'Topic-Grounded Q&A',
-      'Interactive Knowledge Quizzes',
-      'Explain Like I am 5 (ELI5)',
-      'Tavily Web-Grounded Answers'
-    ],
-    skills: ['RAG Grounded', 'Quiz Generator', 'ELI5 Mode', 'Code Debugging'],
-    status: 'Active',
-    path: '/roadmap/rag-for-beginners',
-    availableForRoles: ['all', 'student'],
-    icon: Bot,
-    gradient: 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)',
-    stats: 'Embedded in Syllabus'
+    gradient: 'from-indigo-600 to-violet-700',
+    stats: '100% Board Aligned'
   }
 ];
 
@@ -240,12 +176,10 @@ const categoryTabs = [
 const AI_ToolsPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [selectedRole, setSelectedRole] = useState('all');
   const [activePreviewTool, setActivePreviewTool] = useState(null);
 
   const navigate = useNavigate();
-  const { user, token } = useAuth();
-  const userRole = user?.role || 'student';
+  const { token } = useAuth();
 
   // Filter tools
   const filteredTools = useMemo(() => {
@@ -261,15 +195,9 @@ const AI_ToolsPage = () => {
       const matchesCat =
         selectedCategory === 'all' || tool.categoryKey === selectedCategory;
 
-      // Role
-      const matchesRole =
-        selectedRole === 'all' ||
-        tool.availableForRoles.includes('all') ||
-        tool.availableForRoles.includes(selectedRole);
-
-      return matchesSearch && matchesCat && matchesRole;
+      return matchesSearch && matchesCat;
     });
-  }, [searchQuery, selectedCategory, selectedRole]);
+  }, [searchQuery, selectedCategory]);
 
   // Featured Active tools
   const featuredTools = useMemo(() => {
@@ -278,14 +206,12 @@ const AI_ToolsPage = () => {
 
   const handleLaunchTool = (tool) => {
     if (tool.status !== 'Active') {
-      toast(`${tool.name} is currently in closed testing. Check back soon!`, {
-        icon: '⏳'
-      });
+      toast(`${tool.name} is currently in closed testing. Check back soon!`);
       return;
     }
 
     if (!token && tool.path !== '/blogs/create') {
-      toast('Please sign in to access AI workspaces', { icon: '🔐' });
+      toast('Please sign in to access AI workspaces');
       navigate('/auth');
       return;
     }
@@ -300,124 +226,138 @@ const AI_ToolsPage = () => {
   };
 
   return (
-    <div className="ai-studio-container">
+    <div className="min-h-dvh bg-bg-page text-text-primary px-4 sm:px-6 lg:px-8 py-10 relative overflow-x-clip">
       {/* Ambient background lighting */}
-      <div className="ai-ambient-glow glow-blue"></div>
-      <div className="ai-ambient-glow glow-purple"></div>
+      <div className="absolute top-10 left-10 w-96 h-96 bg-brand-blue-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
+      <div className="absolute top-1/3 right-10 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
 
       {/* Hero Header Section */}
-      <header className="ai-studio-hero">
-        <div className="ai-hero-content">
-          <div className="ai-hero-badge">
-            <Sparkles size={14} className="text-amber-400" />
-            <span>eSkillVeda AI Studio • Career & Learning Intelligence</span>
+      <header className="max-w-4xl mx-auto text-center mb-12 sm:mb-16">
+        <div className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/25 text-amber-500 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-5">
+          <Sparkles size={14} className="text-amber-500" />
+          <span>eSkillVeda AI Studio • Career & Learning Intelligence</span>
+        </div>
+
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4 text-text-primary">
+          Intelligent AI Tools for Modern Tech Careers
+        </h1>
+        <p className="text-base sm:text-lg text-text-secondary max-w-3xl mx-auto mb-8 leading-relaxed">
+          Launch specialized AI workspaces built for tech professionals. Craft ATS-friendly resumes, produce automated 9:16 reels, prepare with simulated mock interviewers, and generate adaptive learning roadmaps.
+        </p>
+
+        {/* Quick Stats Banner */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
+          <div className="bg-bg-card border border-border-subtle rounded-xl p-4 text-center shadow-xs">
+            <span className="block text-2xl font-bold text-brand-blue-500">{aiToolsData.length}</span>
+            <span className="text-xs text-text-muted font-medium">AI Workspaces</span>
           </div>
-
-          <h1 className="ai-hero-title">
-            Intelligent AI Tools for Modern Tech Careers
-          </h1>
-          <p className="ai-hero-subtitle">
-            Launch specialized AI workspaces built for tech professionals. Craft ATS-friendly resumes, produce automated 9:16 reels, prepare with simulated mock interviewers, and generate adaptive learning roadmaps.
-          </p>
-
-          {/* Quick Stats Banner */}
-          <div className="ai-hero-stats-row">
-            <div className="ai-stat-card">
-              <span className="ai-stat-number">{aiToolsData.length}</span>
-              <span className="ai-stat-label">AI Workspaces</span>
-            </div>
-            <div className="ai-stat-card">
-              <span className="ai-stat-number">{aiToolsData.filter(t => t.status === 'Active').length}</span>
-              <span className="ai-stat-label">Active & Live</span>
-            </div>
-            <div className="ai-stat-card">
-              <span className="ai-stat-number">100%</span>
-              <span className="ai-stat-label">Cloud Integrated</span>
-            </div>
-            <div className="ai-stat-card">
-              <span className="ai-stat-number">Gemini 2.0</span>
-              <span className="ai-stat-label">AI Backbone</span>
-            </div>
+          <div className="bg-bg-card border border-border-subtle rounded-xl p-4 text-center shadow-xs">
+            <span className="block text-2xl font-bold text-brand-gold-500">{aiToolsData.filter(t => t.status === 'Active').length}</span>
+            <span className="text-xs text-text-muted font-medium">Active & Live</span>
+          </div>
+          <div className="bg-bg-card border border-border-subtle rounded-xl p-4 text-center shadow-xs">
+            <span className="block text-2xl font-bold text-emerald-500">100%</span>
+            <span className="text-xs text-text-muted font-medium">Cloud Integrated</span>
+          </div>
+          <div className="bg-bg-card border border-border-subtle rounded-xl p-4 text-center shadow-xs">
+            <span className="block text-2xl font-bold text-purple-500">Gemini 2.0</span>
+            <span className="text-xs text-text-muted font-medium">AI Backbone</span>
           </div>
         </div>
       </header>
 
       {/* Featured Quick-Launch Bar */}
-      <section className="ai-featured-section">
-        <div className="ai-section-header">
-          <div className="ai-section-header-title">
-            <Zap size={18} color="#fbb03b" />
-            <h2>Popular AI Workspaces</h2>
-          </div>
-          <span className="ai-section-header-subtitle">
-            Instant 1-click access to the most used creative workflows
-          </span>
+      <section className="max-w-7xl mx-auto mb-16">
+        <div className="flex items-center gap-2 mb-2">
+          <Zap size={20} className="text-amber-500" />
+          <h2 className="text-xl sm:text-2xl font-bold text-text-primary">Popular AI Workspaces</h2>
         </div>
+        <p className="text-sm text-text-secondary mb-6">
+          Instant 1-click access to the most used creative workflows
+        </p>
 
-        <div className="ai-featured-grid">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {featuredTools.map((tool) => {
             const Icon = tool.icon;
             return (
-              <div
+              <Card
                 key={tool.id}
-                className="ai-featured-card"
+                interactive
                 onClick={() => handleLaunchTool(tool)}
-                role="button"
-                tabIndex={0}
+                className="flex flex-col justify-between h-full group"
               >
-                <div className="ai-featured-card-top">
-                  <div className="ai-featured-icon" style={{ background: tool.gradient }}>
-                    <Icon size={22} color="#fff" />
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center bg-gradient-to-br ${tool.gradient} text-white shadow-md group-hover:scale-105 transition-transform`}>
+                      <Icon size={24} />
+                    </div>
+                    <Badge variant="accent" size="sm">{tool.badge}</Badge>
                   </div>
-                  <span className="ai-featured-badge">{tool.badge}</span>
-                </div>
 
-                <h3 className="ai-featured-title">{tool.name}</h3>
-                <p className="ai-featured-desc">{tool.description}</p>
+                  <h3 className="text-lg font-bold text-text-primary mb-2 group-hover:text-brand-blue-500 transition-colors">
+                    {tool.name}
+                  </h3>
+                  <p className="text-xs text-text-secondary line-clamp-3 leading-relaxed mb-4">
+                    {tool.description}
+                  </p>
+                </CardContent>
 
-                <div className="ai-featured-footer">
-                  <span className="ai-featured-meta">{tool.stats}</span>
-                  <button className="ai-featured-btn">
-                    Launch <ArrowRight size={14} />
-                  </button>
+                <div className="px-6 pb-6 pt-0 border-t border-border-subtle flex items-center justify-between">
+                  <span className="text-xs text-text-muted font-medium">{tool.stats}</span>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    rightIcon={<ArrowRight size={14} />}
+                    className="group-hover:translate-x-0.5 transition-transform whitespace-nowrap"
+                  >
+                    Launch
+                  </Button>
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>
       </section>
 
       {/* Filter & Search Control Hub */}
-      <section className="ai-controls-section">
+      <section className="max-w-7xl mx-auto mb-8 space-y-4">
         {/* Search Bar */}
-        <div className="ai-search-wrapper">
-          <Search size={18} className="ai-search-icon" />
+        <div className="relative max-w-xl mx-auto">
+          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted" />
           <input
             type="text"
-            placeholder="Search AI tools by name, capability (e.g. ATS, Voiceover, Mock Interview), or outcome..."
+            placeholder="Search AI tools by name, capability (e.g. ATS, Voiceover), or outcome..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="ai-search-input"
+            className="w-full pl-11 pr-16 py-3 rounded-xl bg-bg-card border border-border-subtle focus:border-brand-blue-500 focus:ring-2 focus:ring-brand-blue-500/20 text-text-primary text-sm placeholder:text-text-muted outline-hidden transition-all shadow-xs"
           />
           {searchQuery && (
-            <button className="ai-search-clear" onClick={() => setSearchQuery('')}>
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-text-muted hover:text-text-primary px-2 py-1 rounded-md"
+            >
               Clear
             </button>
           )}
         </div>
 
         {/* Category Pills Bar */}
-        <div className="ai-category-tabs">
+        <div className="flex items-center justify-center gap-2 flex-wrap py-2">
           {categoryTabs.map((tab) => {
             const Icon = tab.icon;
+            const isSelected = selectedCategory === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
-                className={`ai-category-pill ${selectedCategory === tab.id ? 'active' : ''}`}
                 onClick={() => setSelectedCategory(tab.id)}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-all ${
+                  isSelected
+                    ? 'bg-brand-blue-600 text-white shadow-md shadow-brand-blue-600/20'
+                    : 'bg-bg-card text-text-secondary border border-border-subtle hover:border-brand-blue-500/40 hover:text-text-primary'
+                }`}
               >
-                <Icon size={15} />
+                <Icon size={14} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -426,18 +366,18 @@ const AI_ToolsPage = () => {
       </section>
 
       {/* Main Tools Catalog Grid */}
-      <main className="ai-catalog-section">
-        <div className="ai-catalog-meta">
+      <main className="max-w-7xl mx-auto mb-16">
+        <div className="flex items-center justify-between mb-6 text-sm text-text-muted">
           <span>
-            Showing <strong>{filteredTools.length}</strong> AI workspaces
+            Showing <strong className="text-text-primary">{filteredTools.length}</strong> AI workspaces
           </span>
           {(selectedCategory !== 'all' || searchQuery) && (
             <button
-              className="ai-reset-btn"
               onClick={() => {
                 setSelectedCategory('all');
                 setSearchQuery('');
               }}
+              className="text-xs text-brand-blue-500 hover:underline"
             >
               Reset Filters
             </button>
@@ -445,200 +385,206 @@ const AI_ToolsPage = () => {
         </div>
 
         {filteredTools.length > 0 ? (
-          <div className="ai-tools-grid">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredTools.map((tool) => {
               const Icon = tool.icon;
               const isActive = tool.status === 'Active';
 
               return (
-                <div
+                <Card
                   key={tool.id}
-                  className={`ai-tool-card ${isActive ? 'active-tool' : 'locked-tool'}`}
-                  onClick={() => setActivePreviewTool(tool)}
-                  role="button"
-                  tabIndex={0}
+                  interactive
+                  className="flex flex-col justify-between h-full relative overflow-hidden"
                 >
-                  {/* Card Header */}
-                  <div className="ai-tool-header">
-                    <div className="ai-tool-icon-wrap" style={{ background: tool.gradient }}>
-                      <Icon size={24} color="#fff" />
-                    </div>
+                  {/* Glassmorphed Badge — absolute top-right */}
+                  <span
+                    className={cn(
+                      'absolute top-0 right-0 z-10 px-2.5 py-0.5 rounded-bl-lg text-[9px] font-bold uppercase tracking-wider select-none backdrop-blur-md border-b border-l shadow-sm',
+                      isActive
+                        ? 'text-white bg-emerald-600/85 border-emerald-400/30'
+                        : 'text-slate-300 bg-slate-700/80 border-white/20'
+                    )}
+                  >
+                    {isActive ? 'Active' : 'Coming Soon'}
+                  </span>
 
-                    <div className="ai-tool-header-info">
-                      <div className="ai-tool-category-badge">{tool.category}</div>
-                      <h3 className="ai-tool-name">{tool.name}</h3>
-                    </div>
-
-                    <div className={`ai-tool-status-pill ${isActive ? 'active' : 'coming-soon'}`}>
-                      {isActive ? '● Active' : '⏳ Coming Soon'}
-                    </div>
-                  </div>
-
-                  {/* Card Body */}
-                  <p className="ai-tool-description">{tool.description}</p>
-
-                  {/* Key Features Bullet Points */}
-                  <div className="ai-tool-features-list">
-                    {tool.features.slice(0, 3).map((feat, i) => (
-                      <div key={i} className="ai-tool-feature-item">
-                        <CheckCircle2 size={13} color="#22c55e" />
-                        <span>{feat}</span>
+                  <CardContent className="p-6">
+                    {/* Card Header */}
+                    <div className="flex items-start gap-4 mb-4 pr-16">
+                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center bg-gradient-to-br ${tool.gradient} text-white shrink-0 shadow-md`}>
+                        <Icon size={24} />
                       </div>
-                    ))}
-                  </div>
 
-                  {/* Skills/Tags */}
-                  <div className="ai-tool-tags-row">
-                    {tool.skills.map((skill, i) => (
-                      <span key={i} className="ai-tool-tag">
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[11px] font-semibold text-brand-blue-500 uppercase tracking-wider block mb-1">
+                          {tool.category}
+                        </span>
+                        <h3 className="text-base font-bold text-text-primary truncate">
+                          {tool.name}
+                        </h3>
+                      </div>
+                    </div>
+
+                    {/* Card Body */}
+                    <p className="text-xs text-text-secondary leading-relaxed mb-4 line-clamp-3">
+                      {tool.description}
+                    </p>
+
+                    {/* Key Features Bullet Points */}
+                    <div className="space-y-1.5 mb-4">
+                      {tool.features.slice(0, 3).map((feat, i) => (
+                        <div key={i} className="flex items-center gap-2 text-xs text-text-muted">
+                          <CheckCircle2 size={13} className="text-emerald-500 shrink-0" />
+                          <span className="truncate">{feat}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Skills/Tags */}
+                    <div className="flex flex-wrap gap-1.5">
+                      {tool.skills.map((skill, i) => (
+                        <span
+                          key={i}
+                          className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-bg-surface border border-border-subtle text-text-muted"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </CardContent>
 
                   {/* Card Action Footer */}
-                  <div className="ai-tool-footer" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      className={`ai-tool-launch-btn ${isActive ? 'primary' : 'disabled'}`}
+                  <CardFooter className="px-6 py-4 border-t border-border-subtle flex items-center justify-between gap-3">
+                    <Button
+                      variant={isActive ? 'primary' : 'secondary'}
+                      size="sm"
                       onClick={() => handleLaunchTool(tool)}
                       disabled={!isActive}
+                      className="flex-1 whitespace-nowrap"
+                      leftIcon={!isActive ? <Lock size={13} /> : undefined}
+                      rightIcon={isActive ? <ArrowRight size={14} /> : undefined}
                     >
-                      {isActive ? (
-                        <>
-                          <span>Open Workspace</span>
-                          <ArrowRight size={15} />
-                        </>
-                      ) : (
-                        <>
-                          <Lock size={14} />
-                          <span>Coming Soon</span>
-                        </>
-                      )}
-                    </button>
+                      {isActive ? 'Open Workspace' : 'Coming Soon'}
+                    </Button>
 
-                    <button
-                      type="button"
-                      className="ai-tool-details-btn"
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => setActivePreviewTool(tool)}
-                      title="View tool specs"
+                      className="whitespace-nowrap"
                     >
                       Inspect
-                    </button>
-                  </div>
-                </div>
+                    </Button>
+                  </CardFooter>
+                </Card>
               );
             })}
           </div>
         ) : (
-          <div className="ai-empty-state">
-            <Bot size={48} color="#fbb03b" />
-            <h3>No AI Tools Found</h3>
-            <p>We couldn't find any AI tools matching your search criteria.</p>
-            <button
-              className="ai-reset-btn active"
+          <div className="text-center py-16 bg-bg-card border border-border-subtle rounded-2xl p-8 max-w-lg mx-auto">
+            <Bot size={48} className="text-brand-gold-500 mx-auto mb-4" />
+            <h3 className="text-lg font-bold text-text-primary mb-2">No AI Tools Found</h3>
+            <p className="text-sm text-text-secondary mb-6">
+              We couldn't find any AI tools matching your search criteria.
+            </p>
+            <Button
+              variant="secondary"
               onClick={() => {
                 setSearchQuery('');
                 setSelectedCategory('all');
               }}
             >
               Clear All Filters
-            </button>
+            </Button>
           </div>
         )}
       </main>
 
       {/* Tool Detail Inspector Modal */}
-      <AnimatePresence>
+      <Modal
+        isOpen={!!activePreviewTool}
+        onClose={() => setActivePreviewTool(null)}
+        size="lg"
+      >
         {activePreviewTool && (
-          <div className="ai-modal-overlay" onClick={() => setActivePreviewTool(null)}>
-            <motion.div
-              className="ai-modal-card"
-              onClick={(e) => e.stopPropagation()}
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              transition={{ duration: 0.2 }}
-            >
-              <button
-                className="ai-modal-close"
-                onClick={() => setActivePreviewTool(null)}
-                aria-label="Close modal"
-              >
-                <X size={20} />
-              </button>
-
-              <div className="ai-modal-header">
-                <div
-                  className="ai-modal-icon"
-                  style={{ background: activePreviewTool.gradient }}
-                >
-                  {React.createElement(activePreviewTool.icon, { size: 28, color: '#fff' })}
+          <>
+            <ModalHeader>
+              <div className="flex items-center gap-3">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br ${activePreviewTool.gradient} text-white shadow-md`}>
+                  {React.createElement(activePreviewTool.icon, { size: 20 })}
                 </div>
                 <div>
-                  <span className="ai-modal-category">{activePreviewTool.category}</span>
-                  <h2 className="ai-modal-title">{activePreviewTool.name}</h2>
-                  <div className="ai-modal-status-row">
+                  <span className="text-xs text-brand-blue-500 font-semibold block">
+                    {activePreviewTool.category}
+                  </span>
+                  <ModalTitle>{activePreviewTool.name}</ModalTitle>
+                </div>
+              </div>
+            </ModalHeader>
+
+            <ModalBody className="space-y-6">
+              <div className="flex items-center gap-3">
+                <Badge variant={activePreviewTool.status === 'Active' ? 'success' : 'neutral'}>
+                  {activePreviewTool.status}
+                </Badge>
+                <span className="text-xs text-text-muted">
+                  Role Access: {activePreviewTool.availableForRoles.join(', ')}
+                </span>
+              </div>
+
+              <p className="text-sm text-text-secondary leading-relaxed">
+                {activePreviewTool.description}
+              </p>
+
+              <div>
+                <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider mb-3">
+                  Core Capabilities & Architecture
+                </h4>
+                <ul className="space-y-2">
+                  {activePreviewTool.features.map((feat, i) => (
+                    <li key={i} className="flex items-center gap-2 text-sm text-text-secondary">
+                      <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider mb-3">
+                  Associated Technology Stack
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {activePreviewTool.skills.map((s, i) => (
                     <span
-                      className={`ai-tool-status-pill ${
-                        activePreviewTool.status === 'Active' ? 'active' : 'coming-soon'
-                      }`}
+                      key={i}
+                      className="px-2.5 py-1 rounded-md text-xs font-medium bg-bg-surface border border-border-subtle text-text-secondary"
                     >
-                      {activePreviewTool.status}
+                      {s}
                     </span>
-                    <span className="ai-modal-roles">
-                      Role Access: {activePreviewTool.availableForRoles.join(', ')}
-                    </span>
-                  </div>
+                  ))}
                 </div>
               </div>
+            </ModalBody>
 
-              <div className="ai-modal-body">
-                <p className="ai-modal-desc">{activePreviewTool.description}</p>
-
-                <div className="ai-modal-section">
-                  <h4>Core Capabilities & Architecture</h4>
-                  <ul className="ai-modal-feature-list">
-                    {activePreviewTool.features.map((feat, i) => (
-                      <li key={i}>
-                        <CheckCircle2 size={16} color="#22c55e" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="ai-modal-section">
-                  <h4>Associated Technology Stack</h4>
-                  <div className="ai-modal-tags">
-                    {activePreviewTool.skills.map((s, i) => (
-                      <span key={i} className="ai-tool-tag">
-                        {s}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="ai-modal-footer">
-                <button
-                  type="button"
-                  className="ai-modal-launch-btn"
-                  onClick={() => {
-                    handleLaunchTool(activePreviewTool);
-                    setActivePreviewTool(null);
-                  }}
-                  disabled={activePreviewTool.status !== 'Active'}
-                >
-                  {activePreviewTool.status === 'Active'
-                    ? 'Launch Workspace Now'
-                    : 'Notify When Available'}
-                </button>
-              </div>
-            </motion.div>
-          </div>
+            <ModalFooter>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  handleLaunchTool(activePreviewTool);
+                  setActivePreviewTool(null);
+                }}
+                disabled={activePreviewTool.status !== 'Active'}
+                className="w-full"
+              >
+                {activePreviewTool.status === 'Active'
+                  ? 'Launch Workspace Now'
+                  : 'Notify When Available'}
+              </Button>
+            </ModalFooter>
+          </>
         )}
-      </AnimatePresence>
+      </Modal>
     </div>
   );
 };

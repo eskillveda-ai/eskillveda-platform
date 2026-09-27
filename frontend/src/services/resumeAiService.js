@@ -161,7 +161,7 @@ ${rawText}
     if (Array.isArray(parsed) && parsed.length > 0) {
       return { bullets: parsed, model: aiResult.model, source: aiResult.source };
     }
-  } catch (e) {
+  } catch {
     // fallback splitting by newline / bullets
     const lines = aiResult.text
       .split(/\n+/)
@@ -348,16 +348,16 @@ Respond ONLY with valid JSON.
     return {
       themeName: "Modern Vibrant Custom",
       category: "Creative",
-      primaryColor: "#4f46e5",
-      accentColor: "#06b6d4",
+      primaryColor: "#0c53a0",
+      accentColor: "#fcd00f",
       textColor: "#1e293b",
       backgroundColor: "#ffffff",
       customCss: `
-        .resume-container { border-top: 6px solid #4f46e5; }
-        .section-title { color: #4f46e5 !important; border-bottom: 2px solid #e0e7ff; }
+        .resume-container { border-top: 6px solid #0c53a0; }
+        .section-title { color: #0c53a0 !important; border-bottom: 2px solid #bfdcf5; }
         .job-title { color: #0f172a; font-weight: 700; }
-        .company { color: #4f46e5; }
-        .skill-tag { background: #e0e7ff; color: #4338ca; border-radius: 4px; padding: 2px 8px; }
+        .company { color: #0c53a0; }
+        .skill-tag { background: #eff6fc; color: #0a4484; border-radius: 4px; padding: 2px 8px; }
       `,
       aiModel: aiResult.model,
       baseTemplate

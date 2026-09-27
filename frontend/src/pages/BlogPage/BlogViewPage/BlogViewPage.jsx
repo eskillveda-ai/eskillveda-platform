@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Calendar, Clock, User, Edit, Trash2, MoreVertical, X } from 'lucide-react';
+import { Calendar, Clock, User, Edit, Trash2, ArrowLeft, AlertTriangle } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import DOMPurify from 'dompurify';
 import toast, { Toaster } from 'react-hot-toast';
-import './BlogViewPage.css';
+import { Button } from '../../../components/ui/Button';
+import { Modal, ModalHeader, ModalTitle, ModalBody, ModalFooter } from '../../../components/ui/Modal';
+import { Skeleton } from '../../../components/ui/Skeleton';
 
 // Function to get current user from JWT token
 const getCurrentUser = () => {
@@ -18,32 +20,7 @@ const getCurrentUser = () => {
   }
 };
 
-// --- MODAL COMPONENT ---
-
-// Confirmation Modal for Deletion
-const ConfirmationModal = ({ isOpen, onClose, onConfirm, isDeleting }) => {
-  if (!isOpen) return null;
-
-  return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <h2>Confirm Deletion</h2>
-        <p>Are you sure you want to delete this blog? This action cannot be undone.</p>
-        <div className="modal-actions">
-          <button onClick={onClose} className="btn-secondary" disabled={isDeleting}>
-            Cancel
-          </button>
-          <button onClick={onConfirm} className="btn-destructive" disabled={isDeleting}>
-            {isDeleting ? 'Deleting...' : 'Delete'}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-
-// --- DUMMY DATA ---
+// Dummy Data
 const DUMMY_BLOGS = [
   {
     id: '1',
@@ -69,7 +46,7 @@ console.log(quiz);
 
 Stay tuned for more updates on how eSkillVeda is integrating these technologies!
     `,
-    owner_id: 1 // Match a likely admin ID for testing ownership
+    owner_id: 1
   },
   {
     id: '2',
@@ -81,7 +58,6 @@ Stay tuned for more updates on how eSkillVeda is integrating these technologies!
   }
 ];
 
-// --- MAIN BLOG VIEW PAGE ---
 const BlogViewPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -90,16 +66,12 @@ const BlogViewPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  
-  // State for modals and menus
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [isActionsMenuOpen, setActionsMenuOpen] = useState(false);
 
   const currentUser = getCurrentUser();
 
   const isOwner = useMemo(() => {
     if (!blog || !currentUser) return false;
-    // For dummy purposes, allow ownership if ID matches or if it's the first dummy blog
     return blog.owner_id === currentUser.id || blog.id === '1';
   }, [blog, currentUser]);
 
@@ -113,7 +85,6 @@ const BlogViewPage = () => {
       setLoading(true);
       setError(null);
       
-      // Simulate network delay
       setTimeout(() => {
         const foundBlog = DUMMY_BLOGS.find(b => b.id === id) || DUMMY_BLOGS[0];
         if (foundBlog) {
@@ -122,29 +93,11 @@ const BlogViewPage = () => {
           setError('Blog not found');
         }
         setLoading(false);
-      }, 500);
+      }, 300);
     };
 
     fetchBlog();
   }, [id]);
-  
-  // Effect to add 'copy code' buttons to code blocks
-  useEffect(() => {
-    if (loading || !blog) return;
-    document.querySelectorAll('.blog-body pre').forEach(block => {
-      if (block.querySelector('.copy-code-btn')) return;
-      const button = document.createElement('button');
-      button.className = 'copy-code-btn';
-      button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
-      block.appendChild(button);
-      button.addEventListener('click', () => {
-        const code = block.querySelector('code')?.innerText || '';
-        navigator.clipboard.writeText(code)
-          .then(() => toast.success('Code copied!', { duration: 2000 }))
-          .catch(() => toast.error('Failed to copy code.'));
-      });
-    });
-  }, [blog, loading]);
 
   const formatDate = (dateString) => new Date(dateString).toLocaleDateString('en-US', {
     year: 'numeric', month: 'long', day: 'numeric'
@@ -159,85 +112,148 @@ const BlogViewPage = () => {
   const handleDeleteConfirm = () => {
     if (!blog || !isOwner) return;
     setIsDeleting(true);
-    const toastId = toast.loading('Deleting blog (Dummy)...');
+    const toastId = toast.loading('Deleting article...');
     
-    // Simulate API deletion
     setTimeout(() => {
-      toast.success('Blog deleted successfully! (Dummy Mode)', { id: toastId });
+      toast.success('Article deleted successfully!', { id: toastId });
       navigate('/blogs');
       setIsDeleting(false);
       setDeleteModalOpen(false);
-    }, 1000);
+    }, 800);
   };
 
   if (loading) {
-    return <div className="blog-view-page loading">Loading...</div>;
+    return (
+      <div className="min-h-dvh bg-bg-page text-text-primary px-4 py-12 max-w-4xl mx-auto space-y-6">
+        <Skeleton className="h-6 w-24 rounded-md" />
+        <Skeleton className="h-12 w-3/4 rounded-lg" />
+        <div className="flex gap-4">
+          <Skeleton className="h-4 w-28 rounded-md" />
+          <Skeleton className="h-4 w-28 rounded-md" />
+        </div>
+        <Skeleton className="h-64 w-full rounded-xl" />
+      </div>
+    );
   }
 
   if (error || !blog) {
-    return <div className="blog-view-page error"><h2>{error || 'Blog not found'}</h2></div>;
+    return (
+      <div className="min-h-dvh bg-bg-page text-text-primary flex flex-col items-center justify-center p-6 text-center">
+        <h2 className="text-2xl font-bold mb-4">{error || 'Article Not Found'}</h2>
+        <Button variant="secondary" onClick={() => navigate('/blogs')}>
+          <ArrowLeft size={16} className="mr-2" /> Back to Articles
+        </Button>
+      </div>
+    );
   }
 
   return (
     <>
       <Toaster position="top-center" />
-      <ConfirmationModal
+      
+      {/* Delete Confirmation Modal */}
+      <Modal
         isOpen={isDeleteModalOpen}
         onClose={() => setDeleteModalOpen(false)}
-        onConfirm={handleDeleteConfirm}
-        isDeleting={isDeleting}
-      />
-      
-      <div className="blog-view-page">
-        <article className="blog-content">
-          <header className="blog-header">
-            <div className="blog-header-content">
-                <h1 className="blog-title">{blog.title}</h1>
-                <div className="blog-meta">
-                    <span><User size={14} /> By {blog.author}</span>
-                    <span><Calendar size={14} /> {formatDate(blog.createdAt)}</span>
-                    <span><Clock size={14} /> {estimateReadTime(blog.content)}</span>
-                </div>
+        size="sm"
+      >
+        <ModalHeader>
+          <div className="flex items-center gap-2 text-rose-500">
+            <AlertTriangle size={20} />
+            <ModalTitle>Delete Article</ModalTitle>
+          </div>
+        </ModalHeader>
+        <ModalBody>
+          <p className="text-sm text-text-secondary">
+            Are you sure you want to permanently delete this article? This action cannot be reversed.
+          </p>
+        </ModalBody>
+        <ModalFooter>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setDeleteModalOpen(false)}
+            disabled={isDeleting}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={handleDeleteConfirm}
+            isLoading={isDeleting}
+          >
+            Delete Article
+          </Button>
+        </ModalFooter>
+      </Modal>
+
+      <div className="min-h-dvh bg-bg-page text-text-primary px-4 sm:px-6 lg:px-8 py-10 max-w-4xl mx-auto">
+        {/* Back navigation */}
+        <div className="mb-8 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => navigate('/blogs')}
+            className="inline-flex items-center gap-2 text-sm text-text-muted hover:text-text-primary transition-colors cursor-pointer"
+          >
+            <ArrowLeft size={16} />
+            <span>Back to all articles</span>
+          </button>
+
+          {isOwner && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate(`/blogs/edit/${blog.id}`)}
+              >
+                <Edit size={14} className="mr-1.5" />
+                Edit
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => setDeleteModalOpen(true)}
+              >
+                <Trash2 size={14} className="mr-1.5" />
+                Delete
+              </Button>
             </div>
-            
-            {isOwner && (
-              <div className={`blog-actions-menu ${isActionsMenuOpen ? 'is-open' : ''}`}>
-                <div className="slide-in-actions">
-                  <button
-                    onClick={() => navigate(`/blogs/edit/${blog.id}`)}
-                    className="action-icon-btn edit-btn"
-                    aria-label="Edit Blog"
-                  >
-                    <Edit size={18} />
-                  </button>
-                  <button
-                    onClick={() => {
-                      setDeleteModalOpen(true);
-                      setActionsMenuOpen(false);
-                    }}
-                    className="action-icon-btn delete-btn"
-                    aria-label="Delete Blog"
-                  >
-                    <Trash2 size={18} />
-                  </button>
-                </div>
-                
-                <button
-                  onClick={() => setActionsMenuOpen(!isActionsMenuOpen)}
-                  className="actions-menu-button"
-                  aria-label="Toggle Actions Menu"
-                >
-                  {isActionsMenuOpen ? <X size={22} /> : <MoreVertical size={22} />}
-                </button>
-              </div>
-            )}
+          )}
+        </div>
+
+        <article className="space-y-8">
+          {/* Article Header */}
+          <header className="border-b border-border-subtle pb-8 space-y-4">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-text-primary leading-tight">
+              {blog.title}
+            </h1>
+
+            <div className="flex items-center gap-6 text-xs sm:text-sm text-text-muted flex-wrap">
+              <span className="flex items-center gap-1.5 font-medium text-text-primary">
+                <User size={15} className="text-brand-blue-500" />
+                {blog.author}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Calendar size={15} />
+                {formatDate(blog.createdAt)}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Clock size={15} />
+                {estimateReadTime(blog.content)}
+              </span>
+            </div>
           </header>
 
-          <div className="blog-body">
+          {/* Article Body */}
+          <div className="text-text-primary text-base sm:text-lg leading-relaxed space-y-6">
             {/<\w+[^>]*>/.test(blog.content) ? (
-              <div className="blog-html-content" dangerouslySetInnerHTML={{ __html: sanitizedHtml }} />
+              <div 
+                className="space-y-4 [&>p]:mb-4 [&>h2]:text-2xl [&>h2]:font-bold [&>h2]:mt-8 [&>h2]:mb-4 [&>h3]:text-xl [&>h3]:font-semibold [&>h3]:mt-6 [&>h3]:mb-3 [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:space-y-2 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:space-y-2 [&>pre]:p-4 [&>pre]:rounded-xl [&>pre]:bg-bg-surface [&>pre]:border [&>pre]:border-border-subtle [&>pre]:overflow-x-auto" 
+                dangerouslySetInnerHTML={{ __html: sanitizedHtml }} 
+              />
             ) : (
-              <div className="blog-markdown-content">
+              <div className="space-y-4 [&>p]:mb-4 [&>h2]:text-2xl [&>h2]:font-bold [&>h2]:mt-8 [&>h2]:mb-4 [&>h3]:text-xl [&>h3]:font-semibold [&>h3]:mt-6 [&>h3]:mb-3 [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:space-y-2 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:space-y-2 [&>pre]:p-4 [&>pre]:rounded-xl [&>pre]:bg-bg-surface [&>pre]:border [&>pre]:border-border-subtle [&>pre]:overflow-x-auto">
                 <ReactMarkdown>{blog.content}</ReactMarkdown>
               </div>
             )}

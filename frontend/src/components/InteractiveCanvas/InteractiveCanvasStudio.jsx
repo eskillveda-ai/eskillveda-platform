@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Maximize2,
   Minimize2,
+  ExternalLink,
   Copy,
   Check,
   Sparkles,
@@ -38,7 +39,10 @@ import {
   Pause,
   Square,
   Mic,
-  Radio
+  Radio,
+  BarChart3,
+  FileText,
+  X
 } from 'lucide-react';
 import GeminiMarkdownRenderer from '../GeminiRenderer/GeminiMarkdownRenderer';
 import './InteractiveCanvasStudio.css';
@@ -99,34 +103,20 @@ function renderDynamicConceptSVG(title = '', subject = 'Science', chalkColor = '
     );
   }
 
-  // 2. Electricity / Circuits / Ohm's Law / Magnetism
-  if (/electric|circuit|current|voltage|resistance|ohm|resistor|battery/i.test(lower)) {
+  // 2. Electricity / Circuits / Ohm's Law / Resistance / Current / Voltage
+  if (/electric|circuit|ohm|current|voltage|resistor|battery|joule|magnetic|induction/i.test(lower)) {
     return (
       <svg viewBox="0 0 640 240" className="smartboard-svg-canvas" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <filter id="circuitGlow">
-            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
-            <feMerge>
-              <feMergeNode in="coloredBlur"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
-        </defs>
-        {/* Wire Loop */}
-        <rect x="70" y="40" width="500" height="150" fill="none" stroke={chalkColor} strokeWidth="3" rx="10" filter="url(#circuitGlow)" />
+        {/* Outer Loop Wire */}
+        <rect x="70" y="40" width="500" height="150" rx="8" fill="none" stroke="#64748b" strokeWidth="2.5" />
 
-        {/* Battery Source */}
-        <rect x="50" y="95" width="40" height="40" fill="#0f172a" />
-        <line x1="70" y1="90" x2="70" y2="105" stroke={chalkColor} strokeWidth="3" />
-        <line x1="60" y1="105" x2="80" y2="105" stroke="#fde047" strokeWidth="4" />
-        <line x1="64" y1="115" x2="76" y2="115" stroke="#cbd5e1" strokeWidth="2.5" />
-        <line x1="60" y1="125" x2="80" y2="125" stroke="#fde047" strokeWidth="4" />
-        <line x1="64" y1="135" x2="76" y2="135" stroke="#cbd5e1" strokeWidth="2.5" />
-        <line x1="70" y1="135" x2="70" y2="150" stroke={chalkColor} strokeWidth="3" />
-        <text x="25" y="118" fill="#fde047" fontSize="12" fontWeight="bold">V (Volt)</text>
+        {/* Battery / DC Voltage Source */}
+        <line x1="70" y1="100" x2="70" y2="130" stroke="#38bdf8" strokeWidth="5" />
+        <line x1="60" y1="108" x2="60" y2="122" stroke="#64748b" strokeWidth="3" />
+        <text x="30" y="118" fill="#38bdf8" fontSize="13" fontWeight="bold">+ V -</text>
+        <text x="30" y="138" fill="#94a3b8" fontSize="10">DC Supply</text>
 
-        {/* Resistor zig-zag */}
-        <rect x="260" y="30" width="120" height="20" fill="#0f172a" />
+        {/* Resistor Zig-Zag Pattern */}
         <polyline points="255,40 270,30 285,50 300,30 315,50 330,30 345,50 360,30 375,50 385,40" fill="none" stroke="#f43f5e" strokeWidth="3.5" />
         <text x="320" y="20" fill="#fda4af" fontSize="12" fontWeight="bold" textAnchor="middle">Resistor (R = V / I)</text>
 
@@ -141,7 +131,7 @@ function renderDynamicConceptSVG(title = '', subject = 'Science', chalkColor = '
 
         {/* Ohm's Law Formula Badge */}
         <rect x="230" y="110" width="180" height="60" rx="8" fill="rgba(15, 23, 42, 0.9)" stroke="rgba(255,255,255,0.2)" />
-        <text x="320" y="132" fill="#f8fafc" fontSize="12" fontWeight="bold" textAnchor="middle">⚡ Ohm's Formulation</text>
+        <text x="320" y="132" fill="#f8fafc" fontSize="12" fontWeight="bold" textAnchor="middle">Ohm's Formulation</text>
         <text x="320" y="155" fill="#38bdf8" fontSize="15" fontWeight="bold" textAnchor="middle">V = I · R</text>
       </svg>
     );
@@ -359,16 +349,16 @@ function parseLLMResponseToSmartboard(rawText = '', subject = 'Science', classLe
     { step: 3, title: 'Observed Phenomenon & SI Units', description: 'Measurable resulting values, motion, or equilibrium.', badge: 'Stage 3' }
   ];
 
-  // 5. Extract Callouts (> 💡, > ⚠️, > ⚡, > Analogy:)
+  // 5. Extract Callouts (> [!NOTE], > [!TIP], > [!WARNING], > Note:, > Analogy:)
   const callouts = [];
-  const calloutRegex = /^>\s*(💡|⚡|⚠️|🏆|Note:|Analogy:|Important:|Tip:)?\s*([\s\S]*?)(?=(?:\n[^\n>])|\n*$)/gm;
+  const calloutRegex = /^>\s*(\[!NOTE\]|\[!TIP\]|\[!WARNING\]|\[!CAUTION\]|\[!FORMULA\]|Note:|Analogy:|Important:|Tip:)?\s*([\s\S]*?)(?=(?:\n[^\n>])|\n*$)/gm;
   let cMatch;
   while ((cMatch = calloutRegex.exec(rawText)) !== null) {
-    const icon = cMatch[1] || '💡';
+    const tag = (cMatch[1] || '').toLowerCase();
     const text = cMatch[2].trim();
     if (text.length > 5) {
-      const type = icon.includes('⚠️') ? 'warning' : icon.includes('⚡') ? 'law' : icon.includes('🏆') ? 'exam' : 'analogy';
-      callouts.push({ icon, text, type });
+      const type = tag.includes('warn') || tag.includes('caut') ? 'warning' : tag.includes('form') || tag.includes('law') ? 'law' : tag.includes('exam') ? 'exam' : 'analogy';
+      callouts.push({ tag, text, type });
     }
   }
 
@@ -394,7 +384,7 @@ function synthesizeTeacherSlides(text = '', chapterTitle = '', subject = 'Scienc
       id: idx + 1,
       slideNumber: s.slideNumber || idx + 1,
       title: s.title || `Part ${idx + 1}: ${chapterTitle || subject}`,
-      badge: s.badge || (idx === 0 ? 'Concept Hook' : idx === 1 ? 'Visual Mechanism' : idx === 2 ? '⚡ Formulas & Laws' : idx === plannerSlides.length - 1 ? '🏆 Exam Pro-Tip' : `Sub-Topic ${idx}`),
+      badge: s.badge || (idx === 0 ? 'Concept Hook' : idx === 1 ? 'Visual Mechanism' : idx === 2 ? 'Formulas & Laws' : idx === plannerSlides.length - 1 ? 'Exam Pro-Tip' : `Sub-Topic ${idx}`),
       teacherNotes: s.teacherNotes || s.content || 'Core pedagogical concept explanation with mathematical formulation.',
       takeaway: s.takeaway || 'High-yield textbook takeaway for board exams.'
     }));
@@ -415,7 +405,7 @@ function synthesizeTeacherSlides(text = '', chapterTitle = '', subject = 'Scienc
       slideNumber: 1,
       title: `1. Hook & Introduction: ${topicName}`,
       badge: 'Concept Hook',
-      teacherNotes: `### 🎯 Why Does This Phenomenon Happen?\n\nWelcome to **${topicName}** in Class ${classLevel} ${subject}. In daily life and nature, every physical reaction, circuit, and motion follows strict conservation laws.\n\n- **Core Definition**: Fundamental principle governing how matter, energy, and variables behave in this domain.\n- **Intuitive Analogy**: Imagine pushing an empty cart vs a loaded cart; the amount of required effort changes according to exact physical laws!`,
+      teacherNotes: text ? `${text.slice(0, 450)}...\n\n- **Core Concept**: Governs behavior in Class ${classLevel} ${subject}.` : `### Why Does This Phenomenon Happen?\n\nWelcome to **${topicName}** in Class ${classLevel} ${subject}. In daily life and nature, every physical reaction, circuit, and motion follows strict conservation laws.\n\n- **Core Definition**: Fundamental principle governing how matter, energy, and variables behave in this domain.\n- **Intuitive Analogy**: Imagine pushing an empty cart vs a loaded cart; the amount of required effort changes according to exact physical laws!`,
       takeaway: `Core Syllabus Law: Always identify the initial state and governing system conditions.`
     },
     {
@@ -423,15 +413,15 @@ function synthesizeTeacherSlides(text = '', chapterTitle = '', subject = 'Scienc
       slideNumber: 2,
       title: '2. Visual Mechanism & Concept Flow',
       badge: 'Visual Mechanism',
-      teacherNotes: `### 🔬 Step-by-Step Mechanism\n\n\`\`\`diagram\n[Initial State / Cause] ──▶ [Transformation & Energy Flow] ──▶ [Observed Phenomenon]\n\`\`\`\n\n1. **Stage 1 (Cause)**: Applied external force, thermal energy, or concentration gradient.\n2. **Stage 2 (Interaction)**: Molecular collisions, field lines, or mathematical relationships take effect.\n3. **Stage 3 (Outcome)**: Equilibrium state, acceleration, or product formation with measurable values.`,
+      teacherNotes: `### Step-by-Step Mechanism\n\n\`\`\`diagram\n[Initial State / Cause] ──▶ [Transformation & Energy Flow] ──▶ [Observed Phenomenon]\n\`\`\`\n\n1. **Stage 1 (Cause)**: Applied external force, thermal energy, or concentration gradient.\n2. **Stage 2 (Interaction)**: Molecular collisions, field lines, or mathematical relationships take effect.\n3. **Stage 3 (Outcome)**: Equilibrium state, acceleration, or product formation with measurable values.`,
       takeaway: `Visual Takeaway: Trace cause and effect sequentially through the system flow.`
     },
     {
       id: 3,
       slideNumber: 3,
       title: '3. Mathematical Formulations & SI Units',
-      badge: '⚡ Formulas & Laws',
-      teacherNotes: `### 📐 Governing Equations & SI Units\n\n$$F = m \\cdot a \\quad \\text{or} \\quad \\text{Standard Governing Formulation}$$\n\n| Variable | Physical Meaning | Standard SI Unit |\n| :--- | :--- | :--- |\n| **$F$** | Net Force / Quantity | Newton ($\\text{N}$) |\n| **$m$** | Mass / Invariant | Kilogram ($\\text{kg}$) |\n| **$a$** | Rate of Change / Acceleration | $\\text{m/s}^2$ |\n\n> 💡 **Worked Numerical Tip**: Always list *Given* values first and convert to standard SI units before applying formulas.`,
+      badge: 'Formulas & Laws',
+      teacherNotes: `### Governing Equations & SI Units\n\n$$F = m \\cdot a \\quad \\text{or} \\quad \\text{Standard Governing Formulation}$$\n\n| Variable | Physical Meaning | Standard SI Unit |\n| :--- | :--- | :--- |\n| **$F$** | Net Force / Quantity | Newton ($\\text{N}$) |\n| **$m$** | Mass / Invariant | Kilogram ($\\text{kg}$) |\n| **$a$** | Rate of Change / Acceleration | $\\text{m/s}^2$ |\n\n> **Worked Numerical Tip**: Always list *Given* values first and convert to standard SI units before applying formulas.`,
       takeaway: `Standard SI Convention: Units must match (e.g. meters, seconds, Joules).`
     }
   ];
@@ -443,7 +433,7 @@ function synthesizeTeacherSlides(text = '', chapterTitle = '', subject = 'Scienc
       slideNumber: generatedSlides.length + 1,
       title: `${generatedSlides.length + 1}. Sub-Topic: ${t}`,
       badge: `Sub-Topic ${i + 1}`,
-      teacherNotes: `### 📌 In-Depth Concept: ${t}\n\nKey learning objectives and breakdown for **${t}** in ${classLevel}th grade curriculum:\n\n- **Principle**: Explores specific reactions, mathematical identities, and laboratory procedures.\n- **Application**: Crucial for numerical and reasoning questions in board exams.`,
+      teacherNotes: `### In-Depth Concept: ${t}\n\nKey learning objectives and breakdown for **${t}** in ${classLevel}th grade curriculum:\n\n- **Principle**: Explores specific reactions, mathematical identities, and laboratory procedures.\n- **Application**: Crucial for numerical and reasoning questions in board exams.`,
       takeaway: `Master the key definitions, diagrams, and formulas in ${t}.`
     });
   });
@@ -453,8 +443,8 @@ function synthesizeTeacherSlides(text = '', chapterTitle = '', subject = 'Scienc
     id: generatedSlides.length + 1,
     slideNumber: generatedSlides.length + 1,
     title: `${generatedSlides.length + 1}. Board Exam Strategy & Diagnostic Self-Check`,
-    badge: '🏆 Examiner Pro Tip',
-    teacherNotes: `### 🏆 High-Yield Board Exam Strategy\n\n- **Examiner Pro-Tip**: In CBSE/State Board exams, 1 mark is allocated for stating the governing law/formula, 1 mark for substitution, and 1 mark for the final boxed answer with SI units!\n- **⚠️ Common Student Pitfall**: Forgetting unit conversions (e.g. converting $\\text{cm}$ to $\\text{m}$ or $\\text{g}$ to $\\text{kg}$).\n\n### ❓ Diagnostic Self-Check Question\n*If the input magnitude doubles while resistance or mass remains constant, what happens to the output?*\n> **Answer**: It doubles proportionally according to the direct linear relationship!`,
+    badge: 'Examiner Pro Tip',
+    teacherNotes: `### High-Yield Board Exam Strategy\n\n- **Examiner Pro-Tip**: In CBSE/State Board exams, 1 mark is allocated for stating the governing law/formula, 1 mark for substitution, and 1 mark for the final boxed answer with SI units!\n- **Common Student Pitfall**: Forgetting unit conversions (e.g. converting $\\text{cm}$ to $\\text{m}$ or $\\text{g}$ to $\\text{kg}$).\n\n### Diagnostic Self-Check Question\n*If the input magnitude doubles while resistance or mass remains constant, what happens to the output?*\n> **Answer**: It doubles proportionally according to the direct linear relationship!`,
     takeaway: `Exam Winner Rule: State the law, show steps clearly, and box your final answer.`
   });
 
@@ -634,7 +624,7 @@ function buildSmartboardTeacherSpeech(smartboardData, subject, classLevel, board
   if (smartboardData.formulas && smartboardData.formulas.length > 0) {
     smartboardData.formulas.forEach((f) => {
       const fTitle = f.name || f.title || 'Key Formula';
-      const cleanEq = (f.latex || f.formula || '').replace(/[\$\\]/g, ' ').trim();
+      const cleanEq = (f.latex || f.formula || '').replace(/[$\\]/g, ' ').trim();
       const cleanDesc = (f.variables || f.description || '').replace(/[*#>`$]/g, '').trim();
       sentences.push({
         section: 'Formula & Equation',
@@ -714,7 +704,7 @@ function buildSlideTeacherSpeech(slide, slideIndex, totalSlides) {
 
   if (slide.formulas && slide.formulas.length > 0) {
     slide.formulas.forEach((f) => {
-      const cleanF = f.replace(/[\$\\]/g, ' ').replace(/[*#>`$]/g, '').trim();
+      const cleanF = f.replace(/[$\\]/g, ' ').replace(/[*#>`$]/g, '').trim();
       sentences.push({
         section: 'Formula',
         text: `Formula: ${cleanF}`
@@ -756,7 +746,9 @@ export default function InteractiveCanvasStudio({
   onSelectTopic = null,
   selectedTopic = null,
   isStudioMaximized = false,
-  onSwitchToChat = null
+  onSwitchToChat = null,
+  onOpenFullscreen = null,
+  isStandaloneFullscreen = false
 }) {
   const [activeTab, setActiveTab] = useState(initialMode); // 'smartboard' | 'slides' | 'pdf'
   const [slideIndex, setSlideIndex] = useState(0);
@@ -785,7 +777,7 @@ export default function InteractiveCanvasStudio({
     };
   }, [activeTab, slideIndex]);
 
-  const rawText = responseContent || `### 🎓 VidyAI Concept Blueprint\n\nAsk any question, formula derivation, or click **Visual Learning** to generate interactive smartboard visuals, teacher slide decks, and printable worksheets!`;
+  const rawText = responseContent || `### VidyAI Concept Blueprint\n\nAsk any question, formula derivation, or click **Visual Learning** to generate interactive smartboard visuals, teacher slide decks, and printable worksheets!`;
 
   // Extract Subtopics List
   const subtopicsList = useMemo(() => {
@@ -812,7 +804,7 @@ export default function InteractiveCanvasStudio({
   const smartboardData = useMemo(() => {
     let combinedFormulas = parsedDynamicData.formulas || [];
     if (plannerData?.smartboard?.formulas && plannerData.smartboard.formulas.length > 0) {
-      combinedFormulas = plannerData.smartboard.formulas.map((f, idx) => ({
+      combinedFormulas = plannerData.smartboard.formulas.map((f) => ({
         equation: f.equation || (f.latex ? `$$${f.latex}$$` : f.formula ? `$$${f.formula}$$` : '$$F = m \\cdot a$$'),
         raw: f.latex || f.formula || f.equation || '',
         variables: f.variables || f.description || f.name || 'Governing syllabus formulation'
@@ -887,6 +879,7 @@ export default function InteractiveCanvasStudio({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, slideIndex, slides.length]);
 
   const handleCopyNote = (textToCopy = rawText) => {
@@ -1057,8 +1050,8 @@ export default function InteractiveCanvasStudio({
               className="studio-pill-btn chat-return-btn"
               title="Return to Socratic Chat / Tutor View"
             >
-              <MessageSquare size={13} />
-              <span>💬 Socratic Chat</span>
+              <MessageSquare size={13} className="shrink-0" />
+              <span>Socratic Chat</span>
             </button>
           )}
 
@@ -1067,8 +1060,8 @@ export default function InteractiveCanvasStudio({
             onClick={() => setActiveTab('smartboard')}
             className={`studio-pill-btn ${activeTab === 'smartboard' ? 'active' : ''}`}
           >
-            <Tv size={14} />
-            <span>🎨 SmartBoard Slate</span>
+            <Tv size={14} className="shrink-0" />
+            <span>SmartBoard Slate</span>
           </button>
 
           <button
@@ -1076,7 +1069,7 @@ export default function InteractiveCanvasStudio({
             onClick={() => setActiveTab('slides')}
             className={`studio-pill-btn ${activeTab === 'slides' ? 'active' : ''}`}
           >
-            <Presentation size={14} />
+            <Presentation size={14} className="shrink-0" />
             <span>Smart Slides ({slides.length})</span>
           </button>
 
@@ -1085,7 +1078,7 @@ export default function InteractiveCanvasStudio({
             onClick={() => setActiveTab('pdf')}
             className={`studio-pill-btn ${activeTab === 'pdf' ? 'active' : ''}`}
           >
-            <FileDown size={14} />
+            <FileDown size={14} className="shrink-0" />
             <span>PDF Study Module</span>
           </button>
 
@@ -1104,9 +1097,9 @@ export default function InteractiveCanvasStudio({
                 <span className="sound-bar" />
               </div>
             ) : (
-              <Mic size={13} />
+              <Mic size={13} className="shrink-0" />
             )}
-            <span>{isVoicePlaying ? 'Explaining...' : isVoicePaused ? 'Resume Voice' : '🎙️ AI Voice Teacher'}</span>
+            <span>{isVoicePlaying ? 'Explaining...' : isVoicePaused ? 'Resume Voice' : 'AI Voice Teacher'}</span>
           </button>
         </div>
 
@@ -1162,12 +1155,37 @@ export default function InteractiveCanvasStudio({
 
           <button
             type="button"
-            onClick={() => setIsFullscreen(!isFullscreen)}
+            onClick={() => {
+              if (onOpenFullscreen && !isStandaloneFullscreen) {
+                onOpenFullscreen(responseContent, activeTab);
+              } else {
+                setIsFullscreen(!isFullscreen);
+              }
+            }}
             className="studio-icon-btn"
-            title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Canvas'}
+            title={
+              isStandaloneFullscreen
+                ? (isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Canvas')
+                : 'Open Board Screen Full in New Tab'
+            }
           >
-            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            {isStandaloneFullscreen && isFullscreen ? (
+              <Minimize2 size={14} />
+            ) : (
+              <Maximize2 size={14} />
+            )}
           </button>
+
+          {!isStandaloneFullscreen && onOpenFullscreen && (
+            <button
+              type="button"
+              onClick={() => onOpenFullscreen(responseContent, activeTab)}
+              className="studio-icon-btn"
+              title="Open in New Tab"
+            >
+              <ExternalLink size={14} />
+            </button>
+          )}
 
           {onClose && (
             <button
@@ -1177,7 +1195,7 @@ export default function InteractiveCanvasStudio({
               title="Close Canvas Studio"
               style={{ color: '#ef4444' }}
             >
-              ✕
+              <X size={15} />
             </button>
           )}
         </div>
@@ -1186,10 +1204,10 @@ export default function InteractiveCanvasStudio({
       {/* Sub-Topic Quick Explorer Strip */}
       {subtopicsList && subtopicsList.length > 0 && (
         <div className="studio-subtopic-strip">
-          <span className="subtopic-strip-label">
-            <BookOpen size={11} style={{ color: '#38bdf8' }} />
+          <div className="subtopic-strip-label">
+            <BookOpen size={12} className="shrink-0" />
             <span>Chapter Sub-Topics:</span>
-          </span>
+          </div>
           <div className="subtopic-chips-scroll">
             {subtopicsList.map((top, tIdx) => (
               <button
@@ -1244,8 +1262,8 @@ export default function InteractiveCanvasStudio({
                   className={`smartboard-subnav-btn ${activeBoardSubTab === 'studio' ? 'active' : ''}`}
                   title="Full Dynamic Studio with Visuals, Nodes & Math"
                 >
-                  <Workflow size={12} />
-                  <span>🎨 Visual Studio</span>
+                  <Workflow size={12} className="shrink-0" />
+                  <span>Visual Studio</span>
                 </button>
 
                 <button
@@ -1254,8 +1272,8 @@ export default function InteractiveCanvasStudio({
                   className={`smartboard-subnav-btn ${activeBoardSubTab === 'formulas' ? 'active' : ''}`}
                   title="Mathematical Formulas & Laws Shelf"
                 >
-                  <Zap size={12} />
-                  <span>⚡ Formulas ({smartboardData.formulas?.length || 0})</span>
+                  <Zap size={12} className="shrink-0" />
+                  <span>Formulas ({smartboardData.formulas?.length || 0})</span>
                 </button>
 
                 <button
@@ -1264,8 +1282,8 @@ export default function InteractiveCanvasStudio({
                   className={`smartboard-subnav-btn ${activeBoardSubTab === 'chalk' ? 'active' : ''}`}
                   title="Full Structured Chalk Notes"
                 >
-                  <PenTool size={12} />
-                  <span>📋 Chalk Notes</span>
+                  <PenTool size={12} className="shrink-0" />
+                  <span>Chalk Notes</span>
                 </button>
 
                 {/* AI Voice Teacher Trigger in SmartBoard Shelf */}
@@ -1274,13 +1292,13 @@ export default function InteractiveCanvasStudio({
                   onClick={handleToggleVoiceNarration}
                   className={`smartboard-subnav-btn ${isVoicePlaying ? 'active' : ''}`}
                   style={{
-                    background: isVoicePlaying ? 'linear-gradient(135deg, #0284c7, #2563eb)' : undefined,
+                    background: isVoicePlaying ? 'linear-gradient(135deg, #0284c7, #0c53a0)' : undefined,
                     color: isVoicePlaying ? '#ffffff' : undefined
                   }}
                   title="AI Voice Teacher reads out and explains the smartboard step by step"
                 >
-                  <Mic size={12} />
-                  <span>{isVoicePlaying ? '🔊 Explaining SmartBoard...' : '🎙️ AI Voice Teacher'}</span>
+                  <Mic size={12} className="shrink-0" />
+                  <span>{isVoicePlaying ? 'Explaining SmartBoard...' : 'AI Voice Teacher'}</span>
                 </button>
               </div>
 
@@ -1380,8 +1398,9 @@ export default function InteractiveCanvasStudio({
                   {/* Dynamic ASCII / Blueprint Code Block (if present in LLM response) */}
                   {smartboardData.diagramBlocks && smartboardData.diagramBlocks.length > 0 && (
                     <div className="smartboard-ascii-box">
-                      <div style={{ fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', color: '#38bdf8', marginBottom: '0.35rem' }}>
-                        📊 Concept Flow Blueprint:
+                      <div style={{ fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', color: '#38bdf8', marginBottom: '0.35rem' }} className="inline-flex items-center gap-1.5">
+                        <BarChart3 size={13} className="shrink-0 text-cyan-400" />
+                        <span>Concept Flow Blueprint:</span>
                       </div>
                       {smartboardData.diagramBlocks[0]}
                     </div>
@@ -1443,7 +1462,7 @@ export default function InteractiveCanvasStudio({
                           <Lightbulb size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
                           <div>
                             <strong style={{ display: 'block', fontSize: '0.78rem', textTransform: 'uppercase', marginBottom: '2px' }}>
-                              {c.type === 'analogy' ? '💡 Visual Analogy' : c.type === 'warning' ? '⚠️ Common Exam Mistake' : c.type === 'exam' ? '🏆 Examiner Pro-Tip' : '⚡ Core Scientific Law'}
+                              {c.type === 'analogy' ? 'Visual Analogy' : c.type === 'warning' ? 'Common Exam Mistake' : c.type === 'exam' ? 'Examiner Pro-Tip' : 'Core Scientific Law'}
                             </strong>
                             <span style={{ fontSize: '0.82rem', lineHeight: 1.45 }}>{c.text}</span>
                           </div>
@@ -1454,8 +1473,9 @@ export default function InteractiveCanvasStudio({
 
                   {/* Dynamic Formatted Markdown Body Section */}
                   <div className="smartboard-content-area" style={{ '--chalk-active': chalkColor, marginTop: '0.5rem' }}>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', color: '#94a3b8', letterSpacing: '0.5px', marginBottom: '0.45rem' }}>
-                      📋 Detailed Teacher Notes & KaTeX Formulations:
+                    <div style={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', color: '#94a3b8', letterSpacing: '0.5px', marginBottom: '0.45rem' }} className="inline-flex items-center gap-1.5">
+                      <FileText size={13} className="shrink-0 text-amber-400" />
+                      <span>Detailed Teacher Notes & KaTeX Formulations:</span>
                     </div>
                     <GeminiMarkdownRenderer text={smartboardData.chalkNotes || rawText} />
                   </div>
@@ -1503,7 +1523,7 @@ export default function InteractiveCanvasStudio({
                 <div className="chalk-stick" style={{ background: '#ffffff' }} />
                 <div className="board-duster" />
                 <span className="smartboard-instruction">
-                  💡 Move cursor to aim the laser pointer • Click 🎙️ AI Voice Teacher to listen and learn.
+                  Move cursor to aim the laser pointer • Click AI Voice Teacher to listen and learn.
                 </span>
               </div>
             </div>
@@ -1677,7 +1697,7 @@ export default function InteractiveCanvasStudio({
 
                 <div className="voice-meta-text">
                   <div className="voice-section-tag">
-                    <span>🎓 AI Voice Teacher</span>
+                    <span>AI Voice Teacher</span>
                     <span>•</span>
                     <span>{currentSentenceItem?.section || 'Lesson Walkthrough'}</span>
                     {narrationScript.length > 0 && (
