@@ -101,13 +101,22 @@ const StudentAITools = () => {
             </p>
           </div>
 
-          <button 
-            onClick={() => navigate('/resume-homepage')}
-            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.7rem 1.15rem', background: 'linear-gradient(135deg, #0c53a0, #0a4484)', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '700', fontSize: '0.88rem', cursor: 'pointer' }}
-          >
-            <span>Launch Resume Studio</span>
-            <ArrowRight size={16} />
-          </button>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <button 
+              onClick={() => navigate('/resume-builder', { state: { openAgentWorkflow: true } })}
+              style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', padding: '0.7rem 1rem', background: 'linear-gradient(135deg, #0c53a0, #0a4484)', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '700', fontSize: '0.85rem', cursor: 'pointer' }}
+            >
+              <Sparkles size={15} />
+              <span>AI Agent Builder</span>
+            </button>
+            <button 
+              onClick={() => navigate('/resume-homepage')}
+              style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', padding: '0.7rem 1rem', background: 'var(--color-bg-canvas)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border-subtle)', borderRadius: '8px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer' }}
+            >
+              <FileText size={15} />
+              <span>Resume Docs</span>
+            </button>
+          </div>
         </div>
 
         {/* 2. Research Assistant */}

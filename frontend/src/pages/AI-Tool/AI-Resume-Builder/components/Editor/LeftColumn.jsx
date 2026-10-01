@@ -1,5 +1,6 @@
 import React from 'react';
-import { LucideCheckCircle, LucideDownload, LucideTrash2, LucideEye, LucideEdit, LucideRotateCcw, Sparkles, Bot } from "lucide-react";
+import { useNavigate } from 'react-router-dom';
+import { LucideCheckCircle, LucideDownload, LucideTrash2, LucideEye, LucideEdit, LucideRotateCcw, Sparkles, Bot, LucideFileText } from "lucide-react";
 import CustomDropdown from './CustomDropdown'; // Import the custom component
 
 const LeftColumn = ({
@@ -17,6 +18,8 @@ const LeftColumn = ({
   onTogglePreview,
   onOpenAIStudio
 }) => {
+  const navigate = useNavigate();
+
   // Convert the simple array of template strings into the object format the dropdown expects
   const templateOptions = templates.map(t => ({
     value: t,
@@ -28,11 +31,19 @@ const LeftColumn = ({
       <div className="resume-builder-header">
         <h1 className="resume-builder-title">Resume Builder</h1>
         <p className="resume-builder-subtitle">
-          Build and customize your resume with Gemini 3.6 AI.
+          Build and customize your resume with Gemini AI.
         </p>
       </div>
 
       <div className="top-action-buttons">
+        <button 
+          onClick={() => navigate('/resume-homepage')} 
+          className="top-action-btn" 
+          title="Resume Docs & Management" 
+          disabled={isDownloading}
+        >
+          <LucideFileText size={18} />
+        </button>
         <button 
           onClick={onDownloadPdf} 
           className="top-action-btn" 

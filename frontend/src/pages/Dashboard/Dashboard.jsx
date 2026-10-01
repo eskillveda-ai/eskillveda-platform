@@ -29,6 +29,7 @@ import MentorCourseCreator from './components/MentorCourseCreator';
 import MentorStudentsProgress from './components/MentorStudentsProgress';
 import './Dashboard.css';
 import toast from 'react-hot-toast';
+import { fetchResumes, deleteResumeById } from '../../services/resumeAPI';
 
 const Dashboard = () => {
   const { user, logout, loginAsDemo } = useAuth();
@@ -43,6 +44,29 @@ const Dashboard = () => {
 
   // Enrolled courses state
   const [enrolledCourses, setEnrolledCourses] = useState([]);
+
+  // Resume Docs state
+  const [resumeDocs, setResumeDocs] = useState([]);
+  const [loadingResumes, setLoadingResumes] = useState(false);
+
+  // Fetch real resume docs
+  const loadResumeDocs = async () => {
+    setLoadingResumes(true);
+    try {
+      const data = await fetchResumes();
+      if (data && Array.isArray(data.resumes)) {
+        setResumeDocs(data.resumes);
+      }
+    } catch (e) {
+      console.warn("Could not load resumes in dashboard:", e);
+    } finally {
+      setLoadingResumes(false);
+    }
+  };
+
+  useEffect(() => {
+    loadResumeDocs();
+  }, [activeTab]);
 
   useEffect(() => {
     if (user?.role) {
@@ -160,6 +184,12 @@ const Dashboard = () => {
               <User size={18} /> LinkedIn-Style Profile & Resume
             </button>
             <button
+              onClick={() => setActiveTab('resumeDocs')}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.5rem', background: 'none', border: 'none', borderBottom: activeTab === 'resumeDocs' ? '3px solid #0c53a0' : '3px solid transparent', color: activeTab === 'resumeDocs' ? '#0c53a0' : 'var(--color-text-muted)', fontWeight: activeTab === 'resumeDocs' ? '800' : '600', fontSize: '0.95rem', cursor: 'pointer', whiteSpace: 'nowrap' }}
+            >
+              <FileText size={18} /> Resume Docs ({resumeDocs.length})
+            </button>
+            <button
               onClick={() => setActiveTab('tools')}
               style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.5rem', background: 'none', border: 'none', borderBottom: activeTab === 'tools' ? '3px solid #0c53a0' : '3px solid transparent', color: activeTab === 'tools' ? '#0c53a0' : 'var(--color-text-muted)', fontWeight: activeTab === 'tools' ? '800' : '600', fontSize: '0.95rem', cursor: 'pointer', whiteSpace: 'nowrap' }}
             >
@@ -251,6 +281,145 @@ const Dashboard = () => {
                 </button>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* RESUME DOCS SECTION */}
+        {role === 'student' && activeTab === 'resumeDocs' && (
+          <div style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '16px', padding: '2rem', boxShadow: 'var(--shadow-sm)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+              <div>
+                <h3 className="inline-flex items-center gap-2" style={{ fontSize: '1.3rem', fontWeight: '800', color: 'var(--color-text-primary)', margin: 0 }}>
+                  <FileText size={20} className="text-[#0c53a0] shrink-0" />
+                  <span>Resume Docs & Saved Versions</span>
+                </h3>
+                <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', margin: '0.3rem 0 0 0' }}>
+                  Real ATS-optimized resumes created and updated with the AI Resume Builder Agent.
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <button
+                  onClick={() => navigate('/resume-builder', { state: { openAgentWorkflow: true } })}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', padding: '0.65rem 1.25rem', background: 'linear-gradient(135deg, #0c53a0, #0a4484)', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '700', fontSize: '0.88rem', cursor: 'pointer', boxShadow: '0 4px 12px rgba(12, 83, 160, 0.25)' }}
+                >
+                  <Sparkles size={16} />
+                  <span>Create with AI Agent</span>
+                </button>
+                <button
+                  onClick={() => navigate('/resume-homepage')}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', padding: '0.65rem 1rem', background: 'var(--color-bg-canvas)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border-subtle)', borderRadius: '8px', fontWeight: '600', fontSize: '0.88rem', cursor: 'pointer' }}
+                >
+                  <ExternalLink size={16} />
+                  <span>Resume Studio</span>
+                </button>
+              </div>
+            </div>
+
+            {loadingResumes ? (
+              <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--color-text-muted)' }}>
+                <div style={{ width: '32px', height: '32px', border: '3px solid #0c53a0', borderTopColor: 'transparent', borderRadius: '50%', margin: '0 auto 1rem', animation: 'spin 1s linear infinite' }}></div>
+                <p>Loading real resume documents...</p>
+              </div>
+            ) : resumeDocs.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '3.5rem 1.5rem', background: 'var(--color-bg-canvas)', borderRadius: '12px', border: '1px dashed var(--color-border-subtle)' }}>
+                <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'rgba(12, 83, 160, 0.1)', color: '#0c53a0', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
+                  <FileText size={28} />
+                </div>
+                <h4 style={{ color: 'var(--color-text-primary)', fontSize: '1.15rem', fontWeight: '700', marginBottom: '0.4rem' }}>
+                  No Resumes in Docs Yet
+                </h4>
+                <p style={{ color: 'var(--color-text-muted)', fontSize: '0.88rem', maxWidth: '460px', margin: '0 auto 1.5rem', lineHeight: '1.5' }}>
+                  Create your first ATS-friendly resume from scratch using our AI Resume Builder Agent. Enter your education, contact, and job history with AI bullet enhancement!
+                </p>
+                <button
+                  onClick={() => navigate('/resume-builder', { state: { openAgentWorkflow: true } })}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.5rem', background: 'linear-gradient(135deg, #0c53a0, #0a4484)', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '700', fontSize: '0.9rem', cursor: 'pointer' }}
+                >
+                  <Sparkles size={16} />
+                  <span>Create Resume from Scratch</span>
+                </button>
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
+                {resumeDocs.map((res) => {
+                  const content = res.content || {};
+                  const name = content.personal_info?.full_name || 'My Resume';
+                  const roleTitle = content.targetRole || 'Software Professional';
+                  const tpl = content.templateName || 'Harvard ATS Classic';
+                  const ats = content.atsScore || 88;
+                  const skills = content.skills || [];
+                  const modified = res.updated_at ? new Date(res.updated_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'Recently';
+
+                  return (
+                    <div
+                      key={res._id}
+                      style={{ background: 'var(--color-bg-canvas)', border: '1px solid var(--color-border-subtle)', borderRadius: '14px', padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.85rem', transition: 'all 0.2s', position: 'relative' }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <div>
+                          <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#0c53a0', background: 'rgba(12, 83, 160, 0.1)', padding: '0.2rem 0.6rem', borderRadius: '6px' }}>
+                            {roleTitle}
+                          </span>
+                          <h4 style={{ color: 'var(--color-text-primary)', fontSize: '1.1rem', fontWeight: '800', margin: '0.45rem 0 0.15rem' }}>
+                            {name}
+                          </h4>
+                          <p style={{ color: 'var(--color-text-muted)', fontSize: '0.78rem', margin: 0 }}>
+                            Template: <strong>{tpl.replace('.html.j2', '')}</strong> • Updated {modified}
+                          </p>
+                        </div>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', padding: '0.25rem 0.6rem', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: '800', background: 'rgba(16, 185, 129, 0.15)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+                          <CheckCircle2 size={12} /> ATS {ats}%
+                        </span>
+                      </div>
+
+                      {skills.length > 0 && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                          {skills.slice(0, 5).map((sk, i) => (
+                            <span key={i} style={{ fontSize: '0.72rem', padding: '0.15rem 0.5rem', background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '4px', color: 'var(--color-text-secondary)' }}>
+                              {sk}
+                            </span>
+                          ))}
+                          {skills.length > 5 && (
+                            <span style={{ fontSize: '0.72rem', padding: '0.15rem 0.4rem', color: 'var(--color-text-muted)' }}>
+                              +{skills.length - 5} more
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      <div style={{ display: 'flex', gap: '0.5rem', marginTop: 'auto', paddingTop: '0.5rem', borderTop: '1px solid var(--color-border-subtle)' }}>
+                        <button
+                          onClick={() => navigate(`/resume-builder?resume_id=${res._id}`)}
+                          style={{ flex: 1, padding: '0.55rem', background: '#0c53a0', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: '700', fontSize: '0.82rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem' }}
+                        >
+                          <Play size={13} fill="#fff" /> Open in Studio
+                        </button>
+                        <button
+                          onClick={() => navigate(`/resume-builder?resume_id=${res._id}`, { state: { openAgentWorkflow: true } })}
+                          style={{ padding: '0.55rem 0.75rem', background: 'rgba(12, 83, 160, 0.1)', color: '#0c53a0', border: '1px solid rgba(12, 83, 160, 0.3)', borderRadius: '6px', fontWeight: '700', fontSize: '0.82rem', cursor: 'pointer' }}
+                          title="Open in AI Agent Workflow to update template or content"
+                        >
+                          <Sparkles size={14} />
+                        </button>
+                        <button
+                          onClick={async () => {
+                            if (window.confirm('Are you sure you want to delete this resume?')) {
+                              await deleteResumeById(res._id);
+                              toast.success('Resume deleted.');
+                              loadResumeDocs();
+                            }
+                          }}
+                          style={{ padding: '0.55rem 0.65rem', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.25)', borderRadius: '6px', cursor: 'pointer' }}
+                          title="Delete resume"
+                        >
+                          <LogOut size={14} style={{ transform: 'rotate(180deg)' }} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
