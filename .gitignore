@@ -33,4 +33,7 @@ __pycache__/
 *$py.class
 venv/
 .venv/
-env/
+env/
+
+# Nested clone
+eSkillVeda/
