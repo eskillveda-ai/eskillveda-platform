@@ -79,6 +79,10 @@ const ResumeBuilder = () => {
             resetResume();
             setResumeId(null);
         }
+
+        if (location.state?.openAgentWorkflow) {
+            setIsAiStudioOpen(true);
+        }
     }, [location, setResumeData, navigate, resetResume]);
 
     useEffect(() => {
@@ -318,6 +322,8 @@ const ResumeBuilder = () => {
                 resumeData={resumeData}
                 setResumeData={setResumeData}
                 currentTemplate={template}
+                resumeId={resumeId}
+                setResumeId={setResumeId}
                 onSelectTemplate={(newTpl) => {
                     setTemplate(newTpl);
                     setShowPreview(true); // switch to live preview so user immediately sees their chosen template

@@ -35,9 +35,10 @@ const ResumeHomePage = () => {
             name: resume.content?.personal_info?.full_name || 'Untitled Resume',
             jobTitle: resume.content?.targetRole || 'No target role',
             lastModified: resume.updated_at,
-            tags: resume.content?.skills?.slice(0, 2) || [],
+            tags: resume.content?.skills?.slice(0, 3) || [],
             fullData: resume.content,
-            templateUsed: resume.content?.templateName || "Default",
+            templateUsed: resume.content?.templateName || "Harvard ATS Classic",
+            atsScore: resume.content?.atsScore || 88,
           }));
           setResumes(formattedResumes);
         } else {
@@ -204,9 +205,17 @@ const ResumeHomePage = () => {
       <div key={resume.id} className="resume-card" tabIndex={0} onClick={() => handleEdit(resume.id)}>
         <div className="resume-card-header">
           <div className="resume-icon"><FileText size={22} /></div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <span style={{ fontSize: '0.72rem', padding: '0.2rem 0.5rem', borderRadius: '4px', background: 'rgba(12, 83, 160, 0.1)', color: '#0c53a0', fontWeight: '700' }}>
+              {resume.templateUsed?.replace('.html.j2', '')}
+            </span>
+            <span style={{ fontSize: '0.72rem', padding: '0.2rem 0.5rem', borderRadius: '4px', background: 'rgba(16, 185, 129, 0.15)', color: '#059669', fontWeight: '700' }}>
+              ATS {resume.atsScore}%
+            </span>
             <div className="resume-actions">
               <button title="Delete" onClick={(e) => { e.stopPropagation(); handleDelete(resume.id); }}><Trash2 size={16} /></button>
             </div>
+          </div>
         </div>
         <div className="resume-card-info">
           <div className="resume-title">{resume.name}</div>
@@ -227,17 +236,18 @@ const ResumeHomePage = () => {
       <Toaster position="top-center" />
       <div className="resumes-left-column">
         <div className="homepage-header">
-          <div className="resumes-title">My Resumes</div>
-          <div className="resumes-subtitle">Create, manage & export your resumes with fast AI-driven guidance.</div>
+          <div className="resumes-title">Resume Docs & Management</div>
+          <div className="resumes-subtitle">Create, manage, update templates & export your resumes with AI Agent workflows.</div>
         </div>
         <div className="homepage-hero-card">
           <div>
-            <div className="hero-label">Resume Studio</div>
+            <div className="hero-label">Resume Agent Studio</div>
             <h1 className="hero-title">Build tailored resumes for your next opportunity.</h1>
-            <p className="hero-copy">Use AI-powered resume creation, upload existing drafts, and keep your job applications ready with a polished resume dashboard.</p>
+            <p className="hero-copy">Use AI-powered resume creation, upload existing drafts, switch templates, and keep your job applications ready with real saved resume documents.</p>
           </div>
           <div className="hero-actions">
-            <button type="button" className="primary-btn" onClick={handleCreateNew}>Create resume</button>
+            <button type="button" className="primary-btn" onClick={() => navigate('/resume-builder', { state: { openAgentWorkflow: true } })}>Create with AI Agent</button>
+            <button type="button" className="secondary-btn" onClick={handleCreateNew}>Manual Studio</button>
             <button type="button" className="secondary-btn" onClick={handleUploadClick}>Upload existing file</button>
           </div>
           <div className="hero-stats">

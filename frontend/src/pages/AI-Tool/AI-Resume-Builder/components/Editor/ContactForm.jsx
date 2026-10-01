@@ -77,14 +77,41 @@ const ContactForm = () => {
               />
             </div>
             <div className="form-group">
+              <label htmlFor="github_url">GitHub Profile</label>
+              <input
+                type="url"
+                id="github_url"
+                name="github_url"
+                className="form-input"
+                placeholder="github.com/username"
+                value={resumeData.personal_info?.github_url || ""}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+
+          <div className="form-row two-columns">
+            <div className="form-group">
               <label htmlFor="portfolio_url">Portfolio/Website</label>
               <input
                 type="url"
                 id="portfolio_url"
                 name="portfolio_url"
                 className="form-input"
-                placeholder="github.com/username"
+                placeholder="https://portfolio.me"
                 value={resumeData.personal_info?.portfolio_url || ""}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="location">Location / City</label>
+              <input
+                type="text"
+                id="location"
+                name="location"
+                className="form-input"
+                placeholder="e.g. Bangalore, India"
+                value={resumeData.personal_info?.location || ""}
                 onChange={handleChange}
               />
             </div>
