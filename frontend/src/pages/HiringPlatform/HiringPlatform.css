@@ -1083,3 +1083,686 @@
 .btn-close-modal:hover {
   color: var(--hp-text-primary);
 }
+
+/* ==========================================================================
+   Naukri Top-Tier Executive Dashboard & AI Career Readiness Hub
+   ========================================================================== */
+
+/* Top AI Career Readiness Hub */
+.naukri-readiness-hero {
+  margin-bottom: 24px;
+}
+
+.profile-strength-banner {
+  background: var(--hp-card-bg);
+  border: 1px solid var(--hp-border);
+  border-radius: 18px;
+  padding: 20px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+  box-shadow: var(--hp-shadow);
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-strength-banner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 100%;
+  background: linear-gradient(180deg, #0c53a0, #38bdf8);
+}
+
+.strength-banner-left h2 {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--hp-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.strength-tag {
+  color: #059669;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.strength-banner-left p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--hp-text-secondary);
+}
+
+.strength-pills-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.strength-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: var(--hp-surface);
+  border: 1px solid var(--hp-border);
+  color: var(--hp-text-secondary);
+}
+
+.strength-pill.verified {
+  color: #059669;
+  border-color: rgba(16, 185, 129, 0.3);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.strength-meter-circle {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 4px solid #10b981;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.15rem;
+  color: #059669;
+  background: rgba(16, 185, 129, 0.06);
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.2);
+}
+
+.strength-meter-circle span {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--hp-text-muted);
+  letter-spacing: 0.5px;
+}
+
+/* 3-Card Career Readiness Tools Grid */
+.readiness-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+@media (max-width: 1024px) {
+  .readiness-tools-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.readiness-tool-card {
+  background: var(--hp-card-bg);
+  border: 1px solid var(--hp-border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--hp-shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  position: relative;
+}
+
+.readiness-tool-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--hp-shadow-lg);
+  border-color: #0c53a0;
+}
+
+.readiness-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.readiness-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.readiness-card-icon.resume {
+  background: rgba(12, 83, 160, 0.12);
+  color: #0c53a0;
+}
+
+.readiness-card-icon.interview {
+  background: rgba(99, 102, 241, 0.12);
+  color: #6366f1;
+}
+
+.readiness-card-icon.stats {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+
+.readiness-card-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.readiness-card-badge.high {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.readiness-card-badge.active {
+  background: rgba(12, 83, 160, 0.12);
+  color: #0c53a0;
+  border: 1px solid rgba(12, 83, 160, 0.3);
+}
+
+.readiness-tool-card h4 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--hp-text-primary);
+}
+
+.readiness-score-display {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.readiness-score-num {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #0c53a0;
+  line-height: 1;
+}
+
+.readiness-score-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--hp-text-secondary);
+}
+
+.readiness-desc {
+  font-size: 0.82rem;
+  color: var(--hp-text-secondary);
+  line-height: 1.45;
+  margin: 0 0 16px;
+}
+
+.readiness-btn-action {
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  border: none;
+}
+
+.readiness-btn-action.primary {
+  background: #0c53a0;
+  color: #ffffff;
+}
+
+.readiness-btn-action.primary:hover {
+  background: #094280;
+  box-shadow: 0 4px 12px rgba(12, 83, 160, 0.35);
+}
+
+.readiness-btn-action.emerald {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+}
+
+.readiness-btn-action.emerald:hover {
+  opacity: 0.95;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+}
+
+.readiness-btn-action.secondary {
+  background: var(--hp-surface);
+  color: var(--hp-text-primary);
+  border: 1px solid var(--hp-border);
+}
+
+.readiness-btn-action.secondary:hover {
+  background: var(--hp-card-bg-hover);
+  border-color: #0c53a0;
+}
+
+/* Naukri 4-Field Search Strip */
+.naukri-search-strip {
+  background: var(--hp-card-bg);
+  border: 1px solid var(--hp-border);
+  border-radius: 18px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  box-shadow: var(--hp-shadow);
+}
+
+.search-inputs-grid {
+  display: grid;
+  grid-template-columns: 2.2fr 1.2fr 1.2fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .search-inputs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.search-field-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--hp-input-bg);
+  border: 1px solid var(--hp-input-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: var(--hp-input-text);
+}
+
+.search-field-box:focus-within {
+  border-color: #0c53a0;
+  box-shadow: 0 0 0 3px rgba(12, 83, 160, 0.15);
+}
+
+.search-field-box input,
+.search-field-box select {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--hp-text-primary);
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.btn-naukri-search {
+  padding: 12px 26px;
+  background: #0c53a0;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.92rem;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.btn-naukri-search:hover {
+  background: #094280;
+  box-shadow: 0 4px 14px rgba(12, 83, 160, 0.4);
+}
+
+.search-quick-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.quick-tag-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--hp-text-muted);
+}
+
+.filter-tag-pill {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-surface);
+  color: var(--hp-text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filter-tag-pill:hover,
+.filter-tag-pill.active {
+  background: #0c53a0;
+  color: #ffffff;
+  border-color: #0c53a0;
+}
+
+/* Naukri Top-Tier 2-Column Job Feed */
+.naukri-feed-container {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 22px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .naukri-feed-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Naukri Job Card */
+.naukri-job-card {
+  background: var(--hp-card-bg);
+  border: 1px solid var(--hp-border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  box-shadow: var(--hp-shadow);
+  transition: all 0.2s ease;
+  position: relative;
+  cursor: pointer;
+}
+
+.naukri-job-card:hover {
+  border-color: #0c53a0;
+  box-shadow: var(--hp-shadow-lg);
+  transform: translateY(-2px);
+}
+
+.naukri-job-card.active-selected {
+  border: 2px solid #0c53a0;
+  background: var(--hp-card-bg);
+}
+
+.job-card-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.company-logo-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+  border: 1px solid var(--hp-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #0c53a0;
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .company-logo-badge,
+.dark .company-logo-badge {
+  background: rgba(30, 41, 59, 0.8);
+  color: #38bdf8;
+}
+
+.job-primary-info {
+  flex: 1;
+}
+
+.job-primary-info h4 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--hp-text-primary);
+}
+
+.company-verified-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--hp-text-secondary);
+  font-weight: 600;
+}
+
+.badge-verified-recruiter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #059669;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  padding: 2px 7px;
+  border-radius: 12px;
+}
+
+.job-match-score-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  flex-shrink: 0;
+}
+
+.job-meta-chips-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.job-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--hp-text-secondary);
+  font-weight: 600;
+}
+
+.job-salary-highlight {
+  font-weight: 800;
+  color: #0c53a0;
+  background: rgba(12, 83, 160, 0.08);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+[data-theme='dark'] .job-salary-highlight,
+.dark .job-salary-highlight {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.job-brief-desc {
+  font-size: 0.85rem;
+  color: var(--hp-text-secondary);
+  line-height: 1.5;
+  margin: 0 0 14px;
+}
+
+.job-actions-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hp-border-subtle);
+  flex-wrap: wrap;
+}
+
+.btn-quick-apply {
+  padding: 8px 18px;
+  background: #0c53a0;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-quick-apply:hover {
+  background: #094280;
+  box-shadow: 0 4px 10px rgba(12, 83, 160, 0.35);
+}
+
+.btn-practice-interview {
+  padding: 8px 16px;
+  background: rgba(99, 102, 241, 0.1);
+  color: #6366f1;
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  font-weight: 700;
+  font-size: 0.85rem;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-practice-interview:hover {
+  background: #6366f1;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(99, 102, 241, 0.35);
+}
+
+/* Right Sidebar Toolkit */
+.naukri-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sidebar-toolkit-card {
+  background: var(--hp-card-bg);
+  border: 1px solid var(--hp-border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--hp-shadow);
+}
+
+.sidebar-toolkit-card h4 {
+  margin: 0 0 14px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--hp-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-resume-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--hp-surface);
+  border: 1px solid var(--hp-border);
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+}
+
+.sidebar-resume-item .name {
+  font-weight: 700;
+  color: var(--hp-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sidebar-resume-item .score {
+  font-weight: 800;
+  color: #059669;
+  background: rgba(16, 185, 129, 0.12);
+  padding: 2px 7px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+}
+
+.pipeline-stepper-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pipeline-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.84rem;
+  color: var(--hp-text-secondary);
+}
+
+.pipeline-step-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: var(--hp-surface);
+  border: 1px solid var(--hp-border);
+  color: var(--hp-text-muted);
+}
+
+.pipeline-step.completed .pipeline-step-dot {
+  background: #10b981;
+  color: #ffffff;
+  border-color: #10b981;
+}
+
+.pipeline-step.active .pipeline-step-dot {
+  background: #0c53a0;
+  color: #ffffff;
+  border-color: #0c53a0;
+}
+

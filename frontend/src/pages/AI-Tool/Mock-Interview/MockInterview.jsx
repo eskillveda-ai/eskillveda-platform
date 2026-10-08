@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Mic, MicOff, Volume2, VolumeX, Sparkles, Send, FileText, 
@@ -15,16 +16,29 @@ const BACKEND_URL = import.meta.env.VITE_REEL_API_BASE || 'http://127.0.0.1:8002
 const MotionDiv = motion.div;
 
 const MockInterview = () => {
+  const location = useLocation();
   // Navigation & Screen States
   const [screen, setScreen] = useState('setup'); // 'setup', 'interview', 'evaluation'
   
   // Setup Config States
-  const [resumeText, setResumeText] = useState('');
-  const [jd, setJd] = useState('');
+  const [resumeText, setResumeText] = useState(() => location.state?.resumeText || '');
+  const [jd, setJd] = useState(() => location.state?.jd || '');
   const [difficulty, setDifficulty] = useState('Medium');
   const [tone, setTone] = useState('Professional');
   const [fileName, setFileName] = useState('');
   const [isDragOver, setIsDragOver] = useState(false);
+
+  useEffect(() => {
+    if (location.state?.targetJob) {
+      toast.success(`Calibrated for: ${location.state.targetJob}`);
+    }
+    if (location.state?.jd && !jd) {
+      setJd(location.state.jd);
+    }
+    if (location.state?.resumeText && !resumeText) {
+      setResumeText(location.state.resumeText);
+    }
+  }, [location.state]);
   
   // Interview Live States
   const [recruiterName, setRecruiterName] = useState('AI Recruiter');
