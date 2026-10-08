@@ -38,7 +38,7 @@ const MockInterview = () => {
     if (location.state?.resumeText && !resumeText) {
       setResumeText(location.state.resumeText);
     }
-  }, [location.state]);
+  }, [location.state, jd, resumeText]);
   
   // Interview Live States
   const [recruiterName, setRecruiterName] = useState('AI Recruiter');

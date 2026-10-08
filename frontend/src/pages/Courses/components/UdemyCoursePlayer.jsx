@@ -61,7 +61,7 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
     };
     fetchTavilyVideos();
     return () => { active = false; };
-  }, [course?.id]);
+  }, [course]);
 
   const handleRefreshTavily = async () => {
     setIsLoadingVideos(true);

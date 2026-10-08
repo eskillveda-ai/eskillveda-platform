@@ -93,12 +93,6 @@ const searchResources = (item, query) => {
   return resources.filter((resource) => resourceMatchesQuery(resource, query));
 };
 
-const isResourceQuery = (text) => {
-  return /resource|resources|blog|blogs|video|videos|article|articles|link|links|tutorial|guide|course/i.test(
-    text || "",
-  );
-};
-
 const extractTextContent = (value) => {
   if (!value) return "";
   if (typeof value === "string") return value;
@@ -202,29 +196,6 @@ const fetchTavilySearchResources = async (query) => {
     console.error("Tavily search error:", err);
     return [];
   }
-};
-
-const formatTavilyResourcesForChat = (resources) => {
-  if (!resources || resources.length === 0) return "";
-  return [
-    "Here are some top resources I found:",
-    ...resources.map(
-      (resource) =>
-        `• ${resource.title} (${resource.type}) — ${resource.url}`,
-    ),
-  ].join("\n");
-};
-
-const formatTavilyResourcesForPrompt = (resources) => {
-  if (!resources || resources.length === 0) return "";
-  return [
-    "Retrieved resources:",
-    ...resources.map(
-      (resource, index) =>
-        `${index + 1}. ${resource.title} (${resource.type}) — ${resource.url}`,
-    ),
-    "Use these resource links to ground your answer where helpful.",
-  ].join("\n");
 };
 
 const GEMINI_API_KEY =

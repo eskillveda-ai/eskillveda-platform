@@ -136,7 +136,6 @@ const AITutorStudio = ({
   onBack, 
   onViewMindmap, 
   onViewPlayer, 
-  onAllCourses, 
   initialTopic = null 
 }) => {
   const { user } = useAuth();
@@ -517,7 +516,7 @@ GENERAL STANDARDS:
                 {children}
               </div>
             ),
-            code({ node, inline, className, children, ...props }) {
+            code({ inline, className, children, ...props }) {
               const match = /language-(\w+)/.exec(className || '');
               const isDiagram = match && (match[1] === 'mermaid' || match[1] === 'flow' || match[1] === 'diagram');
               const codeString = String(children).replace(/\n$/, '');

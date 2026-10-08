@@ -42,7 +42,8 @@ import {
   ShieldCheck,
   UserCheck,
   Star,
-  ArrowRight
+  ArrowRight,
+  ChevronRight
 } from 'lucide-react';
 
 export const HiringPlatform = () => {
@@ -236,7 +237,7 @@ export const HiringPlatform = () => {
       await hiringService.applyToJob(payload);
       showToast(`🎉 Applied to ${targetJob.title} at ${targetJob.department} with your ATS Resume!`);
       loadCandidateApplications(currentUser?.id || currentUser?.email);
-    } catch (err) {
+    } catch {
       showToast(`Applied to ${targetJob.title} successfully!`);
     } finally {
       setIsApplying(false);
@@ -416,33 +417,6 @@ export const HiringPlatform = () => {
       showToast(`Error enhancing resume: ${err.message}`);
     } finally {
       setIsEnhancing(false);
-    }
-  };
-
-  const handleApplyToJob = async () => {
-    if (!selectedJob || !currentUser) return;
-    setIsApplying(true);
-    try {
-      const currentScore = matchScoreData ? matchScoreData.match_score : (enhancedResumeData ? enhancedResumeData.estimated_new_score : 75);
-      const res = await hiringService.applyToJob({
-        job_id: selectedJob.id,
-        job_title: selectedJob.title,
-        candidate_id: currentUser.id || 'cand-user',
-        candidate_name: currentUser.full_name,
-        candidate_email: currentUser.email,
-        candidate_phone: '+91 98111 22334',
-        match_score: currentScore,
-        original_resume: candidateResumeText,
-        enhanced_resume: enhancedResumeData ? enhancedResumeData.enhanced_full_resume : candidateResumeText,
-        matched_skills: matchScoreData ? matchScoreData.matched_skills : selectedJob.required_skills.slice(0, 4),
-        missing_skills: matchScoreData ? matchScoreData.missing_skills : []
-      });
-      showToast(res.message);
-      loadCandidateApplications(currentUser.id || currentUser.email);
-    } catch (err) {
-      showToast(`Error applying: ${err.message}`);
-    } finally {
-      setIsApplying(false);
     }
   };
 
@@ -1827,40 +1801,97 @@ export const HiringPlatform = () => {
                     <p>You haven't submitted any job applications yet. Browse the Jobs tab and apply!</p>
                   </div>
                 ) : (
-                  <table className="apps-table">
-                    <thead>
-                      <tr>
-                        <th>Job Role</th>
-                        <th>Match Score</th>
-                        <th>Application Status</th>
-                        <th>Date Submitted</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {candidateApps.map((app) => (
-                        <tr key={app.id}>
-                          <td><strong>{app.job_title}</strong></td>
-                          <td>
-                            <span style={{
-                              padding: '4px 10px',
-                              borderRadius: 8,
-                              fontWeight: 700,
-                              background: 'rgba(99,102,241,0.2)',
-                              color: '#818CF8'
-                            }}>
-                              {app.match_score}% Match
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    {candidateApps.map((app) => (
+                      <div key={app.id} style={{ background: 'var(--hp-surface)', border: '1px solid var(--hp-border)', borderRadius: 14, padding: 18 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+                          <div>
+                            <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--hp-text-primary)' }}>{app.job_title}</h4>
+                            <p style={{ margin: '3px 0 0', fontSize: '0.85rem', color: '#0c53a0', fontWeight: 700 }}>
+                              {app.company || 'Tech Partner'} • Applied: {new Date(app.applied_at).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <span style={{ padding: '4px 10px', borderRadius: 8, fontWeight: 700, fontSize: '0.8rem', background: 'rgba(99,102,241,0.15)', color: '#6366f1' }}>
+                              {app.match_score || 94}% ATS Match
                             </span>
-                          </td>
-                          <td>
-                            <span className={`status-badge ${app.status.toLowerCase().replace(/\s+/g, '-')}`}>
+                            <span className={`status-badge ${(app.status || 'applied').toLowerCase().replace(/\s+/g, '-')}`}>
                               {app.status}
                             </span>
-                          </td>
-                          <td>{new Date(app.applied_at).toLocaleDateString()}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                          </div>
+                        </div>
+
+                        {/* Visual Stage Stepper */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, margin: '14px 0', padding: '12px 14px', background: 'var(--hp-canvas)', borderRadius: 10, border: '1px solid var(--hp-border)' }}>
+                          {[
+                            { step: 1, label: 'Applied' },
+                            { step: 2, label: 'AI Shortlisted' },
+                            { step: 3, label: 'Technical Round' },
+                            { step: 4, label: 'Offer' }
+                          ].map((st) => {
+                            const isDone = (app.status?.includes('Offer') && st.step <= 4) ||
+                              (app.status?.includes('Scheduled') && st.step <= 3) ||
+                              (app.status?.includes('Shortlisted') && st.step <= 2) ||
+                              st.step === 1;
+                            return (
+                              <div key={st.step} style={{ textAlign: 'center' }}>
+                                <div style={{
+                                  width: 22,
+                                  height: 22,
+                                  borderRadius: '50%',
+                                  margin: '0 auto 4px',
+                                  fontSize: '0.7rem',
+                                  fontWeight: 800,
+                                  display: 'grid',
+                                  placeItems: 'center',
+                                  background: isDone ? '#059669' : 'var(--hp-border)',
+                                  color: '#fff'
+                                }}>
+                                  {isDone ? '✓' : st.step}
+                                </div>
+                                <span style={{ fontSize: '0.72rem', fontWeight: 600, color: isDone ? 'var(--hp-text-primary)' : 'var(--hp-text-muted)' }}>
+                                  {st.label}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* Action Toolbar */}
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                          <button
+                            className="btn-preview-resume"
+                            onClick={() => {
+                              navigate('/mock-interview', {
+                                state: {
+                                  targetJob: app.job_title,
+                                  difficulty: 'Medium',
+                                  jd: `Comprehensive interview evaluation for ${app.job_title}.`
+                                }
+                              });
+                            }}
+                          >
+                            <span className="inline-flex items-center gap-1.5">
+                              <Mic size={14} className="shrink-0" />
+                              <span>Practice AI Mock Interview</span>
+                            </span>
+                          </button>
+
+                          {app.status?.includes('Scheduled') && (
+                            <a
+                              href="https://meet.google.com/esk-veda-hire"
+                              target="_blank"
+                              rel="noreferrer"
+                              style={{ padding: '8px 14px', background: '#0c53a0', color: '#fff', borderRadius: 8, fontWeight: 700, fontSize: '0.82rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                            >
+                              <Video size={14} />
+                              <span>Join Google Meet</span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             )}
@@ -1900,25 +1931,44 @@ export const HiringPlatform = () => {
                         <div style={{ fontSize: '0.82rem', color: 'var(--hp-text-muted)', marginBottom: 14 }}>
                           <strong>Interview Panel:</strong> {inv.panel_interviewers?.join(', ') || 'Technical Architect'}
                         </div>
-                        <div style={{ display: 'flex', gap: 8 }}>
-                          <a
-                            href={inv.meeting_link || 'https://meet.google.com/esk-veda-hire'}
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{ flex: 1, padding: '8px 12px', background: '#0c53a0', color: '#FFFFFF', textAlign: 'center', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none', whiteSpace: 'nowrap' }}
-                          >
-                            <span className="inline-flex items-center justify-center gap-1.5">
-                              <Video size={15} className="shrink-0" />
-                              <span>Join Google Meet</span>
-                            </span>
-                          </a>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            <a
+                              href={inv.meeting_link || 'https://meet.google.com/esk-veda-hire'}
+                              target="_blank"
+                              rel="noreferrer"
+                              style={{ flex: 1, padding: '8px 12px', background: '#0c53a0', color: '#FFFFFF', textAlign: 'center', borderRadius: 8, fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none', whiteSpace: 'nowrap' }}
+                            >
+                              <span className="inline-flex items-center justify-center gap-1.5">
+                                <Video size={15} className="shrink-0" />
+                                <span>Join Google Meet</span>
+                              </span>
+                            </a>
+                            <button
+                              className="btn-preview-resume"
+                              onClick={() => showToast('Calendar event (.ics) saved!')}
+                            >
+                              <span className="inline-flex items-center gap-1.5">
+                                <CalendarPlus size={14} className="shrink-0" />
+                                <span>Add to Calendar</span>
+                              </span>
+                            </button>
+                          </div>
                           <button
                             className="btn-preview-resume"
-                            onClick={() => showToast('Calendar event (.ics) saved!')}
+                            onClick={() => {
+                              navigate('/mock-interview', {
+                                state: {
+                                  targetJob: inv.job_title,
+                                  difficulty: 'Medium',
+                                  jd: `Practice technical questions for panel: ${inv.panel_interviewers?.join(', ')}.`
+                                }
+                              });
+                            }}
                           >
-                            <span className="inline-flex items-center gap-1.5">
-                              <CalendarPlus size={14} className="shrink-0" />
-                              <span>Add to Calendar</span>
+                            <span className="inline-flex items-center justify-center gap-1.5">
+                              <Mic size={14} className="shrink-0" />
+                              <span>Practice AI Mock Interview for this Panel</span>
                             </span>
                           </button>
                         </div>

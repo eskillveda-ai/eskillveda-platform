@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   ReactFlow,
   Background,
@@ -180,7 +180,7 @@ function parseArchitectureGraph(rawChart) {
   const cleanLabel = (raw) => {
     if (!raw) return '';
     return raw
-      .replace(/^[\(\[\{]+|[\)\]\}]+$/g, '')
+      .replace(/^[[({]+|[)\]}]+$/g, '')
       .replace(/^"|"$/g, '')
       .trim();
   };
@@ -213,7 +213,7 @@ function parseArchitectureGraph(rawChart) {
     token = token.trim();
 
     // Match patterns like: ID[Label], ID(Label), ID[(Database)], ID{Decision}, ID([Pill])
-    const m = token.match(/^([A-Za-z0-9_\-]+)\s*([\[\(\{]+[\s\S]*?[\]\)\}]+)$/);
+    const m = token.match(/^([A-Za-z0-9_-]+)\s*([[({]+[\s\S]*?[)\]}]+)$/);
     if (m) {
       const id = m[1].trim();
       const rawBrackets = m[2];
@@ -235,7 +235,7 @@ function parseArchitectureGraph(rawChart) {
     }
 
     // Bare node or single ID
-    const cleanId = token.replace(/[^A-Za-z0-9_\-]/g, '').trim();
+    const cleanId = token.replace(/[^A-Za-z0-9_-]/g, '').trim();
     if (!cleanId) return null;
     if (!nodesMap.has(cleanId)) {
       nodesMap.set(cleanId, { id: cleanId, label: cleanId, category: determineCategory(cleanId, cleanId) });

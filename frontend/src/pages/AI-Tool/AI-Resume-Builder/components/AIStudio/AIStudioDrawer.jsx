@@ -14,18 +14,15 @@ import {
   chatWithResumeAgent,
   analyzeResumeAts,
   generateAiCustomTemplate,
-  generateSummaryWithAI,
   enhanceJobHistoryWithQueryAI,
   synthesizeCompleteResumeFromScratch,
   enhanceExistingResumeContent,
   suggestTemplatesWithTavily,
   SARVAM_SUPPORTED_LANGUAGES,
-  translateTextWithSarvam,
-  translateTextWithGemini,
   translateEntireResumeWithSarvam,
   translateEntireResumeWithGemini
 } from "../../../../../services/resumeAiService";
-import { saveResume, generateResumePDF, downloadBlob } from "../../../../../services/resumeAPI";
+import { saveResume } from "../../../../../services/resumeAPI";
 import { RESUME_TEMPLATE_CATEGORIES } from "../../data/templateCategories";
 import "./AIStudioDrawer.css";
 
@@ -512,7 +509,11 @@ const AIStudioDrawer = ({
       if (!hasContent && scratchContact.full_name) {
         sourceData = await synthesizeCompleteResumeFromScratch({
           contact: scratchContact,
-          socialProfiles: scratchSocials,
+          socialProfiles: {
+            linkedin_url: scratchContact.linkedin_url,
+            github_url: scratchContact.github_url,
+            portfolio_url: scratchContact.portfolio_url
+          },
           education: scratchEducation,
           jobHistory: scratchJobHistory,
           targetRole: scratchTargetRole

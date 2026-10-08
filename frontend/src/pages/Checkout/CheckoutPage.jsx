@@ -27,7 +27,7 @@ import toast from 'react-hot-toast';
 
 const CheckoutPage = () => {
   const { courseId } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useAuth();
 

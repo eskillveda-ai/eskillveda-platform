@@ -49,7 +49,7 @@ const DOMAIN_FALLBACK_VIDEOS = {
 export function extractYouTubeId(urlOrText) {
   if (!urlOrText || typeof urlOrText !== 'string') return null;
   
-  const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+  const regExp = /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/i;
   const match = urlOrText.match(regExp);
   if (match && match[1]) {
     return match[1];
@@ -59,7 +59,7 @@ export function extractYouTubeId(urlOrText) {
 
 // Search Tavily specifically for relevant YouTube videos for a given course & topic
 export async function searchYouTubeVideoWithTavily(courseTitle, topicTitle, weekNumber = 1) {
-  const primaryQuery = `${courseTitle} ${topicTitle} youtube lecture tutorial`;
+  const primaryQuery = `${courseTitle} ${topicTitle} ${weekNumber ? `week ${weekNumber}` : ''} youtube lecture tutorial`.trim();
   
   try {
     const response = await fetch("https://api.tavily.com/search", {

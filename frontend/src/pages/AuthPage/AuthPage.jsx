@@ -13,14 +13,12 @@ const AuthPage = () => {
   const [signInEmail, setSignInEmail] = useState('');
   const [signInPassword, setSignInPassword] = useState('');
   const [signInRole, setSignInRole] = useState('student');
-  const [isSignInEmailDirty, setIsSignInEmailDirty] = useState(false);
 
   const [signUpName, setSignUpName] = useState('');
   const [signUpEmail, setSignUpEmail] = useState('');
   const [signUpPassword, setSignUpPassword] = useState('');
   const [signUpConfirmPassword, setSignUpConfirmPassword] = useState('');
   const [signUpRole, setSignUpRole] = useState('student');
-  const [isSignUpEmailDirty, setIsSignUpEmailDirty] = useState(false);
 
   // Feedback states
   const [error, setError] = useState('');
@@ -58,13 +56,11 @@ const AuthPage = () => {
     setSignInEmail('');
     setSignInPassword('');
     setSignInRole('student');
-    setIsSignInEmailDirty(false);
     setSignUpName('');
     setSignUpEmail('');
     setSignUpPassword('');
     setSignUpConfirmPassword('');
     setSignUpRole('student');
-    setIsSignUpEmailDirty(false);
   };
 
   const handleToggleMode = (mode) => {
@@ -403,10 +399,7 @@ const AuthPage = () => {
                     type="text"
                     placeholder="Enter your name"
                     value={signUpName}
-                    onChange={(e) => {
-                      setSignUpName(e.target.value);
-                      setIsSignUpEmailDirty(true);
-                    }}
+                    onChange={(e) => setSignUpName(e.target.value)}
                     required
                   />
                 </FormField>
@@ -420,10 +413,8 @@ const AuthPage = () => {
                   onChange={(e) => {
                     if (isSignUpActive) {
                       setSignUpEmail(e.target.value);
-                      setIsSignUpEmailDirty(true);
                     } else {
                       setSignInEmail(e.target.value);
-                      setIsSignInEmailDirty(true);
                     }
                   }}
                   required

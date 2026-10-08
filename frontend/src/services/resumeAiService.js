@@ -411,6 +411,7 @@ Transform the following raw job experience notes / user query into 3 to 4 high-i
 Context:
 - Job Role/Title: "${role || "Professional / Engineer"}"
 - Company: "${company || "Company"}"
+- Enhancement Mode: "${mode}"
 - User Query / Raw Notes:
 """
 ${userQuery}
@@ -574,7 +575,7 @@ export async function enhanceExistingResumeContent(existingResume, targetRole = 
   const role = targetRole || existingResume?.targetRole || "Software Engineer";
 
   const prompt = `
-You are an executive resume editor. Enhance the existing resume contents to maximize ATS keyword matching for target role: "${role}".
+You are an executive resume editor. Enhance the existing resume contents to maximize ATS keyword matching for target role: "${role}" (Scope: "${updateScope}").
 Current Summary: "${currentSummary}"
 Candidate Skills: ${(existingResume?.skills || []).join(", ")}
 
@@ -696,6 +697,7 @@ Analyze the following real-time 2026 hiring search insights from Tavily Web Sear
 Target Role: "${targetRole}"
 Experience Level: "${experienceLevel}"
 User Context: "${userContext || "None provided"}"
+Current Template: "${currentTemplateId || "None selected"}"
 
 Live Tavily Web Search Snippets (2026 Trends):
 ${webSnippets.length > 0 ? webSnippets.join("\n") : "Standard 2026 ATS standards: Single column / clean split layouts with high keyword density perform best across Workday and Taleo."}
@@ -830,7 +832,7 @@ export async function translateTextWithGemini({
   langName = "Hindi"
 }) {
   if (!text || !text.trim()) {
-    return { translatedText: text, engine: "Original", grounded: false };
+    return { translatedText: text, engine: "Original", grounded: false, targetLang };
   }
 
   const prompt = `Translate the following professional resume text into fluent, natural ${langName}.

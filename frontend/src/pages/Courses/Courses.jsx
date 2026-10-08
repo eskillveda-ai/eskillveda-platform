@@ -36,7 +36,7 @@ import {
   Gift
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ottCoursesData, ottCategories, learningDomains } from '../HomePage/components/OTT/ottCoursesData';
+import { ottCoursesData, ottCategories } from '../HomePage/components/OTT/ottCoursesData';
 import CoursePreviewModal from '../HomePage/components/OTT/CoursePreviewModal';
 import { Button, Badge, Select } from '../../components/ui';
 import { cn } from '../../lib/utils';
@@ -295,7 +295,7 @@ const Courses = () => {
         if (sortBy === 'price-high') return b.price - a.price;
         return 0;
       });
-  }, [searchQuery, selectedDomain, selectedCategory, lifeScienceSubFilter, selectedLevel, selectedPrice, sortBy]);
+  }, [allAvailableCourses, searchQuery, selectedDomain, selectedCategory, lifeScienceSubFilter, selectedLevel, selectedPrice, sortBy]);
 
   return (
     <div className="relative w-full min-h-dvh bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] transition-colors duration-200">

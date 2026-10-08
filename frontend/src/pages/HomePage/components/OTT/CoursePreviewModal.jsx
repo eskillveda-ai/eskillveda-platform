@@ -2,10 +2,9 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Play, Plus, Star, Share2, Check } from 'lucide-react';
 import { Modal, Button, Badge } from '../../../../components/ui';
-import { cn } from '../../../../lib/utils';
 import toast from 'react-hot-toast';
 
-const CoursePreviewModal = ({ course, onClose, isEnrolled, onEnroll }) => {
+const CoursePreviewModal = ({ course, onClose, isEnrolled }) => {
   const navigate = useNavigate();
 
   if (!course) return null;

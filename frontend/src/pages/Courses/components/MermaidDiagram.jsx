@@ -21,7 +21,7 @@ try {
   console.warn('[Mermaid] Initialization warning:', e);
 }
 
-export const MermaidDiagram = ({ chart, id = 'mermaid-chart' }) => {
+export const MermaidDiagram = ({ chart, id }) => {
   const containerRef = useRef(null);
   const [svgContent, setSvgContent] = useState('');
   const [renderError, setRenderError] = useState(false);
@@ -30,7 +30,7 @@ export const MermaidDiagram = ({ chart, id = 'mermaid-chart' }) => {
     if (!chart || !chart.trim()) return;
 
     let isMounted = true;
-    const uniqueId = `mermaid_${Math.random().toString(36).substring(2, 9)}`;
+    const uniqueId = id || `mermaid_${Math.random().toString(36).substring(2, 9)}`;
 
     const renderChart = async () => {
       try {
@@ -60,7 +60,7 @@ export const MermaidDiagram = ({ chart, id = 'mermaid-chart' }) => {
     return () => {
       isMounted = false;
     };
-  }, [chart]);
+  }, [chart, id]);
 
   if (renderError) {
     // Elegant fallback: formatted flowchart / architecture card

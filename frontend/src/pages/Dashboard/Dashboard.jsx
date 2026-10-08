@@ -30,13 +30,12 @@ import {
   X
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import LinkedInStyleProfile from './components/LinkedInStyleProfile';
-import StudentAITools from './components/StudentAITools';
 import MentorCourseCreator from './components/MentorCourseCreator';
 import MentorStudentsProgress from './components/MentorStudentsProgress';
+import StudentDashboard from './StudentDashboard';
 import './Dashboard.css';
 import toast from 'react-hot-toast';
-import { fetchResumes, deleteResumeById } from '../../services/resumeAPI';
+import { fetchResumes } from '../../services/resumeAPI';
 
 // Curated job postings across AI, Life Sciences, Robotics & Quantum
 const curatedJobPostings = [
@@ -268,6 +267,195 @@ const Dashboard = () => {
     if (selectedJobDomain === 'all') return true;
     return job.domain === selectedJobDomain;
   });
+
+  // Strict role enforcement: If user is a student, render the dedicated StudentDashboard workspace
+  if (!isMentor) {
+    return (
+      <>
+        <StudentDashboard
+          user={user}
+          onApplyMentor={() => {
+            setMentorName(user?.name || '');
+            setShowMentorModal(true);
+          }}
+          mentorApplicationSubmitted={mentorApplicationSubmitted}
+          curatedJobPostings={curatedJobPostings}
+          onLogout={handleLogout}
+        />
+
+        {/* ── BECOME A MENTOR REGISTRATION MODAL ─────────────────── */}
+        {showMentorModal && (
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 1100,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '1.5rem',
+              background: 'rgba(0,0,0,0.7)',
+              backdropFilter: 'blur(5px)'
+            }}
+            onClick={() => setShowMentorModal(false)}
+          >
+            <div
+              style={{
+                position: 'relative',
+                maxWidth: '560px',
+                width: '100%',
+                maxHeight: '90vh',
+                overflowY: 'auto',
+                background: 'var(--color-bg-surface)',
+                border: '1px solid var(--color-border-strong)',
+                borderRadius: '20px',
+                padding: '2rem',
+                boxShadow: 'var(--shadow-xl)'
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Close */}
+              <button
+                onClick={() => setShowMentorModal(false)}
+                style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer' }}
+              >
+                <X size={20} />
+              </button>
+
+              {/* Header */}
+              <div style={{ marginBottom: '1.5rem' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#0c53a0', fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase' }}>
+                  <Briefcase size={14} />
+                  <span>Mentor Application</span>
+                </div>
+                <h2 style={{ fontSize: '1.5rem', fontWeight: '900', color: 'var(--color-text-primary)', margin: '0.2rem 0 0.4rem 0' }}>
+                  Become an eSkillVeda Mentor
+                </h2>
+                <p style={{ color: 'var(--color-text-muted)', fontSize: '0.88rem', margin: 0 }}>
+                  Join our expert panel to create AI-designed roadmaps, publish courses, and guide ambitious students.
+                </p>
+              </div>
+
+              {/* Registration Form */}
+              <form onSubmit={handleRegisterMentor} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', marginBottom: '0.35rem' }}>
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={mentorName}
+                    onChange={(e) => setMentorName(e.target.value)}
+                    style={{ width: '100%', padding: '0.75rem 1rem', borderRadius: '8px', border: '1px solid var(--color-border-subtle)', background: 'var(--color-bg-canvas)', color: 'var(--color-text-primary)', fontSize: '0.9rem' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', marginBottom: '0.35rem' }}>
+                    Domain of Mentorship Expertise
+                  </label>
+                  <select
+                    value={mentorDomain}
+                    onChange={(e) => setMentorDomain(e.target.value)}
+                    style={{ width: '100%', padding: '0.75rem 1rem', borderRadius: '8px', border: '1px solid var(--color-border-subtle)', background: 'var(--color-bg-canvas)', color: 'var(--color-text-primary)', fontSize: '0.9rem' }}
+                  >
+                    <option value="AI & Machine Learning">AI & Machine Learning</option>
+                    <option value="Life Sciences - Cosmetics Formulation">Life Sciences - Cosmetics Formulation</option>
+                    <option value="Life Sciences - Clinical Research">Life Sciences - Clinical Research & Trials</option>
+                    <option value="Robotics & Autonomous Systems">Robotics & Autonomous Systems</option>
+                    <option value="Quantum Computing">Quantum Computing</option>
+                    <option value="Full-Stack Web & Cloud">Full-Stack Web & Cloud</option>
+                  </select>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', marginBottom: '0.35rem' }}>
+                      Years of Experience
+                    </label>
+                    <select
+                      value={mentorExp}
+                      onChange={(e) => setMentorExp(e.target.value)}
+                      style={{ width: '100%', padding: '0.75rem 1rem', borderRadius: '8px', border: '1px solid var(--color-border-subtle)', background: 'var(--color-bg-canvas)', color: 'var(--color-text-primary)', fontSize: '0.9rem' }}
+                    >
+                      <option value="1-3 years">1 - 3 years</option>
+                      <option value="3-5 years">3 - 5 years</option>
+                      <option value="5-8 years">5 - 8 years</option>
+                      <option value="8+ years">8+ years</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', marginBottom: '0.35rem' }}>
+                      Current Organization
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Google, Biocon, IIT"
+                      value={mentorOrg}
+                      onChange={(e) => setMentorOrg(e.target.value)}
+                      style={{ width: '100%', padding: '0.75rem 1rem', borderRadius: '8px', border: '1px solid var(--color-border-subtle)', background: 'var(--color-bg-canvas)', color: 'var(--color-text-primary)', fontSize: '0.9rem' }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', marginBottom: '0.35rem' }}>
+                    Mentor Bio & Course Vision
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder="Share a brief summary of your background and what you plan to teach..."
+                    value={mentorBio}
+                    onChange={(e) => setMentorBio(e.target.value)}
+                    style={{ width: '100%', padding: '0.75rem 1rem', borderRadius: '8px', border: '1px solid var(--color-border-subtle)', background: 'var(--color-bg-canvas)', color: 'var(--color-text-primary)', fontSize: '0.9rem', resize: 'vertical' }}
+                  />
+                </div>
+
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', fontSize: '0.8rem', color: 'var(--color-text-secondary)', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    required
+                    checked={mentorTerms}
+                    onChange={(e) => setMentorTerms(e.target.checked)}
+                    style={{ marginTop: '0.2rem' }}
+                  />
+                  <span>
+                    I pledge to maintain professional mentorship integrity and comply with eSkillVeda quality standards.
+                  </span>
+                </label>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '0.75rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowMentorModal(false)}
+                    style={{ padding: '0.75rem 1.25rem', background: 'none', border: 'none', color: 'var(--color-text-secondary)', fontWeight: '700', cursor: 'pointer' }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => handleRegisterMentor(e, true)}
+                    style={{ padding: '0.75rem 1.25rem', background: 'var(--color-bg-canvas)', border: '1px solid var(--color-border-subtle)', color: 'var(--color-text-primary)', borderRadius: '8px', fontWeight: '700', fontSize: '0.85rem', cursor: 'pointer' }}
+                    title="Directly authorize and switch account to Mentor"
+                  >
+                    Fast-Track Authorization
+                  </button>
+                  <button
+                    type="submit"
+                    style={{ padding: '0.75rem 1.5rem', background: '#0c53a0', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '800', cursor: 'pointer' }}
+                  >
+                    Submit Application for Review
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
 
   return (
     <div style={{ background: 'var(--color-bg-canvas)', minHeight: '100vh', color: 'var(--color-text-primary)', padding: '2rem 4%', transition: 'background-color 0.2s ease, color 0.2s ease' }}>
