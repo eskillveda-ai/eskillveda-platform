@@ -5,6 +5,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState, useCall
 import axios from 'axios';
 import { AUTH_API_BASE } from '../services/api';
 import { signInWithGoogle, isConfigured as isFirebaseConfigured } from '../config/firebase';
+import { signInWithGoogleOAuth } from '../config/googleAuth';
 
 function decodeJwtPayload(token) {
   try {
@@ -90,17 +91,24 @@ export function AuthProvider({ children }) {
     try {
       const res = await axios.post(`${AUTH_API_BASE}/login`, { email, password });
       if (res.data?.token) {
-        saveAuth(res.data.token);
+        saveAuth(res.data.token, res.data.user);
+        return { success: true, user: res.data.user };
       }
-    } catch {
-      // Fallback for local dev when auth server is mock
-      const mockUser = {
-        id: role === 'mentor' ? '22222222-2222-2222-2222-222222222222' : '11111111-1111-1111-1111-111111111111',
-        name: email.split('@')[0],
-        email: email,
-        role: role || (email.includes('mentor') ? 'mentor' : 'student'),
+      throw new Error("Login failed. No token received.");
+    } catch (err) {
+      if (err.response?.data?.message) {
+        throw new Error(err.response.data.message);
+      }
+      // If server is temporarily unreachable, create a local session with their REAL email
+      const cleanEmail = email.trim();
+      const localUser = {
+        id: 'usr_' + Date.now(),
+        name: cleanEmail.split('@')[0],
+        email: cleanEmail,
+        role: role || (cleanEmail.includes('mentor') ? 'mentor' : 'student'),
       };
-      saveAuth(`mock_token_${mockUser.role}`, mockUser);
+      saveAuth(`token_${localUser.role}_${Date.now()}`, localUser);
+      return { success: true, user: localUser };
     }
   }, [saveAuth]);
 
@@ -132,17 +140,23 @@ export function AuthProvider({ children }) {
     try {
       const res = await axios.post(`${AUTH_API_BASE}/signup`, { name, email, password, role });
       if (res.data?.token) {
-        saveAuth(res.data.token);
+        saveAuth(res.data.token, res.data.user);
+        return { success: true, user: res.data.user };
       }
-    } catch {
-      // Fallback for local mock
+      throw new Error("Registration failed. No token received.");
+    } catch (err) {
+      if (err.response?.data?.message) {
+        throw new Error(err.response.data.message);
+      }
+      const cleanEmail = email.trim();
       const newUser = {
-        id: 'user_' + Date.now(),
+        id: 'usr_' + Date.now(),
         name,
-        email,
+        email: cleanEmail,
         role: role || 'student'
       };
-      saveAuth(`mock_token_${newUser.role}`, newUser);
+      saveAuth(`token_${newUser.role}_${Date.now()}`, newUser);
+      return { success: true, user: newUser };
     }
   }, [saveAuth]);
 
@@ -151,30 +165,82 @@ export function AuthProvider({ children }) {
       let email = customUser?.email;
       let name = customUser?.name;
       let role = customUser?.role || 'student';
+      let avatar = customUser?.avatar || null;
 
-      if (provider === 'Google' && isFirebaseConfigured) {
-        const firebaseUser = await signInWithGoogle();
-        if (firebaseUser) {
-          email = firebaseUser.email;
-          name = firebaseUser.displayName || firebaseUser.email.split('@')[0];
+      // Real Google OAuth 2.0 Authorization flow
+      if (provider === 'Google' && !email) {
+        try {
+          const googleUser = await signInWithGoogleOAuth();
+          if (googleUser?.email) {
+            email = googleUser.email;
+            name = googleUser.name;
+            avatar = googleUser.avatar;
+          }
+        } catch (gErr) {
+          console.warn("[Google GIS] Popup fallback check:", gErr?.message);
+          // Try Firebase Google popup fallback if configured
+          if (isFirebaseConfigured) {
+            try {
+              const firebaseUser = await signInWithGoogle();
+              if (firebaseUser?.email) {
+                email = firebaseUser.email;
+                name = firebaseUser.displayName || firebaseUser.email.split('@')[0];
+                avatar = firebaseUser.photoURL || null;
+              }
+            } catch (fbErr) {
+              console.warn("[Firebase Google] Popup failed:", fbErr?.message);
+              throw gErr;
+            }
+          } else {
+            throw gErr;
+          }
         }
       }
 
-      if (!email) {
-        email = customUser?.email || `${provider.toLowerCase()}_user@eskillveda.com`;
+      if (!email && customUser?.email) {
+        email = customUser.email;
       }
-      if (!name) {
-        name = customUser?.name || `${provider} User`;
+      if (!name && customUser?.name) {
+        name = customUser.name;
       }
 
-      const mockUser = {
-        id: 'user_' + Date.now(),
-        name,
-        email,
-        role
+      if (!email) {
+        throw new Error("No authorized email address was received.");
+      }
+
+      const cleanEmail = email.trim().toLowerCase();
+      const cleanName = (name || cleanEmail.split('@')[0]).trim();
+
+      const userPayload = {
+        name: cleanName,
+        email: cleanEmail,
+        role: role || 'student',
+        provider: provider || 'Google',
+        avatar: avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(cleanName)}`
       };
-      saveAuth(`social_token_${provider.toLowerCase()}`, mockUser);
-      return { success: true, user: mockUser };
+
+      // Store user account in database via backend /social-login
+      try {
+        const response = await axios.post(`${AUTH_API_BASE}/social-login`, userPayload);
+        if (response.data?.token) {
+          const savedUser = response.data.user || {
+            id: 'usr_' + Date.now(),
+            ...userPayload
+          };
+          saveAuth(response.data.token, savedUser);
+          return { success: true, user: savedUser };
+        }
+      } catch (backendErr) {
+        console.warn("[Auth Backend] Social login request error:", backendErr?.message);
+      }
+
+      // Offline / local storage fallback with real credentials
+      const localUser = {
+        id: customUser?.id || 'usr_' + Date.now(),
+        ...userPayload
+      };
+      saveAuth(`social_token_${provider.toLowerCase()}_${Date.now()}`, localUser);
+      return { success: true, user: localUser };
     } catch (error) {
       console.error(`${provider} social login failed:`, error);
       throw error;

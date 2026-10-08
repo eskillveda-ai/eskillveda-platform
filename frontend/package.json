@@ -10,8 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@dagrejs/dagre": "^3.1.1",
     "@tailwindcss/vite": "^4.1.11",
     "@vitejs/plugin-react": "^4.4.1",
+    "@xyflow/react": "^12.12.0",
     "autoprefixer": "^10.4.21",
     "axios": "^1.10.0",
     "clsx": "^2.1.1",
@@ -21,6 +23,7 @@
     "katex": "^0.18.7",
     "lottie-react": "^2.4.1",
     "lucide-react": "^0.525.0",
+    "mermaid": "^12.1.0",
     "nunjucks": "^3.2.4",
     "postcss": "^8.5.6",
     "react": "^19.1.0",

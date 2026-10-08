@@ -932,6 +932,250 @@ export const roadmapData = {
         ]
       }
     ]
+  },
+
+  // ==========================================
+  // 5. COSMETICS SCIENCE & ORGANIC FORMULATION
+  // ==========================================
+  "cosmetics-science-formulation": {
+    id: "cosmetics-science-formulation",
+    title: "Cosmetics Science: Organic Beauty Formulation & Development",
+    subtitle: "A 10-week masterclass roadmap to formulate, test, and manufacture organic skincare and beauty products",
+    duration: "10 weeks • 42 hours",
+    level: "All Levels",
+    modules: [
+      {
+        id: "w1",
+        title: "Week 1-2: Fundamentals of Cosmetic Science & Skin Biology",
+        isLabelOnly: true,
+      },
+      {
+        id: "m1",
+        title: "Cosmetic Chemistry & Skin Barrier Biology",
+        status: "current",
+        branchDirection: "right",
+        week: "Week 1",
+        description: "Understand epidermal histology, skin barrier lipid bilayers, trans-epidermal water loss (TEWL), stratum corneum pH, and how bioactive organic compounds interact with dermal receptors.",
+        resources: {
+          free: [
+            { type: "Article", title: "Skin Physiology & Cosmetic Chemistry Foundations", url: "https://www.cosmeticsandtoiletries.com" },
+            { type: "Video", title: "Introduction to Cosmetic Formulation & Biology", url: "https://youtube.com" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Skin & Hair Physiology for Formulators",
+            description: "Dermal architecture, sebum production, cutaneous microbiome, and hair cuticle integrity.",
+            subtopics: ["Stratum Corneum & Acid Mantle", "Sebum Composition & Skin Types", "Hair Keratin Structure & pH Buffering"],
+            resources: { free: [{ type: "Article", title: "Dermal Absorption Mechanisms", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w2",
+        title: "Week 3-4: Organic Raw Materials & Green Emulsions",
+        isLabelOnly: true,
+      },
+      {
+        id: "m2",
+        title: "Botanical Extracts, Natural Emulsifiers & Surfactants",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 3",
+        description: "Formulating O/W (oil-in-water) and W/O (water-in-oil) emulsions using natural emulsifiers (cetearyl glucoside, lecithin), cold-pressed plant carrier oils, and green surfactants.",
+        resources: {
+          free: [
+            { type: "Article", title: "Green Chemistry & Natural Emulsion Formulation", url: "https://formulabotanica.com" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Emulsion Chemistry & HLB System",
+            description: "Hydrophilic-Lipophilic Balance (HLB), micelle formation, and phase inversion temperature.",
+            subtopics: ["Natural Emulsifier Selection", "Cold-Pressed Oils & Fatty Acid Profiles", "Botanical Extraction Solvents"],
+            resources: { free: [{ type: "Article", title: "Guide to Organic Emulsions", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w3",
+        title: "Week 5-7: High-Performance Skincare & Haircare Products",
+        isLabelOnly: true,
+      },
+      {
+        id: "m3",
+        title: "Formulating Organic Serums, Creams, Toners & Shampoos",
+        status: "pending",
+        branchDirection: "right",
+        week: "Week 5",
+        description: "Hands-on formulation laboratory: crafting anti-aging hyaluronic acid serums, barrier repair ceramide creams, antioxidant botanical toners, and gentle sulfate-free organic cleansing bars.",
+        resources: {
+          free: [
+            { type: "Article", title: "Formulating Stable Vitamin C & Hyaluronic Serums", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Skincare Formulation Blueprints",
+            description: "Step-by-step masterbatch recipes, viscosity modifiers, humectant balancing, and pH optimization.",
+            subtopics: ["Water Phase, Oil Phase & Cool-Down Actives", "Natural Gelling Agents (Xanthan, Sclerotium)", "Essential Oil Safety & Dermal Maximums"],
+            resources: { free: [{ type: "Article", title: "Laboratory Bench Formulation Steps", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w4",
+        title: "Week 8-10: Preservation, Stability & Global Regulatory Compliance",
+        isLabelOnly: true,
+      },
+      {
+        id: "m4",
+        title: "Preservation Efficacy, Stability Testing & FDA/CDSCO Approval",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 8",
+        description: "Broad-spectrum organic preservative systems (sodium levulinate, benzyl alcohol), accelerated oven shelf-life stability protocols, patch testing, INCI ingredient listing, and CDSCO/FDA compliance.",
+        resources: {
+          free: [
+            { type: "Article", title: "Cosmetic Stability Testing Guidelines – ISO 22716", url: "#" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Microbial Testing & Commercial Compliance",
+            description: "Challenge testing (USP 51), accelerated 12-week stability protocols, clean beauty packaging, and INCI labeling regulations.",
+            subtopics: ["Preservative Challenge Testing (PET)", "Accelerated Thermal Stability (45°C & Freeze-Thaw)", "INCI Names, FDA / EU / CDSCO Dossiers"],
+            resources: { free: [{ type: "Article", title: "Regulatory Dossier Preparation", url: "#" }], paid: [] }
+          }
+        ]
+      }
+    ]
+  },
+
+  // ==========================================
+  // 6. CLINICAL RESEARCH & TRIAL PHASES
+  // ==========================================
+  "clinical-research-trials": {
+    id: "clinical-research-trials",
+    title: "Clinical Research, Clinical Trial Phases & Pharmacovigilance Masterclass",
+    subtitle: "A 12-week professional roadmap for drug development, Phase I-IV trials, ICH-GCP ethics, and Pharma MNC careers",
+    duration: "12 weeks • 52 hours",
+    level: "Intermediate to Advanced",
+    modules: [
+      {
+        id: "w1",
+        title: "Week 1-2: Drug Discovery & Preclinical to Clinical Transition",
+        isLabelOnly: true,
+      },
+      {
+        id: "m1",
+        title: "Drug Discovery Pipeline & Investigational New Drug (IND)",
+        status: "current",
+        branchDirection: "right",
+        week: "Week 1",
+        description: "How candidate molecules advance from high-throughput screening and in-vitro/in-vivo pharmacokinetics (PK/PD) and toxicology to IND filings with the FDA and CDSCO.",
+        resources: {
+          free: [
+            { type: "Article", title: "FDA Drug Development Lifecycle Overview", url: "https://www.fda.gov/patients/learn-about-drug-and-device-approvals" },
+            { type: "Video", title: "From Target Molecule to Human Clinical Trials", url: "https://youtube.com" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Preclinical Pharmacology & Toxicology",
+            description: "Establishing No Observed Adverse Effect Levels (NOAEL), therapeutic window, and starting dose calculations for first-in-human studies.",
+            subtopics: ["ADME (Absorption, Distribution, Metabolism, Excretion)", "Genotoxicity & Animal Safety Studies", "IND Application Components & Review Process"],
+            resources: { free: [{ type: "Article", title: "Preclinical to Clinical Translation", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w2",
+        title: "Week 3-5: Deep Dive into Clinical Trial Phases (Phase I - IV)",
+        isLabelOnly: true,
+      },
+      {
+        id: "m2",
+        title: "Deconstructing Trial Phases: Phase 0, I, II, III & Phase IV Post-Marketing",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 3",
+        description: "Examine Phase I safety dose escalation, Phase II proof-of-concept efficacy in patients, Phase III multi-center randomized double-blind pivotal trials, and Phase IV real-world post-marketing surveillance.",
+        resources: {
+          free: [
+            { type: "Article", title: "Clinical Trial Phases: What Happens in Phase 1, 2, 3, and 4", url: "https://clinicaltrials.gov" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Phase I to Phase IV Methodologies",
+            description: "Patient cohorts, blinding techniques, placebo controls, endpoint definition (primary vs secondary), and statistical power calculations.",
+            subtopics: ["Phase I: Single Ascending Dose (SAD) & Multiple Ascending Dose (MAD)", "Phase II: Optimal Dosage Finding & Biomarker Response", "Phase III: Randomized Controlled Trials (RCTs) & NDA Dossiers", "Phase IV: Long-term Pharmacovigilance & Real-World Evidence (RWE)"],
+            resources: { free: [{ type: "Article", title: "Clinical Trial Design Frameworks", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w3",
+        title: "Week 6-8: ICH-GCP Ethical Guidelines & Clinical Trial Operations",
+        isLabelOnly: true,
+      },
+      {
+        id: "m3",
+        title: "ICH-GCP E6(R2), IRBs, Informed Consent & Site Monitoring",
+        status: "pending",
+        branchDirection: "right",
+        week: "Week 6",
+        description: "The foundational international ethical standard for clinical trials. Institutional Review Board (IRB) submissions, informed consent protocols, Clinical Research Associate (CRA) site initiation visits, and monitoring.",
+        resources: {
+          free: [
+            { type: "Article", title: "ICH Harmonised Guideline for Good Clinical Practice (GCP E6)", url: "https://www.ich.org" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "ICH-GCP Compliance & Site Oversight",
+            description: "Investigator responsibilities, subject safety protection, essential trial documents (Trial Master File - TMF), and regulatory audit readiness.",
+            subtopics: ["Informed Consent Process & Vulnerable Populations", "Protocol Deviations & Source Data Verification (SDV)", "Trial Master File (TMF) & Electronic Investigator Site File (eISF)"],
+            resources: { free: [{ type: "Article", title: "GCP Compliance Handbook", url: "#" }], paid: [] }
+          }
+        ]
+      },
+      {
+        id: "w4",
+        title: "Week 9-12: Clinical Data Management (CDM), Pharmacovigilance & MNC Careers",
+        isLabelOnly: true,
+      },
+      {
+        id: "m4",
+        title: "Clinical Data Management, Pharmacovigilance (PV) & MNC Placement",
+        status: "pending",
+        branchDirection: "left",
+        week: "Week 9",
+        description: "Electronic Data Capture (EDC - Medidata Rave, Oracle InForm), eCRF discrepancy management, Adverse Event (AE/SAE) reporting, MedDRA coding, Periodic Safety Update Reports (PSUR), and landing roles in pharma MNCs and CROs.",
+        resources: {
+          free: [
+            { type: "Article", title: "Fundamentals of Pharmacovigilance & Drug Safety", url: "https://who.int" }
+          ],
+          paid: []
+        },
+        topics: [
+          {
+            title: "Pharmacovigilance & Pharma Industry Placement",
+            description: "Individual Case Safety Reports (ICSR), CIOMS forms, signal detection, database locking, and interview preparation for top CROs (IQVIA, Parexel) and pharma MNCs (Pfizer, Novartis, Sun Pharma).",
+            subtopics: ["Serious Adverse Event (SAE) Expedited Reporting Workflows", "MedDRA & WHO-Drug Medical Coding Dictionaries", "Cracking Clinical Research & PV Interviews in MNCs"],
+            resources: { free: [{ type: "Article", title: "Pharma MNC Interview Guide", url: "#" }], paid: [] }
+          }
+        ]
+      }
+    ]
   }
 };
 

@@ -22,6 +22,8 @@ const defaultPlaylist = [
   { episode: 4, title: "Autonomous Workflows & Production Deployment", duration: "7h 10m", youtubeId: "qz0aGYrrlhU", isCompleted: false }
 ];
 
+import { resolveCoursePlaylistWithTavily } from '../../../services/tavilyVideoService';
+
 const mockRelatedBlogs = [
   { id: 1, title: "Building Production-Grade RAG Systems in 2026", author: "Dr. Sujeet Pandey", readTime: "6 min read", url: "/blogs" },
   { id: 2, title: "React 19 Server Actions vs API Routes: Complete Benchmark", author: "Mrs. Bhagyashri Deori", readTime: "8 min read", url: "/blogs" },
@@ -39,6 +41,43 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
       isCompleted: idx === 0
     })) || defaultPlaylist);
   });
+  const [isLoadingVideos, setIsLoadingVideos] = useState(false);
+
+  // Load relevant YouTube videos for course episodes using Tavily search
+  React.useEffect(() => {
+    let active = true;
+    const fetchTavilyVideos = async () => {
+      try {
+        setIsLoadingVideos(true);
+        const resolved = await resolveCoursePlaylistWithTavily(course);
+        if (active && resolved && resolved.length > 0) {
+          setPlaylist(resolved);
+        }
+      } catch (e) {
+        console.warn("Tavily video resolve error:", e);
+      } finally {
+        if (active) setIsLoadingVideos(false);
+      }
+    };
+    fetchTavilyVideos();
+    return () => { active = false; };
+  }, [course?.id]);
+
+  const handleRefreshTavily = async () => {
+    setIsLoadingVideos(true);
+    try {
+      localStorage.removeItem(`tavily_videos_${course?.id}`);
+      const fresh = await resolveCoursePlaylistWithTavily(course);
+      setPlaylist(fresh);
+      toast.success('Found fresh relevant lecture videos via Tavily Search!', {
+        style: { background: '#0f1624', color: '#fff', border: '1px solid #22c55e' }
+      });
+    } catch {
+      toast.error('Could not refresh videos.');
+    } finally {
+      setIsLoadingVideos(false);
+    }
+  };
 
   const [activeEpisodeIndex, setActiveEpisodeIndex] = useState(0);
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'blogs' | 'qa' | 'notes'
@@ -146,9 +185,23 @@ const UdemyCoursePlayer = ({ course, onBack }) => {
           </div>
 
           {/* Current Lesson Title Bar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '1.25rem 0', padding: '1rem 1.25rem', background: 'var(--color-bg-surface)', borderRadius: '12px', border: '1px solid var(--color-border-subtle)', boxShadow: 'var(--shadow-sm)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '1.25rem 0', padding: '1rem 1.25rem', background: 'var(--color-bg-surface)', borderRadius: '12px', border: '1px solid var(--color-border-subtle)', boxShadow: 'var(--shadow-sm)', flexWrap: 'wrap', gap: '0.75rem' }}>
             <div>
-              <span style={{ color: '#0c53a0', fontSize: '0.8rem', fontWeight: '800' }}>EPISODE {activeEpisode.episode}</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.2rem' }}>
+                <span style={{ color: '#0c53a0', fontSize: '0.8rem', fontWeight: '800' }}>EPISODE {activeEpisode.episode}</span>
+                <span style={{ fontSize: '0.72rem', fontWeight: '700', color: '#059669', background: 'rgba(34, 197, 94, 0.12)', border: '1px solid rgba(34, 197, 94, 0.25)', padding: '0.15rem 0.55rem', borderRadius: '9999px', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                  <Sparkles size={11} /> Tavily Sourced Video
+                </span>
+                <button
+                  type="button"
+                  onClick={handleRefreshTavily}
+                  disabled={isLoadingVideos}
+                  style={{ fontSize: '0.72rem', fontWeight: '700', padding: '0.2rem 0.6rem', borderRadius: '6px', border: '1px solid var(--color-border-subtle)', background: 'var(--color-bg-canvas)', color: '#0c53a0', cursor: 'pointer' }}
+                  title="Search Tavily for relevant YouTube video for this topic"
+                >
+                  {isLoadingVideos ? 'Searching Tavily...' : '🔄 Refresh with Tavily'}
+                </button>
+              </div>
               <h2 style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-text-primary)', margin: '0.2rem 0' }}>{activeEpisode.title}</h2>
               <span style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>Duration: {activeEpisode.duration} • HD 1080p</span>
             </div>

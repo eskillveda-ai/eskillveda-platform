@@ -23,9 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 
-# .env files
+# .env files and client secrets
 **/.env*
 !**/.env.example
+*client_secret*.json
 
 # Python
 __pycache__/

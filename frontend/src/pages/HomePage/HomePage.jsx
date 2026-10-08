@@ -64,7 +64,10 @@ const HomePage = () => {
 
   // Filter courses by category
   const trendingCourses = ottCoursesData.filter((c) => c.rank && c.rank <= 5);
+  const lifeScienceCourses = ottCoursesData.filter((c) => c.category === 'Life Science');
   const aiCourses = ottCoursesData.filter((c) => c.category === 'AI & Machine Learning');
+  const roboticsCourses = ottCoursesData.filter((c) => c.category === 'Robotics');
+  const quantumCourses = ottCoursesData.filter((c) => c.category === 'Quantum');
   const webCourses = ottCoursesData.filter((c) => c.category === 'Web Development' || c.category === 'Programming');
   const designCourses = ottCoursesData.filter((c) => c.category === 'Design');
   const cloudCourses = ottCoursesData.filter((c) => c.category === 'Cloud & DevOps');
@@ -109,11 +112,45 @@ const HomePage = () => {
         {/* 5. Featured Jobs & Hiring Opportunities */}
         <FeaturedJobsSection />
 
+        {/* Life Science Spotlight */}
+        {(activeCategory === 'all' || activeCategory === 'life-science') && (
+          <OTTCourseRow
+            title="Life Science & Clinical Domains"
+            subtitle="Cosmetics Science Formulation & Clinical Trial Phases for Pharma MNCs"
+            courses={lifeScienceCourses}
+            enrolledCourseIds={enrolledCourseIds}
+            onSelectPreview={(course) => setSelectedPreviewCourse(course)}
+            onEnroll={handleEnrollCourse}
+          />
+        )}
+
         {(activeCategory === 'all' || activeCategory === 'ai') && (
           <OTTCourseRow
             title="AI, LLMs & Machine Learning Originals"
             subtitle="Next-Gen Intelligent Systems"
             courses={aiCourses}
+            enrolledCourseIds={enrolledCourseIds}
+            onSelectPreview={(course) => setSelectedPreviewCourse(course)}
+            onEnroll={handleEnrollCourse}
+          />
+        )}
+
+        {(activeCategory === 'all' || activeCategory === 'robotics') && (
+          <OTTCourseRow
+            title="Autonomous Robotics & Embedded AI"
+            subtitle="ROS 2, SLAM & Sensor-Driven Robotics Systems"
+            courses={roboticsCourses}
+            enrolledCourseIds={enrolledCourseIds}
+            onSelectPreview={(course) => setSelectedPreviewCourse(course)}
+            onEnroll={handleEnrollCourse}
+          />
+        )}
+
+        {(activeCategory === 'all' || activeCategory === 'quantum') && (
+          <OTTCourseRow
+            title="Quantum Computing & Next-Gen Algorithms"
+            subtitle="Qiskit, Superposition & Quantum Cryptography"
+            courses={quantumCourses}
             enrolledCourseIds={enrolledCourseIds}
             onSelectPreview={(course) => setSelectedPreviewCourse(course)}
             onEnroll={handleEnrollCourse}

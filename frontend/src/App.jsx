@@ -26,6 +26,7 @@ const ContactPage = lazy(() => import('./pages/ContactPage/ContactPage'));
 const HiringPlatform = lazy(() => import('./pages/HiringPlatform/HiringPlatform'));
 const AISchoolPage = lazy(() => import('./pages/AISchool/AISchoolPage'));
 const StyleGuide = lazy(() => import('./pages/StyleGuide/StyleGuide'));
+const CheckoutPage = lazy(() => import('./pages/Checkout/CheckoutPage'));
 
 // Context Providers
 import { ResumeProvider } from './pages/AI-Tool/AI-Resume-Builder/context/ResumeContext';
@@ -56,6 +57,8 @@ function App() {
             <Route path="/ai-school/:mode" element={<AISchoolPage />} />
             <Route path="/vidyai" element={<Navigate to="/ai-school" replace />} />
             <Route path="/courses" element={<Courses />} />
+            <Route path="/checkout/:courseId" element={<CheckoutPage />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/hiring-platform" element={<HiringPlatform />} />
             <Route path="/roadmap/:courseId" element={<Roadmap />} />
             <Route path="/auth" element={<AuthPage />} />

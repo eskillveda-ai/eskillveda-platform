@@ -69,25 +69,39 @@ const CoursePreviewModal = ({ course, onClose, isEnrolled, onEnroll }) => {
           Open Visual Roadmap
         </Button>
 
-        <Button
-          onClick={() => {
-            onEnroll(course);
-            onClose();
-          }}
-          className={cn(
-            isEnrolled
-              ? 'bg-[#0c53a0] text-white hover:bg-[#0a4484]'
-              : course.price > 0
-              ? 'bg-[#fcd00f] text-slate-950 font-bold hover:bg-[#e6bd05] shadow-sm'
-              : 'bg-[#22c55e] text-slate-950 font-extrabold hover:bg-[#16a34a] hover:text-white shadow-sm'
-          )}
-        >
-          {isEnrolled
-            ? 'Resume Masterclass'
-            : course.price > 0
-            ? `Enroll for ₹${course.price}`
-            : 'Watch Free'}
-        </Button>
+        {isEnrolled ? (
+          <Button
+            onClick={() => {
+              navigate(`/roadmap/${course.id}`);
+              onClose();
+            }}
+            className="bg-[#0c53a0] text-white hover:bg-[#0a4484] font-bold"
+          >
+            Resume Masterclass
+          </Button>
+        ) : (
+          <>
+            <Button
+              onClick={() => {
+                navigate(`/checkout/${course.id}?plan=paid`);
+                onClose();
+              }}
+              className="bg-[#fcd00f] text-slate-950 font-bold hover:bg-[#e6bd05] shadow-sm"
+            >
+              Buy Course ({course.price > 0 ? `₹${course.price}` : '₹0'})
+            </Button>
+
+            <Button
+              onClick={() => {
+                navigate(`/checkout/${course.id}?plan=free`);
+                onClose();
+              }}
+              className="bg-[#10b981] text-white font-extrabold hover:bg-[#059669] shadow-sm"
+            >
+              Buy for Free (₹0)
+            </Button>
+          </>
+        )}
 
         <button
           type="button"

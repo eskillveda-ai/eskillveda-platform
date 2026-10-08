@@ -1,12 +1,75 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Sun, Moon, Menu, X, User, LogOut, LayoutDashboard } from 'lucide-react';
+import { 
+  Sun, 
+  Moon, 
+  Menu, 
+  X, 
+  User, 
+  LogOut, 
+  LayoutDashboard, 
+  ChevronDown, 
+  ChevronRight, 
+  Layers, 
+  Cpu, 
+  Bot, 
+  Atom, 
+  FlaskConical, 
+  Sparkles 
+} from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { Button, Badge } from '../ui';
 import { cn } from '../../lib/utils';
 
+const courseDomains = [
+  {
+    id: 'all',
+    label: 'All Masterclasses',
+    desc: 'Browse complete tech & science curriculum',
+    url: '/courses',
+    icon: Layers,
+    color: 'text-sky-500 bg-sky-500/10'
+  },
+  {
+    id: 'ai',
+    label: 'AI & Machine Learning',
+    desc: 'Generative AI, LLMs, Computer Vision & Data',
+    url: '/courses?domain=ai',
+    icon: Cpu,
+    color: 'text-indigo-500 bg-indigo-500/10'
+  },
+  {
+    id: 'robotics',
+    label: 'Robotics & Automation',
+    desc: 'ROS 2, Autonomous Bots & Embedded AI',
+    url: '/courses?domain=robotics',
+    icon: Bot,
+    color: 'text-amber-500 bg-amber-500/10'
+  },
+  {
+    id: 'quantum',
+    label: 'Quantum Computing',
+    desc: 'Qiskit, Superposition & Quantum Algorithms',
+    url: '/courses?domain=quantum',
+    icon: Atom,
+    color: 'text-purple-500 bg-purple-500/10'
+  },
+  {
+    id: 'life-science',
+    label: 'Life Science',
+    desc: 'Cosmetics Science Formulation & Clinical Trials (Pharma MNCs)',
+    url: '/courses?domain=life-science',
+    icon: FlaskConical,
+    color: 'text-emerald-500 bg-emerald-500/10',
+    badge: 'NEW'
+  }
+];
+
 const Navbar = ({ toggleTheme, theme }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [coursesDropdownOpen, setCoursesDropdownOpen] = useState(false);
+  const [mobileCoursesExpanded, setMobileCoursesExpanded] = useState(false);
+  const coursesDropdownRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, user, logout } = useAuth();
@@ -14,7 +77,7 @@ const Navbar = ({ toggleTheme, theme }) => {
   const navLinks = [
     { label: 'Home', url: '/' },
     { label: 'AI School', url: '/ai-school', badge: 'VidyAI', badgeVariant: 'ai' },
-    { label: 'Courses', url: '/courses' },
+    { label: 'Courses', url: '/courses', hasDropdown: true },
     { label: 'Hiring Platform', url: '/hiring-platform', badge: 'PRO', badgeVariant: 'pro' },
     { label: 'AI Tools', url: '/ai-tools', badgeVariant: 'default' },
     { label: 'Blogs', url: '/blogs' },
@@ -117,6 +180,83 @@ const Navbar = ({ toggleTheme, theme }) => {
         <div className="hidden lg:flex items-center gap-1.5 xl:gap-2.5">
           {navLinks.map((link) => {
             const active = isActiveRoute(link.url);
+            if (link.hasDropdown) {
+              return (
+                <div
+                  key={link.url}
+                  className="relative"
+                  onMouseEnter={() => setCoursesDropdownOpen(true)}
+                  onMouseLeave={() => setCoursesDropdownOpen(false)}
+                >
+                  <Link
+                    to={link.url}
+                    onClick={() => setCoursesDropdownOpen(false)}
+                    className={cn(
+                      'relative px-3.5 py-1.5 text-[13.5px] sm:text-sm font-medium rounded-[var(--radius-md)] transition-colors inline-flex items-center gap-1.5 justify-center',
+                      active
+                        ? 'text-[var(--color-primary)] font-semibold bg-[var(--color-primary-subtle)] dark:text-sky-300 dark:bg-sky-500/20'
+                        : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-surface)] dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/60'
+                    )}
+                  >
+                    <span>{link.label}</span>
+                    <ChevronDown
+                      size={13}
+                      className={cn(
+                        'transition-transform duration-200 text-[var(--color-text-muted)]',
+                        coursesDropdownOpen && 'rotate-180 text-[var(--color-primary)]'
+                      )}
+                    />
+                  </Link>
+
+                  {/* Dropdown Menu */}
+                  {coursesDropdownOpen && (
+                    <div 
+                      className="absolute top-full left-0 mt-1 w-84 rounded-[var(--radius-lg)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-xl p-2 z-50 backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-150"
+                    >
+                      <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] flex items-center justify-between border-b border-[var(--color-border-subtle)] mb-1">
+                        <span>Select Learning Domain</span>
+                        <Sparkles size={12} className="text-[var(--color-accent)]" />
+                      </div>
+
+                      <div className="flex flex-col gap-1">
+                        {courseDomains.map((dom) => {
+                          const IconComp = dom.icon;
+                          return (
+                            <Link
+                              key={dom.id}
+                              to={dom.url}
+                              onClick={() => setCoursesDropdownOpen(false)}
+                              className="flex items-start gap-3 p-2.5 rounded-[var(--radius-md)] hover:bg-[var(--color-bg-elevated)] transition-colors group/item"
+                            >
+                              <div className={cn('p-2 rounded-lg shrink-0 mt-0.5', dom.color)}>
+                                <IconComp size={16} />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-semibold text-[var(--color-text-primary)] group-hover/item:text-[var(--color-primary)] transition-colors truncate">
+                                    {dom.label}
+                                  </span>
+                                  {dom.badge && (
+                                    <span className="px-1.5 py-0.2 text-[9px] font-extrabold uppercase bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 rounded-full">
+                                      {dom.badge}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-[var(--color-text-muted)] leading-tight truncate mt-0.5">
+                                  {dom.desc}
+                                </p>
+                              </div>
+                              <ChevronRight size={13} className="text-[var(--color-text-muted)] opacity-0 group-hover/item:opacity-100 transition-opacity self-center shrink-0" />
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
             return (
               <Link
                 key={link.url}
@@ -243,6 +383,67 @@ const Navbar = ({ toggleTheme, theme }) => {
         <div className="flex flex-col gap-1 overflow-y-auto flex-1">
           {navLinks.map((link) => {
             const active = isActiveRoute(link.url);
+            if (link.hasDropdown) {
+              return (
+                <div key={link.url} className="flex flex-col">
+                  <div className="flex items-center justify-between min-h-[48px] rounded-[var(--radius-md)]">
+                    <button
+                      type="button"
+                      onClick={() => handleMobileNavClick(link.url)}
+                      className={cn(
+                        'flex-1 text-left px-4 py-3 text-sm font-medium transition-colors',
+                        active
+                          ? 'bg-[var(--color-primary-subtle)] text-[var(--color-primary)] font-semibold dark:bg-sky-500/20 dark:text-sky-300'
+                          : 'text-[var(--color-text-primary)] hover:bg-[var(--color-bg-elevated)] dark:text-slate-200 dark:hover:bg-slate-800'
+                      )}
+                    >
+                      <span>{link.label}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMobileCoursesExpanded(!mobileCoursesExpanded)}
+                      className="px-3 py-3 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] cursor-pointer"
+                      aria-label="Toggle domains submenu"
+                    >
+                      <ChevronDown
+                        size={16}
+                        className={cn(
+                          'transition-transform duration-200',
+                          mobileCoursesExpanded && 'rotate-180'
+                        )}
+                      />
+                    </button>
+                  </div>
+
+                  {mobileCoursesExpanded && (
+                    <div className="pl-3 pr-1 py-1 flex flex-col gap-1 border-l-2 border-[var(--color-primary)]/40 ml-4 mb-1">
+                      {courseDomains.map((dom) => {
+                        const IconComp = dom.icon;
+                        return (
+                          <button
+                            key={dom.id}
+                            type="button"
+                            onClick={() => handleMobileNavClick(dom.url)}
+                            className="text-left px-3 py-2 rounded-[var(--radius-md)] text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-elevated)] flex items-center justify-between cursor-pointer"
+                          >
+                            <div className="flex items-center gap-2 truncate">
+                              <IconComp size={14} className="text-[var(--color-primary)] shrink-0" />
+                              <span className="truncate font-medium">{dom.label}</span>
+                            </div>
+                            {dom.badge && (
+                              <span className="px-1.5 py-0.2 text-[8px] font-bold bg-emerald-500/20 text-emerald-500 rounded-full">
+                                {dom.badge}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
             return (
               <button
                 key={link.url}

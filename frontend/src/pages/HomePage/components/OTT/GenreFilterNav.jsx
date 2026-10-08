@@ -1,12 +1,15 @@
 import React from 'react';
 import { ottCategories } from './ottCoursesData';
 import { cn } from '../../../../lib/utils';
-import { Sparkles, TrendingUp, Cpu, Code2, Palette, Server, Layers } from 'lucide-react';
+import { Sparkles, TrendingUp, Cpu, Code2, Palette, Server, Layers, FlaskConical, Bot, Atom } from 'lucide-react';
 
 const iconMap = {
   all: Layers,
   trending: TrendingUp,
+  'life-science': FlaskConical,
   ai: Cpu,
+  robotics: Bot,
+  quantum: Atom,
   web: Code2,
   design: Palette,
   cloud: Server,

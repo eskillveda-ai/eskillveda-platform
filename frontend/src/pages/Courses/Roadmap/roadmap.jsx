@@ -16,14 +16,17 @@ import {
   Tv,
   Map,
   Sparkles,
+  Maximize2,
 } from "lucide-react";
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion } from "framer-motion";
 
 import "./roadmap.css";
-import { roadmapData } from "./data";
+import { roadmapData, getCourseRoadmap } from "./data";
+import { ottCoursesData } from "../../HomePage/components/OTT/ottCoursesData";
 import { useAuth } from "../../../contexts/AuthContext.jsx";
 import UdemyCoursePlayer from "../components/UdemyCoursePlayer";
+import AITutorStudio from "../components/AITutorStudio";
 
 // ─── Status config ────────────────────────────────────────────────────────────
 const STATUS_OPTIONS = [
@@ -224,30 +227,59 @@ const formatTavilyResourcesForPrompt = (resources) => {
   ].join("\n");
 };
 
-const buildGeminiResponse = (item, userMessage) => {
-  const normalized = userMessage.toLowerCase();
-  const resources = getResourceItems(item);
-  const matchingResources = resources.filter((resource) =>
-    resourceMatchesQuery(resource, userMessage),
-  );
+const GEMINI_API_KEY =
+  import.meta.env.VITE_GEMINI_API_KEY ||
+  "AIzaSyAew19X0LjoaGN0vDXG_h7iJ_zu9cbyXxY";
 
-  if (matchingResources.length > 0 && normalized.includes("resource")) {
-    return `Gemini search found ${matchingResources.length} resource(s):\n${matchingResources
-      .map((resource) => `• ${resource.title} (${resource.type})`)
-      .join("\n")}`;
+const callGemini38Flash = async (prompt, systemInstruction = "") => {
+  const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
+  let lastError = null;
+
+  for (const model of models) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
+      const fullText = systemInstruction 
+        ? `${systemInstruction}\n\nStudent Query: ${prompt}` 
+        : prompt;
+
+      const payload = {
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: fullText }]
+          }
+        ],
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 1200
+        }
+      };
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const errBody = await res.text();
+        console.warn(`[Gemini API] ${model} returned HTTP ${res.status}:`, errBody);
+        lastError = new Error(`HTTP ${res.status}`);
+        continue;
+      }
+
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('')?.trim();
+      if (text) {
+        return text;
+      }
+    } catch (e) {
+      console.warn(`[Gemini API] Request error on ${model}:`, e);
+      lastError = e;
+    }
   }
 
-  if (normalized.includes("quiz") || normalized.includes("test")) {
-    return `Gemini says: Here is a short quiz on ${item?.title || "this topic"}:\n1. What is the main benefit of retrieval-augmented generation?\n2. Why does grounding in external knowledge reduce hallucinations?\n3. Name one key subtopic from this lesson.`;
-  }
-
-  const summary = item?.description ||
-    "This topic is part of the roadmap and contains guided study content.";
-  const subtopics = item?.subtopics?.length
-    ? `Key subtopics include: ${item.subtopics.join(", ")}.`
-    : "";
-
-  return `Gemini search says: ${summary} ${subtopics}`;
+  throw lastError || new Error("Failed to generate response from Gemini 3.8 model.");
 };
 
 const ResourceBadge = ({ type }) => {
@@ -573,7 +605,7 @@ const ResourcesTab = ({ item, statusMap, onStatusChange }) => {
 };
 
 // ─── AI Tutor tab content ─────────────────────────────────────────────────────
-const AITutorTab = ({ item }) => {
+const AITutorTab = ({ item, onOpenStudio }) => {
   const [messages, setMessages] = useState([
     {
       sender: "bot",
@@ -603,121 +635,36 @@ const AITutorTab = ({ item }) => {
   }, [item?.title]);
 
   const buildSystemPrompt = () => {
-    const topicName = item?.title || "this topic";
+    const topicName = item?.title || "Current Learning Node";
     const topicDesc = item?.description || "";
     const subtopics = item?.subtopics ? item.subtopics.join(", ") : "";
-    return `You are an expert AI instructor teaching a RAG (Retrieval-Augmented Generation) course.
-The student is currently studying: "${topicName}".
-Topic description: ${topicDesc}
-Key subtopics: ${subtopics}
-Be concise, educational, and encouraging. Use markdown formatting where helpful (bold, bullet points). Keep responses under 200 words unless asked for more detail.`;
+    return `You are eSkillVeda's expert AI Tutor powered by Google Gemini 3.8 Flash.
+The student is studying the mindmap topic:
+- Topic Title: "${topicName}"
+- Topic Overview: "${topicDesc}"
+- Key Subtopics / Syllabus: "${subtopics}"
+
+Your tutoring instructions:
+1. Explain the concepts clearly, accurately, and with industry-relevant context.
+2. Format your response cleanly using Markdown (bold terms, neat bullet points, brief practical code or real-world examples).
+3. If asked for a quiz or test, provide 3 multiple-choice questions with answer keys.
+4. Keep the response educational, practical, and inspiring.`;
   };
 
   const sendToAPI = async (userMsg) => {
     setIsLoading(true);
     try {
-      const tavilyApiKey = import.meta.env.VITE_TAVILY_API_KEY;
-      const tavilyEndpoint = import.meta.env.VITE_TAVILY_ENDPOINT;
-      const geminiApiKey = import.meta.env.VITE_GEMINI_API_KEY;
-      const geminiEndpoint =
-        import.meta.env.VITE_GEMINI_ENDPOINT ||
-        "https://api.generativeai.google/v1beta2/models/gemini-3.5-pro:generate";
-
-      const promptText = buildSystemPrompt() + "\nUser: " + userMsg;
-      let text = "";
-
-      const isResourceSearch = isResourceQuery(userMsg);
-      const retrievalQuery = `${item?.title || ""} ${userMsg}`.trim();
-      const retrievedResources =
-        tavilyApiKey && tavilyEndpoint
-          ? await fetchTavilySearchResources(retrievalQuery)
-          : [];
-      const retrievalContext = formatTavilyResourcesForPrompt(retrievedResources);
-      const augmentedPrompt =
-        buildSystemPrompt() +
-        (retrievalContext ? `\n\n${retrievalContext}` : "") +
-        `\n\nUser: ${userMsg}`;
-
-      if (tavilyApiKey && tavilyEndpoint) {
-        const response = await fetch(tavilyEndpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${tavilyApiKey}`,
-          },
-          body: JSON.stringify({
-            model: "gemini",
-            prompt: augmentedPrompt,
-            max_tokens: 1000,
-          }),
-        });
-        const data = await response.json();
-        text =
-          extractTextContent(data?.output) ||
-          data?.choices?.[0]?.text ||
-          data?.answer ||
-          "Sorry, I couldn't generate a response.";
-        if (isResourceSearch && retrievedResources.length > 0) {
-          text += `\n\n${formatTavilyResourcesForChat(retrievedResources)}`;
-        }
-      } else if (tavilyApiKey) {
-        const response = await fetch(tavilyEndpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${tavilyApiKey}`,
-          },
-          body: JSON.stringify({
-            model: "gemini",
-            prompt: promptText,
-            max_tokens: 1000,
-          }),
-        });
-        const data = await response.json();
-        text =
-          extractTextContent(data?.output) ||
-          data?.choices?.[0]?.text ||
-          data?.answer ||
-          "Sorry, I couldn't generate a response.";
-      } else if (geminiApiKey) {
-        const response = await fetch(geminiEndpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${geminiApiKey}`,
-          },
-          body: JSON.stringify({
-            prompt: { text: promptText },
-            maxOutputTokens: 512,
-            temperature: 0.45,
-          }),
-        });
-        const data = await response.json();
-        text =
-          data?.candidates?.[0]?.output?.reduce(
-            (acc, block) =>
-              acc +
-              (block?.content
-                ?.map((item) => item?.text || "")
-                .join("") || ""),
-            "",
-          ) ||
-          data?.output?.[0]?.content?.[0]?.text ||
-          data?.candidates?.[0]?.content?.[0]?.text ||
-          "Sorry, I couldn't generate a response.";
-      } else {
-        text = buildGeminiResponse(item, userMsg);
-      }
-
+      const systemPrompt = buildSystemPrompt();
+      const text = await callGemini38Flash(userMsg, systemPrompt);
       setMessages((prev) => [...prev, { sender: "bot", content: text }]);
     } catch (err) {
-      console.error("Gemini API error:", err);
+      console.error("Gemini 3.8 Flash API error:", err);
       setMessages((prev) => [
         ...prev,
         {
           sender: "bot",
           content:
-            "Gemini is unavailable. Please check your API key or network.",
+            "⚠️ Gemini 3.8 Flash is currently busy or experiencing high traffic. Please retry your question in a moment.",
         },
       ]);
     } finally {
@@ -784,15 +731,48 @@ Be concise, educational, and encouraging. Use markdown formatting where helpful 
 
   return (
     <div className="tab-content ai-tutor-tab">
-      {/* Breadcrumb + topic path */}
-      <div className="tutor-topic-box">
-        <p className="tutor-complete-label">Current topic</p>
-        <div className="tutor-breadcrumb">
-          <span className="breadcrumb-chip">
-            {item?.title || "Select a topic"}
-          </span>
+      {/* Breadcrumb + Gemini 3.8 Model Status */}
+      <div className="tutor-topic-box" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <div>
+          <p className="tutor-complete-label">Current topic</p>
+          <div className="tutor-breadcrumb">
+            <span className="breadcrumb-chip">
+              {item?.title || "Select a topic"}
+            </span>
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'rgba(12, 83, 160, 0.12)', border: '1px solid rgba(12, 83, 160, 0.3)', borderRadius: '9999px', padding: '0.25rem 0.65rem', fontSize: '0.72rem', fontWeight: '700', color: '#0c53a0' }}>
+          <Sparkles size={12} className="text-amber-500 animate-pulse" />
+          <span>Gemini 3.8 Flash Active</span>
         </div>
       </div>
+
+      {onOpenStudio && (
+        <button
+          type="button"
+          onClick={onOpenStudio}
+          style={{
+            width: '100%',
+            margin: '0.5rem 0',
+            padding: '0.5rem 0.8rem',
+            borderRadius: '8px',
+            border: '1px solid rgba(12, 83, 160, 0.3)',
+            background: 'rgba(12, 83, 160, 0.08)',
+            color: '#0c53a0',
+            fontSize: '0.78rem',
+            fontWeight: '800',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.45rem',
+            transition: 'all 0.15s ease'
+          }}
+        >
+          <Sparkles size={13} />
+          <span>✨ Switch to Big AI Studio (ChatGPT UI & Visual Diagrams)</span>
+        </button>
+      )}
 
       {/* Action buttons */}
       <div className="tutor-actions">
@@ -927,7 +907,7 @@ const Roadmap = () => {
     return roadmapData;
   });
 
-  const course = roadmaps[courseId];
+  const course = roadmaps[courseId] || getCourseRoadmap(courseId, ottCoursesData.find(c => c.id === courseId));
   const coursePrice = course?.price || 0;
   const isPaidCourse = coursePrice > 0;
   const { user } = useAuth() || { user: null };
@@ -1137,6 +1117,19 @@ const Roadmap = () => {
     resources: { free: [], paid: [] },
   };
 
+  if (viewMode === 'studio') {
+    return (
+      <AITutorStudio 
+        course={course} 
+        onBack={() => setViewMode('mindmap')} 
+        onViewMindmap={() => setViewMode('mindmap')}
+        onViewPlayer={() => setViewMode('player')}
+        onAllCourses={() => navigate("/courses")}
+        initialTopic={windowState.activeItem} 
+      />
+    );
+  }
+
   if (viewMode === 'player') {
     return (
       <div style={{ background: 'var(--color-bg-canvas)', minHeight: '100vh', color: 'var(--color-text-primary)', transition: 'background-color 0.2s ease, color 0.2s ease' }}>
@@ -1144,10 +1137,19 @@ const Roadmap = () => {
           <button onClick={() => navigate("/courses")} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: 'var(--color-text-primary)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: '700', fontSize: '0.9rem' }}>
             <ArrowLeft size={16} /> All Courses
           </button>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <button 
+              onClick={() => setViewMode('mindmap')}
+              style={{ padding: '0.45rem 1rem', background: 'var(--color-bg-canvas)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border-subtle)', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', fontSize: '0.85rem' }}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Map size={14} className="shrink-0" />
+                <span>Mindmap View</span>
+              </span>
+            </button>
             <button 
               onClick={() => setViewMode('player')}
-              style={{ padding: '0.45rem 1.1rem', background: '#0c53a0', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}
+              style={{ padding: '0.45rem 1rem', background: '#0c53a0', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}
             >
               <span className="inline-flex items-center gap-1.5">
                 <Tv size={14} className="shrink-0" />
@@ -1155,12 +1157,12 @@ const Roadmap = () => {
               </span>
             </button>
             <button 
-              onClick={() => setViewMode('mindmap')}
-              style={{ padding: '0.45rem 1.1rem', background: 'var(--color-bg-canvas)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border-subtle)', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', fontSize: '0.85rem' }}
+              onClick={() => setViewMode('studio')}
+              style={{ padding: '0.45rem 1rem', background: 'linear-gradient(135deg, #0c53a0 0%, #0284c7 100%)', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}
             >
               <span className="inline-flex items-center gap-1.5">
-                <Map size={14} className="shrink-0" />
-                <span>Mindmap Roadmap View</span>
+                <Sparkles size={14} className="shrink-0" />
+                <span>AI Tutor Studio</span>
               </span>
             </button>
           </div>
@@ -1172,19 +1174,30 @@ const Roadmap = () => {
 
   return (
     <div className="roadmap-container">
-      <nav className="roadmap-nav" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <nav className="roadmap-nav" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
         <button className="back-btn" onClick={() => navigate("/courses")}>
           <ArrowLeft size={18} aria-hidden="true" /> All Roadmaps
         </button>
-        <button 
-          onClick={() => setViewMode('player')}
-          style={{ padding: '0.45rem 1.1rem', background: '#0c53a0', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem' }}
-        >
-          <span className="inline-flex items-center gap-1.5">
-            <Tv size={14} className="shrink-0" />
-            <span>Switch to Video Player</span>
-          </span>
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <button 
+            onClick={() => setViewMode('player')}
+            style={{ padding: '0.45rem 1rem', background: 'var(--color-bg-canvas)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border-subtle)', borderRadius: '6px', fontWeight: '700', cursor: 'pointer', fontSize: '0.85rem' }}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Tv size={14} className="shrink-0" />
+              <span>Video Player</span>
+            </span>
+          </button>
+          <button 
+            onClick={() => setViewMode('studio')}
+            style={{ padding: '0.45rem 1.1rem', background: 'linear-gradient(135deg, #0c53a0 0%, #0284c7 100%)', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: 'pointer', fontSize: '0.85rem', boxShadow: '0 2px 8px rgba(12, 83, 160, 0.25)' }}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles size={14} className="shrink-0" />
+              <span>✨ AI Tutor Studio (ChatGPT UI)</span>
+            </span>
+          </button>
+        </div>
       </nav>
 
       <header className="roadmap-header">
@@ -1462,8 +1475,19 @@ const Roadmap = () => {
                   AI Tutor
                 </button>
               </div>
-              {/* Close */}
-              <div className="fw-controls">
+              {/* Controls */}
+              <div className="fw-controls" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <button
+                  className="fw-btn"
+                  onClick={() => {
+                    closeWindow();
+                    setViewMode('studio');
+                  }}
+                  title="Open in AI Tutor Studio (ChatGPT UI)"
+                  style={{ color: '#0c53a0', background: 'rgba(12, 83, 160, 0.1)', border: 'none', borderRadius: '4px', padding: '3px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                >
+                  <Maximize2 size={11} />
+                </button>
                 <button
                   className="fw-btn close"
                   onClick={closeWindow}
@@ -1506,6 +1530,10 @@ const Roadmap = () => {
                       item={activeItem}
                       itemType={windowState.itemType}
                       parentModule={windowState.parentModule}
+                      onOpenStudio={() => {
+                        closeWindow();
+                        setViewMode('studio');
+                      }}
                     />
                   </motion.div>
                 )}

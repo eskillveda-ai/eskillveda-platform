@@ -7,6 +7,9 @@ const userSchema = new mongoose.Schema({
     email: {type: String, required: true, unique: true},
     password: {type: String, required: true},
     role: {type: String, enum: ['student', 'mentor', 'admin'], default: 'student'},
+    avatar: {type: String, default: null},
+    provider: {type: String, default: 'email'},
+    createdAt: {type: Date, default: Date.now}
 });
 
 const MongoUser = mongoose.model('user', userSchema);
@@ -47,11 +50,13 @@ const MockUser = {
     async create(data) {
         const db = readMockDb();
         const newUser = {
-            _id: 'mock-' + Math.random().toString(36).substring(2, 11),
+            _id: 'usr-' + Math.random().toString(36).substring(2, 11),
             name: data.name,
             email: data.email,
             password: data.password,
             role: data.role || 'student',
+            avatar: data.avatar || null,
+            provider: data.provider || 'email',
             createdAt: new Date().toISOString()
         };
         db.push(newUser);

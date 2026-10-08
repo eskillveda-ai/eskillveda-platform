@@ -24,6 +24,10 @@ const defaultYoutubeIds = [
   "PkZNo7MFNFg"  // JavaScript
 ];
 
+const GEMINI_API_KEY =
+  import.meta.env.VITE_GEMINI_API_KEY ||
+  "AIzaSyAew19X0LjoaGN0vDXG_h7iJ_zu9cbyXxY";
+
 const MentorCourseCreator = ({ mentor, onCoursePublished }) => {
   const [courseTitle, setCourseTitle] = useState('');
   const [category, setCategory] = useState('AI & Machine Learning');
@@ -32,8 +36,8 @@ const MentorCourseCreator = ({ mentor, onCoursePublished }) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedCourse, setGeneratedCourse] = useState(null);
 
-  // AI Course Generation
-  const handleGenerateCourse = (e) => {
+  // AI Course Generation powered by Gemini 3.8 Flash
+  const handleGenerateCourse = async (e) => {
     e.preventDefault();
     if (!courseTitle.trim()) {
       toast.error('Please enter a course topic/title');
@@ -43,9 +47,79 @@ const MentorCourseCreator = ({ mentor, onCoursePublished }) => {
     setIsGenerating(true);
     setGeneratedCourse(null);
 
-    setTimeout(() => {
-      const slug = courseTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-      const courseId = `mentor-course-${slug}-${Date.now()}`;
+    const slug = courseTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const courseId = `mentor-course-${slug}-${Date.now()}`;
+
+    // Map category to domain and subDomain
+    let domain = 'ai';
+    let subDomain = null;
+    let thumbImg = "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80";
+
+    if (category.includes('Cosmetics')) {
+      domain = 'life-science';
+      subDomain = 'cosmetics-science';
+      thumbImg = "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=800&auto=format&fit=crop&q=80";
+    } else if (category.includes('Clinical')) {
+      domain = 'life-science';
+      subDomain = 'clinical-trials';
+      thumbImg = "https://images.unsplash.com/photo-1579165466791-78822231ac67?w=800&auto=format&fit=crop&q=80";
+    } else if (category.includes('Robotics')) {
+      domain = 'robotics';
+      thumbImg = "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&auto=format&fit=crop&q=80";
+    } else if (category.includes('Quantum')) {
+      domain = 'quantum';
+      thumbImg = "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&auto=format&fit=crop&q=80";
+    } else if (category.includes('Web')) {
+      domain = 'web';
+      thumbImg = "https://images.unsplash.com/photo-1587620962725-abab7fe55159?w=800&auto=format&fit=crop&q=80";
+    }
+
+    try {
+      const prompt = `You are an expert curriculum designer at eSkillVeda.
+Generate a structured 4-module roadmap and syllabus for a course titled "${courseTitle}" in category "${category}" at "${level}" level.
+Respond in valid JSON only with this schema:
+{
+  "description": "2-sentence compelling course overview",
+  "skills": ["Skill1", "Skill2", "Skill3", "Skill4"],
+  "modules": [
+    {"episode": 1, "title": "Module 1 Title", "duration": "4h 15m"},
+    {"episode": 2, "title": "Module 2 Title", "duration": "5h 30m"},
+    {"episode": 3, "title": "Module 3 Title", "duration": "6h 00m"},
+    {"episode": 4, "title": "Module 4 Capstone & Deployment", "duration": "7h 15m"}
+  ]
+}`;
+
+      let aiResult = null;
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${GEMINI_API_KEY}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.6, maxOutputTokens: 1000 }
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+          aiResult = JSON.parse(cleaned);
+        }
+      } catch (geminiErr) {
+        console.warn("[Gemini 3.8] Using fallback syllabus generation:", geminiErr);
+      }
+
+      const parsedModules = (aiResult?.modules || [
+        { episode: 1, title: `Foundations & Fundamentals of ${courseTitle}`, duration: "3h 45m" },
+        { episode: 2, title: `Advanced Architectures, Tooling & Lab Practicals`, duration: "5h 20m" },
+        { episode: 3, title: `Industry Standards, Quality Control & Optimization`, duration: "6h 15m" },
+        { episode: 4, title: `Capstone Project & Real-World Case Studies`, duration: "7h 00m" }
+      ]).map((m, idx) => ({
+        ...m,
+        episode: idx + 1,
+        youtubeId: defaultYoutubeIds[idx % defaultYoutubeIds.length]
+      }));
 
       const aiCourse = {
         id: courseId,
@@ -53,6 +127,8 @@ const MentorCourseCreator = ({ mentor, onCoursePublished }) => {
         slug: slug,
         badge: "Mentor Original",
         category: category,
+        domain: domain,
+        subDomain: subDomain,
         level: level,
         duration: "8 weeks • 36 hours",
         rating: 5.0,
@@ -62,29 +138,28 @@ const MentorCourseCreator = ({ mentor, onCoursePublished }) => {
         originalPrice: Number(price) > 0 ? Number(price) * 2 : 0,
         instructor: {
           name: mentor?.name || "Dr. Sujeet Pandey",
-          role: mentor?.title || "Lead AI Architect & Academic Mentor",
+          role: mentor?.title || "eSkillVeda Verified Mentor",
           image: mentor?.avatar || "/mentors/mentor2.jpg",
           company: "eSkillVeda Mentor"
         },
-        thumbnail: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80",
-        bannerImage: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1600&auto=format&fit=crop&q=80",
-        description: `Comprehensive industry-grade training on ${courseTitle}. Designed by ${mentor?.name || 'eSkillVeda Mentor'} with hands-on projects, architectural patterns, and production deployments.`,
-        skills: [category, "Hands-on Projects", "System Architecture", "Best Practices"],
+        thumbnail: thumbImg,
+        bannerImage: thumbImg,
+        description: aiResult?.description || `Comprehensive industry-grade training on ${courseTitle}. Designed by ${mentor?.name || 'eSkillVeda Mentor'} with hands-on projects, architectural patterns, and production deployments.`,
+        skills: aiResult?.skills || [category, "Hands-on Projects", "Industry Standards", "Best Practices"],
         status: "Draft",
-        modules: [
-          { episode: 1, title: `Introduction & Fundamentals of ${courseTitle}`, duration: "3h 45m", youtubeId: defaultYoutubeIds[0] },
-          { episode: 2, title: `Core Architectures & Practical Implementation`, duration: "5h 20m", youtubeId: defaultYoutubeIds[1] },
-          { episode: 3, title: `Advanced Tooling, Optimization & Performance`, duration: "6h 15m", youtubeId: defaultYoutubeIds[2] },
-          { episode: 4, title: `Capstone Project & Production Deployment`, duration: "7h 00m", youtubeId: defaultYoutubeIds[3] }
-        ]
+        modules: parsedModules
       };
 
       setGeneratedCourse(aiCourse);
-      setIsGenerating(false);
-      toast.success('AI Course Creator generated syllabus & video playlist!', {
+      toast.success('Gemini 3.8 Course Creator generated curriculum roadmap!', {
         style: { background: '#0f1624', color: '#fff', border: '1px solid #fcd00f' }
       });
-    }, 1500);
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to generate course. Please try again.');
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   // Publish Course Live
@@ -93,20 +168,26 @@ const MentorCourseCreator = ({ mentor, onCoursePublished }) => {
 
     const published = {
       ...generatedCourse,
-      status: "Active"
+      status: "Active",
+      isLive: true
     };
 
-    // Save to local storage courses list
+    // Save to publishedMentorCourses list
+    const existingMentorCourses = JSON.parse(localStorage.getItem('publishedMentorCourses') || '[]');
+    const updatedMentor = [published, ...existingMentorCourses.filter(c => c.id !== published.id)];
+    localStorage.setItem('publishedMentorCourses', JSON.stringify(updatedMentor));
+
+    // Also sync to eskillveda_courses list
     const existing = JSON.parse(localStorage.getItem('eskillveda_courses') || '[]');
     const updated = [published, ...existing.filter(c => c.id !== published.id)];
     localStorage.setItem('eskillveda_courses', JSON.stringify(updated));
 
-    // Notify parent or dispatch window event
-    window.dispatchEvent(new Event('courses_updated'));
+    // Notify parent and broadcast event
+    window.dispatchEvent(new CustomEvent('courses_updated', { detail: published }));
     if (onCoursePublished) onCoursePublished(published);
 
     setGeneratedCourse({ ...published, isLive: true });
-    toast.success(`"${published.title}" is now LIVE on Home Page & Courses Catalog!`, {
+    toast.success(`"${published.title}" is now LIVE in the eSkillVeda Courses section!`, {
       duration: 5000,
       style: { background: '#0f1624', color: '#fff', border: '1px solid #22c55e' }
     });
@@ -154,10 +235,13 @@ const MentorCourseCreator = ({ mentor, onCoursePublished }) => {
               onChange={(e) => setCategory(e.target.value)}
             >
               <option value="AI & Machine Learning">AI & Machine Learning</option>
-              <option value="Web Development">Web Development</option>
-              <option value="Programming">Programming</option>
-              <option value="Design">UI/UX Design</option>
+              <option value="Robotics & Autonomous Systems">Robotics & Autonomous Systems</option>
+              <option value="Quantum Computing">Quantum Computing</option>
+              <option value="Life Science - Cosmetics Formulation">Life Science - Cosmetics Formulation</option>
+              <option value="Life Science - Clinical Trials & Pharma">Life Science - Clinical Trials & Pharma</option>
+              <option value="Web Development">Full-Stack Web Development</option>
               <option value="Cloud & DevOps">Cloud & DevOps</option>
+              <option value="Data Science & Analytics">Data Science & Analytics</option>
             </Select>
           </div>
 

@@ -82,8 +82,17 @@ async function handleSignup(req, res) {
             role: user.role
         }, secret);
         
-        // Send the token back to the frontend
-        return res.status(200).json({ token: token });
+        // Send the token and user details back to the frontend
+        return res.status(200).json({ 
+            token: token,
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                avatar: user.avatar || null
+            }
+        });
     } catch (error) {
         console.error("Signup Error:", error);
         return res.status(500).send("Internal Server Error");
@@ -114,8 +123,17 @@ async function handleLogin(req, res) {
             role: user.role || 'student'
         }, secret);
         
-        // Send the token back to the frontend
-        return res.status(200).json({ token: token });
+        // Send the token and user details back to the frontend
+        return res.status(200).json({ 
+            token: token,
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role || 'student',
+                avatar: user.avatar || null
+            }
+        });
     } catch (error) {
         console.error("Login Error:", error);
         return res.status(500).send("Internal Server Error");
@@ -124,33 +142,44 @@ async function handleLogin(req, res) {
 
 async function handleSocialLogin(req, res) {
     try {
-        const { name, email, role, provider } = req.body;
+        const { name, email, role, provider, avatar } = req.body;
         if (!email) {
             return res.status(400).json({ message: "Email is required for social login." });
         }
         
+        const cleanEmail = email.toLowerCase().trim();
+
         // Find if user already exists
-        let user = await User.findOne({ email: email });
+        let user = await User.findOne({ email: cleanEmail });
         
         if (!user) {
-            // Create user with a dummy/hashed random password
-            const dummyPassword = Math.random().toString(36).substring(2, 15);
+            // Create user in database with hashed secure random password
+            const dummyPassword = Math.random().toString(36).substring(2, 15) + '!A1';
             const hashPassword = await bcrypt.hash(dummyPassword, 10);
             user = await User.create({
-                name: name || `${provider} User`,
-                email: email,
+                name: name || `${provider || 'Google'} User`,
+                email: cleanEmail,
                 password: hashPassword,
-                role: role || 'student'
+                role: role || 'student',
+                avatar: avatar || null,
+                provider: provider || 'Google'
             });
+            console.log(`[Database] Created new user in DB: ${cleanEmail} (${user.role}) via ${provider || 'Google'}`);
         } else {
-            // If the user already exists, check if role matches. If not, update it
-            if (role && user.role !== role) {
+            // If the user already exists, update role, avatar, or name if needed
+            const updates = {};
+            if (role && user.role !== role) updates.role = role;
+            if (avatar && user.avatar !== avatar) updates.avatar = avatar;
+            if (name && (!user.name || user.name.includes('User'))) updates.name = name;
+            
+            if (Object.keys(updates).length > 0) {
                 user = await User.findOneAndUpdate(
-                    { email: email },
-                    { role: role },
+                    { email: cleanEmail },
+                    updates,
                     { new: true }
                 );
             }
+            console.log(`[Database] Found existing user in DB: ${cleanEmail} (${user.role})`);
         }
         
         // Create token for the user
@@ -161,7 +190,17 @@ async function handleSocialLogin(req, res) {
             role: user.role || 'student'
         }, secret);
         
-        return res.status(200).json({ token: token });
+        return res.status(200).json({ 
+            token: token,
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role || 'student',
+                avatar: user.avatar || avatar || null,
+                provider: user.provider || provider || 'Google'
+            }
+        });
     } catch (error) {
         console.error("Social Login Error:", error);
         return res.status(500).send("Internal Server Error");

@@ -289,14 +289,199 @@ export const ottCoursesData = [
       { episode: 3, title: "Distributed Caching & Database Partitioning", duration: "5h 15m" },
       { episode: 4, title: "Designing Real-World Systems: YouTube, Uber & WhatsApp", duration: "7h 00m" }
     ]
+  },
+
+  // --- LIFE SCIENCE ROW ---
+  {
+    id: "cosmetics-science-formulation",
+    rank: 6,
+    title: "Cosmetics Science: Organic Beauty Product Formulation & Development",
+    badge: "Life Science Original",
+    category: "Life Science",
+    domain: "life-science",
+    subDomain: "cosmetics-science",
+    tags: ["Organic Beauty", "Cosmetic Chemistry", "Formulation Lab", "Clean Cosmetics"],
+    level: "All Levels",
+    duration: "10 weeks • 42 hours",
+    rating: 4.96,
+    reviewsCount: 840,
+    studentsCount: "6.4k+",
+    price: 1499,
+    originalPrice: 3999,
+    discount: "62% OFF",
+    instructor: {
+      name: "Dr. Ananya Sharma",
+      role: "Lead Cosmetic Chemist & Formulation Scientist",
+      image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&auto=format&fit=crop&q=80",
+      company: "BioCosmetics Lab & Research"
+    },
+    thumbnail: "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=800&auto=format&fit=crop&q=80",
+    bannerImage: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=1600&auto=format&fit=crop&q=80",
+    description: "Learn how to develop and build high-performance beauty and personal care products with organic techniques. Master emulsion chemistry, organic skincare and haircare formulations, botanical extraction, natural preservatives, stability testing, and FDA / CDSCO regulatory compliance to launch clean beauty formulations.",
+    skills: ["Organic Formulations", "Cosmetics Chemistry", "Emulsion Science", "Natural Preservatives", "Skincare Formulation", "Haircare Development", "Safety & Stability Testing", "FDA & CDSCO Regulations"],
+    status: "Active",
+    modules: [
+      { episode: 1, title: "Fundamentals of Cosmetic Science & Skin/Hair Biology", duration: "4h 15m" },
+      { episode: 2, title: "Organic Raw Materials, Cold-Pressed Oils & Natural Surfactants", duration: "5h 30m" },
+      { episode: 3, title: "Formulating Skincare: Creams, Lotions, Serums & Organic Toners", duration: "6h 45m" },
+      { episode: 4, title: "Organic Haircare & Body Care Essentials Formulation", duration: "5h 20m" },
+      { episode: 5, title: "Natural Preservation Efficacy, Shelf-Life & Stability Testing", duration: "4h 50m" },
+      { episode: 6, title: "Scale-Up Production, INCI Labeling & Global Regulatory Standards", duration: "5h 10m" }
+    ]
+  },
+  {
+    id: "clinical-research-trials",
+    rank: 7,
+    title: "Clinical Research, Clinical Trial Phases & Pharmacovigilance Masterclass",
+    badge: "Pharma MNC Career Track",
+    category: "Life Science",
+    domain: "life-science",
+    subDomain: "clinical-trials",
+    tags: ["Clinical Trials", "Phase I-IV", "Pharma MNC", "ICH-GCP"],
+    level: "Intermediate to Advanced",
+    duration: "12 weeks • 52 hours",
+    rating: 4.98,
+    reviewsCount: 1150,
+    studentsCount: "8.9k+",
+    price: 1999,
+    originalPrice: 4999,
+    discount: "60% OFF",
+    instructor: {
+      name: "Dr. Rajesh Sen",
+      role: "Director of Clinical Research & Drug Safety",
+      image: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400&auto=format&fit=crop&q=80",
+      company: "Global Pharma & CRO Advisory"
+    },
+    thumbnail: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&auto=format&fit=crop&q=80",
+    bannerImage: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=1600&auto=format&fit=crop&q=80",
+    description: "Train for career placement in top pharmaceutical MNCs, multinational CROs, and biotech enterprises. In-depth training on the drug development lifecycle, Clinical Trial Phases (Phase 0, I, II, III, IV), ICH-GCP ethical standards, Clinical Data Management (CDM), Pharmacovigilance, and audit-ready regulatory submissions.",
+    skills: ["Clinical Trial Phases (I-IV)", "ICH-GCP Guidelines", "Pharmacovigilance (PV)", "Clinical Data Management (CDM)", "Drug Safety Audits", "Protocol Writing", "Pharma MNC Preparation"],
+    status: "Active",
+    modules: [
+      { episode: 1, title: "Drug Discovery Pipeline: From Preclinical to Clinical Transition", duration: "4h 30m" },
+      { episode: 2, title: "Deconstructing Clinical Trial Phases: Phase I, II, III & Post-Marketing IV", duration: "6h 15m" },
+      { episode: 3, title: "ICH-GCP Ethical Guidelines, IRBs & Regulatory Compliance (FDA/EMA/CDSCO)", duration: "5h 45m" },
+      { episode: 4, title: "Clinical Trial Operations, Site Monitoring & Protocol Writing", duration: "6h 00m" },
+      { episode: 5, title: "Clinical Data Management (CDM), eCRFs & EDC Workflows", duration: "5h 15m" },
+      { episode: 6, title: "Pharmacovigilance, Adverse Drug Reaction Reporting & MNC Placement Prep", duration: "6h 30m" }
+    ]
+  },
+
+  // --- ROBOTICS & QUANTUM ROW ---
+  {
+    id: "robotics-autonomous-systems",
+    rank: 8,
+    title: "Autonomous Robotics Engineering: ROS 2, Embedded AI & SLAM",
+    badge: "Robotics Original",
+    category: "Robotics",
+    domain: "robotics",
+    subDomain: "robotics",
+    tags: ["ROS 2", "Autonomous Systems", "SLAM", "Edge AI"],
+    level: "Intermediate to Advanced",
+    duration: "10 weeks • 45 hours",
+    rating: 4.94,
+    reviewsCount: 710,
+    studentsCount: "5.8k+",
+    price: 1799,
+    originalPrice: 4499,
+    discount: "60% OFF",
+    instructor: {
+      name: "Vikramaditya Roy",
+      role: "Robotics Lead & Embedded Systems Architect",
+      image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80",
+      company: "Autonomous Robotics Lab"
+    },
+    thumbnail: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&auto=format&fit=crop&q=80",
+    bannerImage: "https://images.unsplash.com/photo-1517420704952-d9f39e95b43e?w=1600&auto=format&fit=crop&q=80",
+    description: "Build real-world autonomous mobile robots and robotic manipulators. Master ROS 2, robot kinematics, SLAM (Simultaneous Localization and Mapping), LiDAR sensor fusion, Gazebo simulation, and edge AI deployment.",
+    skills: ["ROS 2", "Robot Kinematics", "SLAM & Nav2", "Sensor Fusion", "Gazebo Simulation", "Embedded C++", "Edge AI"],
+    status: "Active",
+    modules: [
+      { episode: 1, title: "ROS 2 Architecture: Nodes, Topics, Services & Actions", duration: "4h 30m" },
+      { episode: 2, title: "Robot Kinematics & Gazebo Physical Simulation", duration: "5h 45m" },
+      { episode: 3, title: "Sensor Fusion: LiDAR, IMU & Depth Cameras", duration: "6h 10m" },
+      { episode: 4, title: "SLAM (Simultaneous Localization and Mapping) & Path Planning", duration: "6h 30m" },
+      { episode: 5, title: "Deploying Computer Vision & Deep Learning on Edge Hardware", duration: "5h 20m" }
+    ]
+  },
+  {
+    id: "quantum-computing-algorithms",
+    rank: 9,
+    title: "Quantum Computing & Quantum Algorithms with Qiskit",
+    badge: "Next-Gen Quantum",
+    category: "Quantum",
+    domain: "quantum",
+    subDomain: "quantum",
+    tags: ["Quantum Computing", "Qiskit", "Quantum AI", "IBM Quantum"],
+    level: "Intermediate to Advanced",
+    duration: "8 weeks • 36 hours",
+    rating: 4.93,
+    reviewsCount: 520,
+    studentsCount: "4.2k+",
+    price: 1899,
+    originalPrice: 4699,
+    discount: "60% OFF",
+    instructor: {
+      name: "Dr. K. S. Ramanathan",
+      role: "Quantum Information Scientist",
+      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80",
+      company: "Quantum Research Group"
+    },
+    thumbnail: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&auto=format&fit=crop&q=80",
+    bannerImage: "https://images.unsplash.com/photo-1507413245164-6160d8298b31?w=1600&auto=format&fit=crop&q=80",
+    description: "Explore the frontiers of quantum computation. Understand qubits, quantum gates, superposition, and entanglement. Code and simulate quantum algorithms using IBM Qiskit and study quantum machine learning applications.",
+    skills: ["Qiskit", "Qubits & Gates", "Quantum Superposition & Entanglement", "Grover's & Shor's Algorithm", "Variational Quantum Eigensolver", "Quantum Cryptography"],
+    status: "Active",
+    modules: [
+      { episode: 1, title: "Quantum Computing Mental Model: Qubits vs Classical Bits", duration: "3h 45m" },
+      { episode: 2, title: "Single and Multi-Qubit Gates with IBM Qiskit", duration: "5h 15m" },
+      { episode: 3, title: "Quantum Superposition, Entanglement & Bell States", duration: "5h 30m" },
+      { episode: 4, title: "Quantum Algorithms: Grover's Search & Shor's Factorization", duration: "6h 40m" },
+      { episode: 5, title: "Variational Quantum Algorithms & Quantum Machine Learning", duration: "5h 20m" }
+    ]
   }
 ];
 
 export const ottCategories = [
   { id: "all", label: "All Masterclasses", icon: "Sparkles" },
-  { id: "trending", label: "Top 10 Trending", icon: "TrendingUp" },
+  { id: "life-science", label: "Life Science", icon: "FlaskConical" },
   { id: "ai", label: "AI & Machine Learning", icon: "Cpu" },
-  { id: "web", label: "Full-Stack & Web Engineering", icon: "Code2" },
-  { id: "design", label: "UI/UX Design", icon: "Palette" },
-  { id: "cloud", label: "Cloud & System Design", icon: "Server" }
+  { id: "robotics", label: "Robotics", icon: "Bot" },
+  { id: "quantum", label: "Quantum", icon: "Atom" },
+  { id: "web", label: "Web Engineering", icon: "Code2" },
+  { id: "cloud", label: "Cloud & DevOps", icon: "Server" },
+  { id: "design", label: "UI/UX Design", icon: "Palette" }
+];
+
+export const learningDomains = [
+  { 
+    id: "all", 
+    label: "All Domains", 
+    shortLabel: "All",
+    description: "Explore all masterclasses across tech, intelligence, and science disciplines" 
+  },
+  { 
+    id: "ai", 
+    label: "AI & Machine Learning", 
+    shortLabel: "AI",
+    description: "Generative AI, Large Language Models, PyTorch, Computer Vision & Data" 
+  },
+  { 
+    id: "robotics", 
+    label: "Robotics & Automation", 
+    shortLabel: "Robotics",
+    description: "ROS 2, Autonomous Mobile Systems, Kinematics, SLAM & Embedded AI" 
+  },
+  { 
+    id: "quantum", 
+    label: "Quantum Computing", 
+    shortLabel: "Quantum",
+    description: "Qiskit, Qubits & Gates, Quantum Circuits, Superposition & Algorithms" 
+  },
+  { 
+    id: "life-science", 
+    label: "Life Science", 
+    shortLabel: "Life Science",
+    description: "Cosmetics Science (Organic Beauty Formulation) & Clinical Domain (Trial Phases for Pharma MNCs)" 
+  }
 ];

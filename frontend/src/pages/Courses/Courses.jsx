@@ -20,10 +20,23 @@ import {
   RotateCcw,
   ChevronLeft,
   ChevronRight,
-  Tag
+  Tag,
+  FlaskConical,
+  Bot,
+  Atom,
+  CheckCircle2,
+  Building2,
+  Sparkle,
+  ArrowRight,
+  ShieldCheck,
+  Award,
+  Beaker,
+  Dna,
+  CreditCard,
+  Gift
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { ottCoursesData, ottCategories } from '../HomePage/components/OTT/ottCoursesData';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ottCoursesData, ottCategories, learningDomains } from '../HomePage/components/OTT/ottCoursesData';
 import CoursePreviewModal from '../HomePage/components/OTT/CoursePreviewModal';
 import { Button, Badge, Select } from '../../components/ui';
 import { cn } from '../../lib/utils';
@@ -31,7 +44,10 @@ import toast from 'react-hot-toast';
 
 const categoryIcons = {
   all: Layers,
+  'life-science': FlaskConical,
   ai: Cpu,
+  robotics: Bot,
+  quantum: Atom,
   web: Globe,
   cloud: Cloud,
   design: Palette,
@@ -41,13 +57,65 @@ const categoryIcons = {
 
 const Courses = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryDomain = searchParams.get('domain') || 'all';
+  const queryCategory = searchParams.get('category') || 'all';
+
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedDomain, setSelectedDomain] = useState(queryDomain);
+  const [selectedCategory, setSelectedCategory] = useState(
+    queryCategory !== 'all' ? queryCategory : queryDomain !== 'all' ? queryDomain : 'all'
+  );
+  const [lifeScienceSubFilter, setLifeScienceSubFilter] = useState('all');
   const [selectedLevel, setSelectedLevel] = useState('all');
   const [selectedPrice, setSelectedPrice] = useState('all');
   const [sortBy, setSortBy] = useState('trending');
   const [selectedPreviewCourse, setSelectedPreviewCourse] = useState(null);
   const [enrolledCourseIds, setEnrolledCourseIds] = useState([]);
+
+  // Synchronize state if URL search query changes
+  useEffect(() => {
+    const d = searchParams.get('domain');
+    const c = searchParams.get('category');
+    if (d) {
+      setSelectedDomain(d);
+      if (d === 'life-science' || d === 'ai' || d === 'robotics' || d === 'quantum') {
+        setSelectedCategory(d);
+      }
+    } else if (c) {
+      setSelectedCategory(c);
+      if (c === 'life-science' || c === 'ai' || c === 'robotics' || c === 'quantum') {
+        setSelectedDomain(c);
+      }
+    }
+  }, [searchParams]);
+
+  const handleDomainChange = (domain) => {
+    setSelectedDomain(domain);
+    setLifeScienceSubFilter('all');
+    if (domain !== 'all') {
+      setSelectedCategory(domain);
+      setSearchParams({ domain });
+    } else {
+      setSelectedCategory('all');
+      setSearchParams({});
+    }
+  };
+
+  const handleCategoryChange = (catId) => {
+    setSelectedCategory(catId);
+    setLifeScienceSubFilter('all');
+    if (catId === 'life-science' || catId === 'ai' || catId === 'robotics' || catId === 'quantum') {
+      setSelectedDomain(catId);
+      setSearchParams({ domain: catId });
+    } else if (catId === 'all') {
+      setSelectedDomain('all');
+      setSearchParams({});
+    } else {
+      setSelectedDomain('all');
+      setSearchParams({ category: catId });
+    }
+  };
 
   // Category Pills Horizontal Scroll State
   const pillsScrollRef = useRef(null);
@@ -77,7 +145,37 @@ const Courses = () => {
     }
   };
 
-  // Load enrolled courses from localStorage
+  // Load enrolled courses and mentor published courses
+  const [mentorPublishedCourses, setMentorPublishedCourses] = useState(() => {
+    try {
+      const savedMentor = JSON.parse(localStorage.getItem('publishedMentorCourses') || '[]');
+      const savedEskill = JSON.parse(localStorage.getItem('eskillveda_courses') || '[]');
+      const map = new Map();
+      savedMentor.forEach((c) => map.set(c.id, c));
+      savedEskill.forEach((c) => map.set(c.id, c));
+      return Array.from(map.values());
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    const handleCoursesUpdated = () => {
+      try {
+        const savedMentor = JSON.parse(localStorage.getItem('publishedMentorCourses') || '[]');
+        const savedEskill = JSON.parse(localStorage.getItem('eskillveda_courses') || '[]');
+        const map = new Map();
+        savedMentor.forEach((c) => map.set(c.id, c));
+        savedEskill.forEach((c) => map.set(c.id, c));
+        setMentorPublishedCourses(Array.from(map.values()));
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    window.addEventListener('courses_updated', handleCoursesUpdated);
+    return () => window.removeEventListener('courses_updated', handleCoursesUpdated);
+  }, []);
+
   useEffect(() => {
     const saved = localStorage.getItem('enrolledCourses');
     if (saved) {
@@ -105,26 +203,21 @@ const Courses = () => {
       return;
     }
 
-    const newEnrollment = {
-      id: course.id,
-      title: course.title,
-      instructor: course.instructor?.name || 'eSkillVeda Mentor',
-      progress: 0,
-      duration: course.duration,
-      skills: course.skills,
-      price: course.price || 0,
-    };
-
-    const updated = [...enrolled, newEnrollment];
-    localStorage.setItem('enrolledCourses', JSON.stringify(updated));
-    setEnrolledCourseIds(updated.map((item) => item.id));
-    toast.success(`Enrolled in ${course.title}!`);
-    navigate(`/roadmap/${course.id}`);
+    // Redirect to checkout & payment page
+    navigate(`/checkout/${course.id}`);
   };
+
+  // Combined Catalog (Static OTT Courses + Live Mentor Courses)
+  const allAvailableCourses = useMemo(() => {
+    const map = new Map();
+    ottCoursesData.forEach((c) => map.set(c.id, c));
+    mentorPublishedCourses.forEach((c) => map.set(c.id, c));
+    return Array.from(map.values());
+  }, [mentorPublishedCourses]);
 
   // Filtered and Sorted Courses
   const filteredCourses = useMemo(() => {
-    return ottCoursesData
+    return allAvailableCourses
       .filter((course) => {
         // Search filter
         const matchesSearch =
@@ -134,12 +227,42 @@ const Courses = () => {
           (course.instructor?.name &&
             course.instructor.name.toLowerCase().includes(searchQuery.toLowerCase()));
 
+        // Domain filter (AI, Robotics, Quantum, Life Science)
+        let matchesDomain = true;
+        if (selectedDomain !== 'all') {
+          if (selectedDomain === 'ai') {
+            matchesDomain = course.domain === 'ai' || course.category === 'AI & Machine Learning' || course.category === 'Data Science';
+          } else if (selectedDomain === 'robotics') {
+            matchesDomain = course.domain === 'robotics' || course.category === 'Robotics';
+          } else if (selectedDomain === 'quantum') {
+            matchesDomain = course.domain === 'quantum' || course.category === 'Quantum';
+          } else if (selectedDomain === 'life-science') {
+            matchesDomain = course.domain === 'life-science' || course.category === 'Life Science';
+          }
+        }
+
+        // Sub-filter for Life Science
+        let matchesSubDomain = true;
+        if (selectedDomain === 'life-science' || selectedCategory === 'life-science') {
+          if (lifeScienceSubFilter === 'cosmetics') {
+            matchesSubDomain = course.subDomain === 'cosmetics-science' || course.id.includes('cosmetics') || course.title.toLowerCase().includes('cosmetic');
+          } else if (lifeScienceSubFilter === 'clinical') {
+            matchesSubDomain = course.subDomain === 'clinical-trials' || course.id.includes('clinical') || course.title.toLowerCase().includes('clinical');
+          }
+        }
+
         // Category filter
         let matchesCategory = true;
         if (selectedCategory !== 'all') {
           if (selectedCategory === 'trending') matchesCategory = Boolean(course.rank);
+          else if (selectedCategory === 'life-science')
+            matchesCategory = course.category === 'Life Science' || course.domain === 'life-science';
           else if (selectedCategory === 'ai')
-            matchesCategory = course.category === 'AI & Machine Learning';
+            matchesCategory = course.category === 'AI & Machine Learning' || course.domain === 'ai';
+          else if (selectedCategory === 'robotics')
+            matchesCategory = course.category === 'Robotics' || course.domain === 'robotics';
+          else if (selectedCategory === 'quantum')
+            matchesCategory = course.category === 'Quantum' || course.domain === 'quantum';
           else if (selectedCategory === 'web')
             matchesCategory =
               course.category === 'Web Development' || course.category === 'Programming';
@@ -163,7 +286,7 @@ const Courses = () => {
         if (selectedPrice === 'free') matchesPrice = course.price === 0;
         if (selectedPrice === 'paid') matchesPrice = course.price > 0;
 
-        return matchesSearch && matchesCategory && matchesLevel && matchesPrice;
+        return matchesSearch && matchesDomain && matchesSubDomain && matchesCategory && matchesLevel && matchesPrice;
       })
       .sort((a, b) => {
         if (sortBy === 'trending') return (a.rank || 99) - (b.rank || 99);
@@ -172,7 +295,7 @@ const Courses = () => {
         if (sortBy === 'price-high') return b.price - a.price;
         return 0;
       });
-  }, [searchQuery, selectedCategory, selectedLevel, selectedPrice, sortBy]);
+  }, [searchQuery, selectedDomain, selectedCategory, lifeScienceSubFilter, selectedLevel, selectedPrice, sortBy]);
 
   return (
     <div className="relative w-full min-h-dvh bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] transition-colors duration-200">
@@ -182,15 +305,15 @@ const Courses = () => {
           <div className="inline-flex items-center gap-1.5">
             <Badge variant="pro" size="md">
               <Sparkles size={13} className="shrink-0" />
-              <span>Curated Masterclasses & Roadmaps</span>
+              <span>Cutting-Edge Tech & Life Science Curriculums</span>
             </Badge>
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[var(--color-text-primary)] m-0">
-            Industry-Led Tech Masterclasses
+            Industry & Science Masterclasses
           </h1>
           <p className="text-sm sm:text-base text-[var(--color-text-muted)] max-w-2xl mx-auto leading-relaxed">
-            Hands-on curriculum crafted by senior tech architects. Master Generative AI, Full-Stack Next.js, Cloud Kubernetes, System Design, and Product UI/UX.
+            Hands-on learning crafted by senior architects and life science formulation specialists. Master AI, Robotics, Quantum Computing, Cosmetics Science, and Clinical Trials for Pharma MNCs.
           </p>
 
           {/* Search Bar */}
@@ -202,7 +325,7 @@ const Courses = () => {
               />
               <input
                 type="text"
-                placeholder="Search by topic, skill (e.g. LangChain, React 19, Docker), or mentor..."
+                placeholder="Search by topic, skill (e.g. Cosmetics Formulation, Clinical Trial, LangChain, ROS 2)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-12 pr-12 py-3 rounded-full bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] shadow-xs transition-colors focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-subtle)]"
@@ -225,7 +348,7 @@ const Courses = () => {
       {/* Filter and Control Bar */}
       <section className="sticky top-16 z-30 py-3 bg-[var(--color-bg-canvas)]/95 backdrop-blur-md border-b border-[var(--color-border-subtle)] shadow-xs transition-colors">
         <div className="container-fluid space-y-3">
-          {/* Main Filter Hub: Category Pills on Left (Smoothly Scrollable with Arrow Controls), Dropdowns on Right */}
+          {/* Main Filter Hub: Category Pills on Left, Dropdowns on Right */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             {/* Scrollable Category Navigation Pills Track with Left & Right Arrows */}
             <div className="flex-1 min-w-0 flex items-center gap-1.5 relative">
@@ -257,7 +380,7 @@ const Courses = () => {
                     <button
                       key={cat.id}
                       type="button"
-                      onClick={() => setSelectedCategory(cat.id)}
+                      onClick={() => handleCategoryChange(cat.id)}
                       className={cn(
                         'px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer inline-flex items-center gap-1.5 shrink-0',
                         isActive
@@ -284,8 +407,24 @@ const Courses = () => {
               )}
             </div>
 
-            {/* Dropdown Filters on Right using shared Select Component */}
+            {/* Dropdown Filters on Right */}
             <div className="flex items-center gap-2.5 overflow-x-auto shrink-0">
+              {/* Domain Select Dropdown */}
+              <Select
+                leftIcon={<Sparkles className="text-[var(--color-accent)]" />}
+                value={selectedDomain}
+                onChange={(e) => handleDomainChange(e.target.value)}
+                size="sm"
+                options={[
+                  { value: 'all', label: 'Domain: All Fields' },
+                  { value: 'ai', label: 'AI & Machine Learning' },
+                  { value: 'robotics', label: 'Robotics & Automation' },
+                  { value: 'quantum', label: 'Quantum Computing' },
+                  { value: 'life-science', label: 'Life Science (Cosmetics & Clinical)' }
+                ]}
+                aria-label="Filter by learning domain"
+              />
+
               <Select
                 leftIcon={<Filter />}
                 value={selectedLevel}
@@ -334,14 +473,17 @@ const Courses = () => {
             <span>
               Showing <strong className="text-[var(--color-text-primary)] font-bold">{filteredCourses.length}</strong> masterclasses
             </span>
-            {(selectedCategory !== 'all' || selectedLevel !== 'all' || selectedPrice !== 'all' || searchQuery) && (
+            {(selectedDomain !== 'all' || selectedCategory !== 'all' || lifeScienceSubFilter !== 'all' || selectedLevel !== 'all' || selectedPrice !== 'all' || searchQuery) && (
               <button
                 type="button"
                 onClick={() => {
+                  setSelectedDomain('all');
                   setSelectedCategory('all');
+                  setLifeScienceSubFilter('all');
                   setSelectedLevel('all');
                   setSelectedPrice('all');
                   setSearchQuery('');
+                  setSearchParams({});
                 }}
                 className="inline-flex items-center gap-1 font-semibold text-[var(--color-primary)] hover:underline cursor-pointer"
               >
@@ -355,6 +497,143 @@ const Courses = () => {
 
       {/* Main Catalog Section */}
       <main className="container-fluid py-8">
+        {/* Life Science Showcase Spotlight Banner */}
+        {(selectedDomain === 'life-science' || selectedCategory === 'life-science') && (
+          <div className="mb-8 rounded-2xl bg-gradient-to-br from-emerald-950/30 via-[var(--color-bg-surface)] to-teal-950/20 border border-emerald-500/30 p-6 sm:p-8 shadow-lg relative overflow-hidden">
+            {/* Ambient emerald backlight */}
+            <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
+
+            <div className="relative z-10 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider">
+                  <FlaskConical size={14} className="shrink-0" />
+                  <span>eSkillVeda Life Science & Clinical Academy</span>
+                </div>
+                <span className="text-xs text-[var(--color-text-muted)] flex items-center gap-1.5">
+                  <ShieldCheck size={14} className="text-emerald-500" />
+                  <span>Bio-Pharma & Clean Cosmetics Industry Standards</span>
+                </span>
+              </div>
+
+              <div className="max-w-3xl space-y-2">
+                <h2 className="text-2xl sm:text-3xl font-black text-[var(--color-text-primary)] tracking-tight m-0">
+                  Step into Next-Generation Life Science Careers
+                </h2>
+                <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed m-0">
+                  eSkillVeda expands education into Life Sciences with two dedicated industry pathways: master organic product development in <strong>Cosmetics Science</strong>, or train in <strong>Clinical Trials & Pharmacovigilance</strong> to prepare for high-impact roles in multinational pharmaceutical corporations (MNCs) and global CROs.
+                </p>
+              </div>
+
+              {/* 2 Track Feature Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                {/* Track 1: Cosmetics Science */}
+                <div 
+                  onClick={() => setLifeScienceSubFilter(lifeScienceSubFilter === 'cosmetics' ? 'all' : 'cosmetics')}
+                  className={cn(
+                    "p-5 rounded-xl border transition-all duration-200 cursor-pointer space-y-3",
+                    lifeScienceSubFilter === 'cosmetics'
+                      ? "bg-emerald-500/15 border-emerald-500 ring-2 ring-emerald-500/30"
+                      : "bg-[var(--color-bg-surface)]/80 border-[var(--color-border-subtle)] hover:border-emerald-500/50 hover:bg-[var(--color-bg-elevated)]"
+                  )}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold text-xs inline-flex items-center gap-1.5">
+                      <Sparkles size={14} />
+                      Track 1: Cosmetics Science
+                    </span>
+                    <span className="text-[11px] font-semibold text-emerald-400">
+                      {lifeScienceSubFilter === 'cosmetics' ? 'Active Filter' : 'Filter Track'}
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-base text-[var(--color-text-primary)] m-0">
+                    Organic Beauty Formulation & Development
+                  </h3>
+                  <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed m-0">
+                    Learn to develop and build beauty products with organic techniques. Master emulsion chemistry, botanical extraction, skincare & haircare formulations, natural preservation, and FDA / CDSCO compliance.
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] text-[var(--color-text-muted)] font-medium">
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)]">Organic Chemistry</span>
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)]">Skincare & Haircare</span>
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)]">Preservation Testing</span>
+                  </div>
+                </div>
+
+                {/* Track 2: Clinical Domain */}
+                <div 
+                  onClick={() => setLifeScienceSubFilter(lifeScienceSubFilter === 'clinical' ? 'all' : 'clinical')}
+                  className={cn(
+                    "p-5 rounded-xl border transition-all duration-200 cursor-pointer space-y-3",
+                    lifeScienceSubFilter === 'clinical'
+                      ? "bg-sky-500/15 border-sky-500 ring-2 ring-sky-500/30"
+                      : "bg-[var(--color-bg-surface)]/80 border-[var(--color-border-subtle)] hover:border-sky-500/50 hover:bg-[var(--color-bg-elevated)]"
+                  )}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="p-2 rounded-lg bg-sky-500/20 text-sky-400 font-bold text-xs inline-flex items-center gap-1.5">
+                      <Building2 size={14} />
+                      Track 2: Clinical Research & Trials
+                    </span>
+                    <span className="text-[11px] font-semibold text-sky-400">
+                      {lifeScienceSubFilter === 'clinical' ? 'Active Filter' : 'Filter Track'}
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-base text-[var(--color-text-primary)] m-0">
+                    Clinical Trial Phases & Pharma MNC Placement
+                  </h3>
+                  <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed m-0">
+                    Train in clinical research domains: Clinical Trial Phases (Phase I - IV), ICH-GCP ethical protocols, Clinical Data Management (CDM), and Pharmacovigilance to prepare for pharma companies, MNCs, and CROs.
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] text-[var(--color-text-muted)] font-medium">
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)]">Trial Phases (I-IV)</span>
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)]">ICH-GCP Guidelines</span>
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)]">Pharmacovigilance</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Sub-Filter Quick Selector */}
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--color-border-subtle)]/60 text-xs">
+                <span className="text-[var(--color-text-muted)] font-medium">Quick Filter:</span>
+                <button
+                  type="button"
+                  onClick={() => setLifeScienceSubFilter('all')}
+                  className={cn(
+                    "px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors",
+                    lifeScienceSubFilter === 'all'
+                      ? "bg-emerald-600 text-white"
+                      : "bg-[var(--color-bg-canvas)] text-[var(--color-text-secondary)] border border-[var(--color-border-subtle)] hover:text-[var(--color-text-primary)]"
+                  )}
+                >
+                  All Life Science ({ottCoursesData.filter(c => c.category === 'Life Science').length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLifeScienceSubFilter('cosmetics')}
+                  className={cn(
+                    "px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors",
+                    lifeScienceSubFilter === 'cosmetics'
+                      ? "bg-emerald-600 text-white"
+                      : "bg-[var(--color-bg-canvas)] text-[var(--color-text-secondary)] border border-[var(--color-border-subtle)] hover:text-[var(--color-text-primary)]"
+                  )}
+                >
+                  Cosmetics Science Only (1)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLifeScienceSubFilter('clinical')}
+                  className={cn(
+                    "px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors",
+                    lifeScienceSubFilter === 'clinical'
+                      ? "bg-emerald-600 text-white"
+                      : "bg-[var(--color-bg-canvas)] text-[var(--color-text-secondary)] border border-[var(--color-border-subtle)] hover:text-[var(--color-text-primary)]"
+                  )}
+                >
+                  Clinical Trials & Pharma Only (1)
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         {/* Courses Catalog Grid */}
         {filteredCourses.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -434,7 +713,12 @@ const Courses = () => {
                 {/* Card Body Content */}
                 <div className="p-4 flex flex-col gap-2.5 flex-1">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[var(--color-primary)] truncate">
+                    <span className={cn(
+                      'font-semibold truncate',
+                      course.category === 'Life Science' ? 'text-emerald-500 dark:text-emerald-400' :
+                      course.category === 'Robotics' ? 'text-amber-500 dark:text-amber-400' :
+                      course.category === 'Quantum' ? 'text-purple-500 dark:text-purple-400' : 'text-[var(--color-primary)]'
+                    )}>
                       {course.category}
                     </span>
                     <div className="flex items-center gap-1 text-[#fcd00f] font-bold shrink-0">
@@ -477,29 +761,71 @@ const Courses = () => {
                     ))}
                   </div>
 
-                  {/* Action Footer */}
+                  {/* Price & Action Footer */}
                   <div
-                    className="pt-3 border-t border-[var(--color-border-subtle)] mt-auto flex items-center justify-between gap-2"
+                    className="pt-3 border-t border-[var(--color-border-subtle)] mt-auto flex flex-col gap-2.5"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Button
-                      size="sm"
-                      variant="primary"
-                      onClick={() => navigate(`/roadmap/${course.id}`)}
-                      className="flex-1"
-                      leftIcon={<Layers size={14} />}
-                    >
-                      View Roadmap
-                    </Button>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-base font-extrabold text-[var(--color-text-primary)]">
+                          {course.price > 0 ? `₹${course.price}` : 'Free Access'}
+                        </span>
+                        {course.price > 0 && (
+                          <span className="text-xs text-[var(--color-text-muted)] line-through">
+                            ₹{Math.round(course.price * 1.8)}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                        {course.price > 0 ? 'Certified' : '100% Free'}
+                      </span>
+                    </div>
 
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setSelectedPreviewCourse(course)}
-                      title="View Full Curriculum"
-                    >
-                      <Info size={14} />
-                    </Button>
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/checkout/${course.id}?plan=paid`)}
+                          className="flex-1 py-2 px-2.5 rounded-lg bg-[#0c53a0] hover:bg-[#083b72] text-white font-extrabold text-[11px] shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                          title="Proceed to Secure Payment Page"
+                        >
+                          <CreditCard size={13} />
+                          <span>Buy Course ({course.price > 0 ? `₹${course.price}` : '₹0'})</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/checkout/${course.id}?plan=free`)}
+                          className="py-2 px-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-extrabold text-[11px] flex items-center justify-center gap-1 transition-all cursor-pointer"
+                          title="Claim Free Access & Generate Official Invoice"
+                        >
+                          <Gift size={13} />
+                          <span>Buy for Free (₹0)</span>
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/roadmap/${course.id}`)}
+                          className="flex-1 py-1.5 px-3 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)] hover:bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                          title="View Interactive Roadmap & AI Studio"
+                        >
+                          <Layers size={13} />
+                          <span>Roadmap & AI Studio</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setSelectedPreviewCourse(course)}
+                          className="p-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)] hover:bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-all cursor-pointer"
+                          title="View Full Curriculum"
+                        >
+                          <Info size={14} />
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>

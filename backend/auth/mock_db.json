@@ -70,5 +70,33 @@
     "password": "$2b$10$UvzZef7U1WIqekeDC8qm8.eN9XpIzp/DYVf98cK.fYEQ5AWP8V8s2",
     "role": "student",
     "createdAt": "2026-05-22T18:00:40.834Z"
+  },
+  {
+    "_id": "mock-9a6o2tibe",
+    "name": "Test User",
+    "email": "testuser@gmail.com",
+    "password": "$2b$10$uzp3iwNrB78FIDo3W1Ajh.FEpH5BN/lzCd5JjjyK8DisnyfqjCQFe",
+    "role": "student",
+    "createdAt": "2026-10-08T10:44:48.216Z"
+  },
+  {
+    "_id": "usr-hijnxt7vh",
+    "name": "Sarah Connor",
+    "email": "sarah@gmail.com",
+    "password": "$2b$10$cV2Op9B6baaYgJQUByruAOiryilnoeoKYlwLjOuen07sfX10pYFeK",
+    "role": "student",
+    "avatar": "https://lh3.googleusercontent.com/test",
+    "provider": "Google",
+    "createdAt": "2026-10-08T10:47:50.852Z"
+  },
+  {
+    "_id": "usr-tgwy1oajx",
+    "name": "Sujeet Pandey",
+    "email": "sujeetpandey502@gmail.com",
+    "password": "$2b$10$Q5fxbrUuAqmNNW92ogQgje2QgsC9lTebEVebov/A/qPGy9EuoSggy",
+    "role": "student",
+    "avatar": "https://lh3.googleusercontent.com/a/ACg8ocLeYcJ0W8Inmmgoj04SfiVgBxkDdKgwk3E04F_mlVjKHbczZyU=s96-c",
+    "provider": "Google",
+    "createdAt": "2026-10-08T10:59:00.847Z"
   }
 ]
