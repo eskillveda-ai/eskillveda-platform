@@ -148,6 +148,7 @@ const DEFAULT_SCHEDULED_INTERVIEWS = [
 export const StudentDashboard = ({
   user,
   onApplyMentor,
+  onSwitchToMentor,
   mentorApplicationSubmitted,
   curatedJobPostings = [],
   onLogout
@@ -544,6 +545,19 @@ export const StudentDashboard = ({
               >
                 <Briefcase size={15} />
                 <span>Apply as Mentor</span>
+              </button>
+            )}
+
+            {onSwitchToMentor && (
+              <button 
+                type="button"
+                className="btn-secondary-student w-full"
+                onClick={onSwitchToMentor}
+                style={{ color: '#0c53a0', borderColor: 'rgba(12, 83, 160, 0.3)', marginBottom: '0.35rem' }}
+                title="Directly test Mentor Studio view"
+              >
+                <ShieldCheck size={15} />
+                <span>Switch to Mentor View</span>
               </button>
             )}
 

@@ -27,7 +27,8 @@ import {
   AlertCircle,
   HelpCircle,
   Briefcase,
-  Users
+  Users,
+  Linkedin
 } from 'lucide-react';
 import { mentorData } from '../HomePage/components/mentorData';
 import { useAuth } from '../../contexts/AuthContext';
@@ -181,11 +182,56 @@ const MentorBookingPage = () => {
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
   const [confirmedBookingData, setConfirmedBookingData] = useState(null);
 
+  // Pipeline Step State (1: Topic & Duration, 2: Description & Goals, 3: Slot Picker, 4: Contact & Checkout)
+  const [currentBookingStep, setCurrentBookingStep] = useState(1);
+
   // Sync user info if user logs in or profile changes
   useEffect(() => {
     if (user?.name && !studentName) setStudentName(user.name);
     if (user?.email && !studentEmail) setStudentEmail(user.email);
   }, [user]);
+
+  // Step Validation & Navigation
+  const validateStep = (stepNumber) => {
+    if (stepNumber === 1) {
+      if (!selectedTopic) {
+        toast.error('Please select a consultation focus');
+        return false;
+      }
+      return true;
+    }
+    if (stepNumber === 2) {
+      if (!consultationTitle.trim()) {
+        toast.error('Please enter your consultation goal or headline');
+        return false;
+      }
+      if (!consultationDescription.trim() || consultationDescription.trim().length < 10) {
+        toast.error('Please provide at least a brief description of what you want to cover');
+        return false;
+      }
+      return true;
+    }
+    if (stepNumber === 3) {
+      if (!selectedDay || !selectedTimeSlot) {
+        toast.error('Please select an available date and time slot');
+        return false;
+      }
+      return true;
+    }
+    return true;
+  };
+
+  const handleNextStep = () => {
+    if (validateStep(currentBookingStep)) {
+      setCurrentBookingStep((prev) => Math.min(prev + 1, 4));
+      window.scrollTo({ top: 180, behavior: 'smooth' });
+    }
+  };
+
+  const handlePrevStep = () => {
+    setCurrentBookingStep((prev) => Math.max(prev - 1, 1));
+    window.scrollTo({ top: 180, behavior: 'smooth' });
+  };
 
   // Calculate pricing
   const baseFee = selectedMentor.sessionFee || 799;
@@ -613,680 +659,851 @@ const MentorBookingPage = () => {
               </div>
             </div>
 
+            {/* Interactive Step Pipeline Navigator */}
+            <div className="p-4 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] flex items-center gap-1.5">
+                  <Sparkles size={14} />
+                  Booking Pipeline Workflow
+                </span>
+                <span className="text-xs font-semibold text-[var(--color-text-muted)]">
+                  Step {currentBookingStep} of 4 • {
+                    currentBookingStep === 1 ? 'Focus & Duration' :
+                    currentBookingStep === 2 ? 'Goals & Details' :
+                    currentBookingStep === 3 ? 'Date & Slot Picker' :
+                    'Contact & Secure Payment'
+                  }
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {[
+                  { step: 1, label: 'Focus & Duration', desc: 'Select topic & time' },
+                  { step: 2, label: 'Goals & Context', desc: 'Share your background' },
+                  { step: 3, label: 'Date & Slot', desc: 'Pick your IST slot' },
+                  { step: 4, label: 'Checkout & Pay', desc: 'Review & secure pass' }
+                ].map((item) => {
+                  const isActive = currentBookingStep === item.step;
+                  const isDone = currentBookingStep > item.step;
+                  return (
+                    <button
+                      key={item.step}
+                      type="button"
+                      onClick={() => {
+                        if (item.step < currentBookingStep || validateStep(currentBookingStep)) {
+                          setCurrentBookingStep(item.step);
+                        }
+                      }}
+                      className={cn(
+                        'flex items-center gap-2.5 p-2.5 rounded-lg border text-left transition-all cursor-pointer',
+                        isActive
+                          ? 'bg-[var(--color-primary-subtle)] border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]'
+                          : isDone
+                          ? 'bg-[var(--color-bg-canvas)] border-emerald-500/30 text-emerald-500'
+                          : 'bg-[var(--color-bg-canvas)] border-[var(--color-border-subtle)] opacity-70 hover:opacity-100'
+                      )}
+                    >
+                      <span className={cn(
+                        'w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0',
+                        isActive
+                          ? 'bg-[var(--color-primary)] text-white'
+                          : isDone
+                          ? 'bg-emerald-500 text-white'
+                          : 'bg-[var(--color-border-subtle)] text-[var(--color-text-muted)]'
+                      )}>
+                        {isDone ? <Check size={13} /> : item.step}
+                      </span>
+                      <div className="min-w-0">
+                        <div className={cn('text-xs font-bold truncate', isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-primary)]')}>
+                          {item.label}
+                        </div>
+                        <div className="text-[10px] text-[var(--color-text-muted)] truncate hidden sm:block">
+                          {item.desc}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Main 2-Column Content */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* LEFT COLUMN: Booking Form (8 Columns) */}
-              <form onSubmit={handleConfirmAndPay} className="lg:col-span-8 space-y-8">
+              <form onSubmit={handleConfirmAndPay} className="lg:col-span-8 space-y-6">
                 
-                {/* STEP 1: Consultation Focus & Topic */}
-                <div className="p-6 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-7 h-7 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center">
-                      1
-                    </span>
-                    <div>
-                      <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
-                        Choose Consultation Focus & Duration
-                      </h2>
-                      <p className="text-xs text-[var(--color-text-muted)]">
-                        Select the primary goal for this 1:1 call with {selectedMentor.name}.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Topic Cards */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {consultationTopics.map((topic) => {
-                      const isSelected = selectedTopic === topic.id;
-                      return (
-                        <div
-                          key={topic.id}
-                          onClick={() => setSelectedTopic(topic.id)}
-                          className={cn(
-                            'p-3.5 rounded-[var(--radius-lg)] border cursor-pointer transition-all relative flex flex-col justify-between',
-                            isSelected
-                              ? 'bg-[var(--color-primary-subtle)] border-[var(--color-primary)] shadow-sm'
-                              : 'bg-[var(--color-bg-canvas)] border-[var(--color-border-subtle)] hover:border-[var(--color-primary)]/40'
-                          )}
-                        >
-                          <div className="flex items-start gap-3">
-                            <span className="text-2xl">{topic.icon}</span>
-                            <div>
-                              <h3 className="text-sm font-bold text-[var(--color-text-primary)]">
-                                {topic.title}
-                              </h3>
-                              <p className="text-xs text-[var(--color-text-muted)] mt-1 leading-snug">
-                                {topic.desc}
-                              </p>
-                            </div>
-                          </div>
-                          {isSelected && (
-                            <span className="absolute top-3 right-3 w-4 h-4 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center text-[10px]">
-                              ✓
-                            </span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Session Duration Selector */}
-                  <div className="pt-3 border-t border-[var(--color-border-subtle)]">
-                    <label className="block text-xs font-bold text-[var(--color-text-primary)] uppercase tracking-wider mb-2.5">
-                      Session Duration
-                    </label>
-                    <div className="grid grid-cols-3 gap-3">
-                      {durations.map((d) => {
-                        const isSelected = selectedDuration === d.mins;
-                        const durationFee = Math.max(299, baseFee + d.priceOffset);
-                        return (
-                          <button
-                            key={d.mins}
-                            type="button"
-                            onClick={() => setSelectedDuration(d.mins)}
-                            className={cn(
-                              'p-3 rounded-[var(--radius-lg)] border text-center transition-all cursor-pointer',
-                              isSelected
-                                ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-md'
-                                : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] border-[var(--color-border-subtle)] hover:border-[var(--color-primary)]/50'
-                            )}
-                          >
-                            <div className="text-sm font-bold">{d.label}</div>
-                            <div className={cn('text-[11px] font-medium mt-0.5', isSelected ? 'text-white/80' : 'text-[var(--color-text-muted)]')}>
-                              {d.tag}
-                            </div>
-                            <div className={cn('text-xs font-bold mt-1.5', isSelected ? 'text-amber-300' : 'text-[var(--color-accent)]')}>
-                              ₹{durationFee}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-                {/* STEP 2: Consultation Description & Agenda */}
-                <div className="p-6 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-7 h-7 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center">
-                      2
-                    </span>
-                    <div>
-                      <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
-                        Describe What You Want to Discuss
-                      </h2>
-                      <p className="text-xs text-[var(--color-text-muted)]">
-                        Help {selectedMentor.name} prepare effectively by providing your background and goals.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Consultation Title / Headline */}
-                  <div>
-                    <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                      Consultation Goal / Headline <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Preparing for Senior Full-Stack Interview at Flipkart; Need feedback on Kafka architecture"
-                      value={consultationTitle}
-                      onChange={(e) => setConsultationTitle(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)] transition-colors placeholder:text-[var(--color-text-muted)]/60"
-                    />
-                  </div>
-
-                  {/* Consultation Description Textarea */}
-                  <div>
-                    <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5 flex items-center justify-between">
-                      <span>Detailed Description & Questions <span className="text-red-500">*</span></span>
-                      <span className="text-[11px] text-[var(--color-text-muted)]">Minimum 20 characters recommended</span>
-                    </label>
-                    <textarea
-                      required
-                      rows={4}
-                      placeholder="Share context on what you are building, roadblocks you are facing, or specific questions you'd like the mentor to answer during the 1:1 session..."
-                      value={consultationDescription}
-                      onChange={(e) => setConsultationDescription(e.target.value)}
-                      className="w-full px-4 py-3 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)] transition-colors placeholder:text-[var(--color-text-muted)]/60 leading-relaxed resize-y"
-                    />
-                  </div>
-
-                  {/* Experience Level & Relevant Link in 2 cols */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                    <div>
-                      <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                        Your Current Experience Level
-                      </label>
-                      <select
-                        value={experienceLevel}
-                        onChange={(e) => setExperienceLevel(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
-                      >
-                        {experienceLevels.map((lvl) => (
-                          <option key={lvl} value={lvl}>
-                            {lvl}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                        Project Link / Resume / GitHub (Optional)
-                      </label>
-                      <div className="relative">
-                        <Link2 size={14} className="absolute left-3 top-3 text-[var(--color-text-muted)]" />
-                        <input
-                          type="url"
-                          placeholder="https://github.com/... or Google Drive"
-                          value={projectLink}
-                          onChange={(e) => setProjectLink(e.target.value)}
-                          className="w-full pl-9 pr-3 py-2.5 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)] placeholder:text-[var(--color-text-muted)]/60"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* STEP 3: Slot Booking (Date & Time) */}
-                <div className="p-6 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-7 h-7 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center">
-                      3
-                    </span>
-                    <div>
-                      <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
-                        Select Date & Convenient Time Slot
-                      </h2>
-                      <p className="text-xs text-[var(--color-text-muted)]">
-                        Slots are in Indian Standard Time (IST, GMT+5:30).
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Horizontal Date Picker Strip */}
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--color-text-primary)] uppercase tracking-wider mb-2.5 flex items-center justify-between">
-                      <span>Available Dates</span>
-                      <span className="text-[11px] text-[var(--color-primary)] font-semibold">14 Days Open</span>
-                    </label>
-                    <div className="flex items-center gap-2.5 overflow-x-auto pb-2 [scrollbar-width:none]">
-                      {upcomingDays.map((day) => {
-                        const isSelected = selectedDay.dateStr === day.dateStr;
-                        return (
-                          <button
-                            key={day.dateStr}
-                            type="button"
-                            onClick={() => setSelectedDay(day)}
-                            className={cn(
-                              'flex flex-col items-center justify-center min-w-[76px] py-2.5 px-2 rounded-[var(--radius-lg)] border text-center transition-all cursor-pointer shrink-0',
-                              isSelected
-                                ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-md scale-105'
-                                : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] border-[var(--color-border-subtle)] hover:border-[var(--color-primary)]/40'
-                            )}
-                          >
-                            <span className={cn('text-[10px] font-semibold uppercase', isSelected ? 'text-white/80' : 'text-[var(--color-text-muted)]')}>
-                              {day.dayName}
-                            </span>
-                            <span className="text-base font-extrabold my-0.5">
-                              {day.dateNum}
-                            </span>
-                            <span className={cn('text-[10px]', isSelected ? 'text-white/80' : 'text-[var(--color-text-muted)]')}>
-                              {day.monthName}
-                            </span>
-                            {day.label && (
-                              <span className={cn('mt-1 px-1.5 py-0.2 rounded text-[9px] font-medium', isSelected ? 'bg-white/20 text-white' : 'bg-[var(--color-bg-surface)] text-[var(--color-primary)]')}>
-                                {day.label}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Time Slots Divided by Time of Day */}
-                  <div className="space-y-4 pt-2 border-t border-[var(--color-border-subtle)]">
-                    <label className="block text-xs font-bold text-[var(--color-text-primary)] uppercase tracking-wider">
-                      Available Time Slots for {selectedDay.fullDateFormatted}
-                    </label>
-
-                    {/* Morning Slots */}
-                    <div>
-                      <span className="text-xs font-semibold text-[var(--color-text-muted)] block mb-2">
-                        ☀️ Morning
-                      </span>
-                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
-                        {slotTimes.morning.map((slot) => {
-                          const isSelected = selectedTimeSlot === slot;
-                          return (
-                            <button
-                              key={slot}
-                              type="button"
-                              onClick={() => setSelectedTimeSlot(slot)}
-                              className={cn(
-                                'py-2 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5',
-                                isSelected
-                                  ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-sm'
-                                  : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] border-[var(--color-border-subtle)] hover:border-[var(--color-primary)]/50'
-                              )}
-                            >
-                              <Clock size={12} />
-                              {slot}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Afternoon Slots */}
-                    <div>
-                      <span className="text-xs font-semibold text-[var(--color-text-muted)] block mb-2">
-                        🌤️ Afternoon
-                      </span>
-                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
-                        {slotTimes.afternoon.map((slot) => {
-                          const isSelected = selectedTimeSlot === slot;
-                          return (
-                            <button
-                              key={slot}
-                              type="button"
-                              onClick={() => setSelectedTimeSlot(slot)}
-                              className={cn(
-                                'py-2 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5',
-                                isSelected
-                                  ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-sm'
-                                  : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] border-[var(--color-border-subtle)] hover:border-[var(--color-primary)]/50'
-                              )}
-                            >
-                              <Clock size={12} />
-                              {slot}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Evening Slots */}
-                    <div>
-                      <span className="text-xs font-semibold text-[var(--color-text-muted)] block mb-2">
-                        🌙 Evening & Night
-                      </span>
-                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
-                        {slotTimes.evening.map((slot) => {
-                          const isSelected = selectedTimeSlot === slot;
-                          return (
-                            <button
-                              key={slot}
-                              type="button"
-                              onClick={() => setSelectedTimeSlot(slot)}
-                              className={cn(
-                                'py-2 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5',
-                                isSelected
-                                  ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-sm'
-                                  : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] border-[var(--color-border-subtle)] hover:border-[var(--color-primary)]/50'
-                              )}
-                            >
-                              <Clock size={12} />
-                              {slot}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Selected Slot Summary Badge */}
-                  <div className="p-3 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] flex items-center justify-between text-xs">
-                    <span className="text-[var(--color-text-muted)]">Selected Slot:</span>
-                    <span className="font-bold text-[var(--color-primary)] flex items-center gap-1">
-                      <Calendar size={13} />
-                      {selectedDay.fullDateFormatted} at {selectedTimeSlot} ({selectedDuration} mins)
-                    </span>
-                  </div>
-                </div>
-
-                {/* STEP 4: Student Contact Details */}
-                <div className="p-6 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-7 h-7 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center">
-                      4
-                    </span>
-                    <div>
-                      <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
-                        Your Contact & Invitation Details
-                      </h2>
-                      <p className="text-xs text-[var(--color-text-muted)]">
-                        We send the calendar invite, meeting link, and SMS reminders to these details.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                        Full Name <span className="text-red-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <User size={14} className="absolute left-3 top-3 text-[var(--color-text-muted)]" />
-                        <input
-                          type="text"
-                          required
-                          placeholder="Your full name"
-                          value={studentName}
-                          onChange={(e) => setStudentName(e.target.value)}
-                          className="w-full pl-9 pr-3 py-2.5 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                        Email Address <span className="text-red-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <Mail size={14} className="absolute left-3 top-3 text-[var(--color-text-muted)]" />
-                        <input
-                          type="email"
-                          required
-                          placeholder="name@example.com"
-                          value={studentEmail}
-                          onChange={(e) => setStudentEmail(e.target.value)}
-                          className="w-full pl-9 pr-3 py-2.5 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                        Phone / WhatsApp <span className="text-red-500">*</span>
-                      </label>
-                      <div className="relative">
-                        <Phone size={14} className="absolute left-3 top-3 text-[var(--color-text-muted)]" />
-                        <input
-                          type="tel"
-                          required
-                          placeholder="10-digit mobile number"
-                          value={studentPhone}
-                          onChange={(e) => setStudentPhone(e.target.value)}
-                          className="w-full pl-9 pr-3 py-2.5 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* STEP 5: Payment Method & Checkout */}
-                <div className="p-6 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-7 h-7 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center">
-                      5
-                    </span>
-                    <div>
-                      <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
-                        Select Payment Method & Pay Mentor Fee
-                      </h2>
-                      <p className="text-xs text-[var(--color-text-muted)]">
-                        Instant 256-bit encrypted checkout. No hidden charges.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Method Switcher Tabs */}
-                  <div className="grid grid-cols-3 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod('upi')}
-                      className={cn(
-                        'p-3 rounded-[var(--radius-lg)] border text-xs font-bold flex flex-col items-center gap-1.5 transition-all cursor-pointer',
-                        paymentMethod === 'upi'
-                          ? 'bg-[var(--color-primary-subtle)] text-[var(--color-primary)] border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]'
-                          : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-secondary)] border-[var(--color-border-subtle)]'
-                      )}
-                    >
-                      <QrCode size={18} />
-                      UPI / QR Code
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod('card')}
-                      className={cn(
-                        'p-3 rounded-[var(--radius-lg)] border text-xs font-bold flex flex-col items-center gap-1.5 transition-all cursor-pointer',
-                        paymentMethod === 'card'
-                          ? 'bg-[var(--color-primary-subtle)] text-[var(--color-primary)] border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]'
-                          : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-secondary)] border-[var(--color-border-subtle)]'
-                      )}
-                    >
-                      <CreditCard size={18} />
-                      Debit / Credit Card
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod('netbanking')}
-                      className={cn(
-                        'p-3 rounded-[var(--radius-lg)] border text-xs font-bold flex flex-col items-center gap-1.5 transition-all cursor-pointer',
-                        paymentMethod === 'netbanking'
-                          ? 'bg-[var(--color-primary-subtle)] text-[var(--color-primary)] border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]'
-                          : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-secondary)] border-[var(--color-border-subtle)]'
-                      )}
-                    >
-                      <Building2 size={18} />
-                      Net Banking
-                    </button>
-                  </div>
-
-                  {/* Method Details */}
-                  {paymentMethod === 'upi' && (
-                    <div className="p-4 rounded-[var(--radius-lg)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] space-y-4">
-                      <div className="flex flex-col sm:flex-row items-center gap-4">
-                        {/* QR Code graphic */}
-                        <div className="w-28 h-28 p-2 rounded-xl bg-white border border-slate-200 flex flex-col items-center justify-center shrink-0 shadow-sm">
-                          <QrCode size={78} className="text-slate-900" />
-                          <span className="text-[9px] font-bold text-slate-700 tracking-wider">SCAN WITH ANY APP</span>
-                        </div>
-                        <div className="flex-1 space-y-2 text-center sm:text-left">
-                          <span className="text-xs font-bold text-[var(--color-text-primary)]">
-                            Instant UPI Payment (GPay, PhonePe, Paytm, BHIM, Cred)
-                          </span>
+                {/* ============================================================== */}
+                {/* PIPELINE STEP 1: Consultation Focus & Duration                */}
+                {/* ============================================================== */}
+                {currentBookingStep === 1 && (
+                  <div className="p-6 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-5 animate-in fade-in duration-200">
+                    <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border-subtle)]">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center">
+                          1
+                        </span>
+                        <div>
+                          <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
+                            Choose Consultation Focus & Duration
+                          </h2>
                           <p className="text-xs text-[var(--color-text-muted)]">
-                            Scan the QR code with your mobile banking app or enter your UPI Virtual Payment Address (VPA) below.
+                            Select the primary goal and session length for your 1:1 call with {selectedMentor.name}.
                           </p>
-                          <div className="flex items-center gap-2 max-w-sm pt-1">
+                        </div>
+                      </div>
+                      <Badge variant="outline" className="text-xs font-mono font-bold text-[var(--color-primary)]">
+                        Pipeline Step 1 / 4
+                      </Badge>
+                    </div>
+
+                    {/* Topic Cards */}
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[var(--color-text-primary)] mb-2.5">
+                        Select Consultation Focus
+                      </label>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {consultationTopics.map((topic) => {
+                          const isSelected = selectedTopic === topic.id;
+                          return (
+                            <div
+                              key={topic.id}
+                              onClick={() => setSelectedTopic(topic.id)}
+                              className={cn(
+                                'p-3.5 rounded-[var(--radius-lg)] border cursor-pointer transition-all relative flex flex-col justify-between',
+                                isSelected
+                                  ? 'bg-[var(--color-primary-subtle)] border-[var(--color-primary)] shadow-sm ring-1 ring-[var(--color-primary)]'
+                                  : 'bg-[var(--color-bg-canvas)] border-[var(--color-border-subtle)] hover:border-[var(--color-primary)]/40'
+                              )}
+                            >
+                              <div className="flex items-start gap-3">
+                                <span className="text-2xl">{topic.icon}</span>
+                                <div>
+                                  <h3 className="text-sm font-bold text-[var(--color-text-primary)]">
+                                    {topic.title}
+                                  </h3>
+                                  <p className="text-xs text-[var(--color-text-muted)] mt-1 leading-snug">
+                                    {topic.desc}
+                                  </p>
+                                </div>
+                              </div>
+                              {isSelected && (
+                                <span className="absolute top-3 right-3 w-4 h-4 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center text-[10px]">
+                                  ✓
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Session Duration Selector */}
+                    <div className="pt-3 border-t border-[var(--color-border-subtle)]">
+                      <label className="block text-xs font-bold text-[var(--color-text-primary)] uppercase tracking-wider mb-2.5">
+                        Session Duration
+                      </label>
+                      <div className="grid grid-cols-3 gap-3">
+                        {durations.map((d) => {
+                          const isSelected = selectedDuration === d.mins;
+                          const durationFee = Math.max(299, baseFee + d.priceOffset);
+                          return (
+                            <button
+                              key={d.mins}
+                              type="button"
+                              onClick={() => setSelectedDuration(d.mins)}
+                              className={cn(
+                                'p-3 rounded-[var(--radius-lg)] border text-center transition-all cursor-pointer',
+                                isSelected
+                                  ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-md'
+                                  : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] border-[var(--color-border-subtle)] hover:border-[var(--color-primary)]/50'
+                              )}
+                            >
+                              <div className="text-sm font-bold">{d.label}</div>
+                              <div className={cn('text-[11px] font-medium mt-0.5', isSelected ? 'text-white/80' : 'text-[var(--color-text-muted)]')}>
+                                {d.tag}
+                              </div>
+                              <div className={cn('text-xs font-bold mt-1.5', isSelected ? 'text-amber-300' : 'text-[var(--color-accent)]')}>
+                                ₹{durationFee}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Step 1 Footer Action */}
+                    <div className="pt-4 border-t border-[var(--color-border-subtle)] flex items-center justify-end">
+                      <Button
+                        type="button"
+                        onClick={handleNextStep}
+                        rightIcon={<ChevronRight size={16} />}
+                        className="py-3 px-6 text-sm font-bold shadow-md shadow-[var(--color-primary)]/20"
+                      >
+                        Continue: Session Goals
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {/* ============================================================== */}
+                {/* PIPELINE STEP 2: Agenda, Goals & Context                      */}
+                {/* ============================================================== */}
+                {currentBookingStep === 2 && (
+                  <div className="p-6 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-4 animate-in fade-in duration-200">
+                    <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border-subtle)]">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center">
+                          2
+                        </span>
+                        <div>
+                          <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
+                            Describe What You Want to Discuss
+                          </h2>
+                          <p className="text-xs text-[var(--color-text-muted)]">
+                            Help {selectedMentor.name} prepare effectively by providing your background and goals.
+                          </p>
+                        </div>
+                      </div>
+                      <Badge variant="outline" className="text-xs font-mono font-bold text-[var(--color-primary)]">
+                        Pipeline Step 2 / 4
+                      </Badge>
+                    </div>
+
+                    {/* Consultation Title / Headline */}
+                    <div>
+                      <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                        Consultation Goal / Headline <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Preparing for Senior Full-Stack Interview at Flipkart; Need feedback on Kafka architecture"
+                        value={consultationTitle}
+                        onChange={(e) => setConsultationTitle(e.target.value)}
+                        className="w-full px-4 py-2.5 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)] transition-colors placeholder:text-[var(--color-text-muted)]/60"
+                      />
+                    </div>
+
+                    {/* Consultation Description Textarea */}
+                    <div>
+                      <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5 flex items-center justify-between">
+                        <span>Detailed Description & Questions <span className="text-red-500">*</span></span>
+                        <span className="text-[11px] text-[var(--color-text-muted)]">Minimum 10 characters recommended</span>
+                      </label>
+                      <textarea
+                        required
+                        rows={4}
+                        placeholder="Share context on what you are building, roadblocks you are facing, or specific questions you'd like the mentor to answer during the 1:1 session..."
+                        value={consultationDescription}
+                        onChange={(e) => setConsultationDescription(e.target.value)}
+                        className="w-full px-4 py-3 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)] transition-colors placeholder:text-[var(--color-text-muted)]/60 leading-relaxed resize-y"
+                      />
+                    </div>
+
+                    {/* Experience Level & Relevant Link in 2 cols */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                          Your Current Experience Level
+                        </label>
+                        <select
+                          value={experienceLevel}
+                          onChange={(e) => setExperienceLevel(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
+                        >
+                          {experienceLevels.map((lvl) => (
+                            <option key={lvl} value={lvl}>
+                              {lvl}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                          Project Link / Resume / GitHub (Optional)
+                        </label>
+                        <div className="relative">
+                          <Link2 size={14} className="absolute left-3 top-3 text-[var(--color-text-muted)]" />
+                          <input
+                            type="url"
+                            placeholder="https://github.com/... or Google Drive"
+                            value={projectLink}
+                            onChange={(e) => setProjectLink(e.target.value)}
+                            className="w-full pl-9 pr-3 py-2.5 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)] placeholder:text-[var(--color-text-muted)]/60"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Step 2 Footer Navigation */}
+                    <div className="pt-4 border-t border-[var(--color-border-subtle)] flex items-center justify-between">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handlePrevStep}
+                        leftIcon={<ArrowLeft size={16} />}
+                      >
+                        Previous Step
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={handleNextStep}
+                        rightIcon={<ChevronRight size={16} />}
+                        className="py-3 px-6 text-sm font-bold shadow-md shadow-[var(--color-primary)]/20"
+                      >
+                        Continue: Date & Slot Picker
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {/* ============================================================== */}
+                {/* PIPELINE STEP 3: Slot Booking (Date & Time)                   */}
+                {/* ============================================================== */}
+                {currentBookingStep === 3 && (
+                  <div className="p-6 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-5 animate-in fade-in duration-200">
+                    <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border-subtle)]">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center">
+                          3
+                        </span>
+                        <div>
+                          <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
+                            Select Date & Convenient Time Slot
+                          </h2>
+                          <p className="text-xs text-[var(--color-text-muted)]">
+                            Slots are in Indian Standard Time (IST, GMT+5:30).
+                          </p>
+                        </div>
+                      </div>
+                      <Badge variant="outline" className="text-xs font-mono font-bold text-[var(--color-primary)]">
+                        Pipeline Step 3 / 4
+                      </Badge>
+                    </div>
+
+                    {/* Horizontal Date Picker Strip */}
+                    <div>
+                      <label className="block text-xs font-bold text-[var(--color-text-primary)] uppercase tracking-wider mb-2.5 flex items-center justify-between">
+                        <span>Available Dates</span>
+                        <span className="text-[11px] text-[var(--color-primary)] font-semibold">14 Days Open</span>
+                      </label>
+                      <div className="flex items-center gap-2.5 overflow-x-auto pb-2 [scrollbar-width:none]">
+                        {upcomingDays.map((day) => {
+                          const isSelected = selectedDay.dateStr === day.dateStr;
+                          return (
+                            <button
+                              key={day.dateStr}
+                              type="button"
+                              onClick={() => setSelectedDay(day)}
+                              className={cn(
+                                'flex flex-col items-center justify-center min-w-[76px] py-2.5 px-2 rounded-[var(--radius-lg)] border text-center transition-all cursor-pointer shrink-0',
+                                isSelected
+                                  ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-md scale-105'
+                                  : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] border-[var(--color-border-subtle)] hover:border-[var(--color-primary)]/40'
+                              )}
+                            >
+                              <span className={cn('text-[10px] font-semibold uppercase', isSelected ? 'text-white/80' : 'text-[var(--color-text-muted)]')}>
+                                {day.dayName}
+                              </span>
+                              <span className="text-base font-extrabold my-0.5">
+                                {day.dateNum}
+                              </span>
+                              <span className={cn('text-[10px]', isSelected ? 'text-white/80' : 'text-[var(--color-text-muted)]')}>
+                                {day.monthName}
+                              </span>
+                              {day.label && (
+                                <span className={cn('mt-1 px-1.5 py-0.2 rounded text-[9px] font-medium', isSelected ? 'bg-white/20 text-white' : 'bg-[var(--color-bg-surface)] text-[var(--color-primary)]')}>
+                                  {day.label}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Time Slots Divided by Time of Day */}
+                    <div className="space-y-4 pt-2 border-t border-[var(--color-border-subtle)]">
+                      <label className="block text-xs font-bold text-[var(--color-text-primary)] uppercase tracking-wider">
+                        Available Time Slots for {selectedDay.fullDateFormatted}
+                      </label>
+
+                      {/* Morning Slots */}
+                      <div>
+                        <span className="text-xs font-semibold text-[var(--color-text-muted)] block mb-2">
+                          ☀️ Morning
+                        </span>
+                        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                          {slotTimes.morning.map((slot) => {
+                            const isSelected = selectedTimeSlot === slot;
+                            return (
+                              <button
+                                key={slot}
+                                type="button"
+                                onClick={() => setSelectedTimeSlot(slot)}
+                                className={cn(
+                                  'py-2 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5',
+                                  isSelected
+                                    ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-sm'
+                                    : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] border-[var(--color-border-subtle)] hover:border-[var(--color-primary)]/50'
+                                )}
+                              >
+                                <Clock size={12} />
+                                {slot}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Afternoon Slots */}
+                      <div>
+                        <span className="text-xs font-semibold text-[var(--color-text-muted)] block mb-2">
+                          🌤️ Afternoon
+                        </span>
+                        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                          {slotTimes.afternoon.map((slot) => {
+                            const isSelected = selectedTimeSlot === slot;
+                            return (
+                              <button
+                                key={slot}
+                                type="button"
+                                onClick={() => setSelectedTimeSlot(slot)}
+                                className={cn(
+                                  'py-2 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5',
+                                  isSelected
+                                    ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-sm'
+                                    : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] border-[var(--color-border-subtle)] hover:border-[var(--color-primary)]/50'
+                                )}
+                              >
+                                <Clock size={12} />
+                                {slot}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Evening Slots */}
+                      <div>
+                        <span className="text-xs font-semibold text-[var(--color-text-muted)] block mb-2">
+                          🌙 Evening & Night
+                        </span>
+                        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                          {slotTimes.evening.map((slot) => {
+                            const isSelected = selectedTimeSlot === slot;
+                            return (
+                              <button
+                                key={slot}
+                                type="button"
+                                onClick={() => setSelectedTimeSlot(slot)}
+                                className={cn(
+                                  'py-2 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5',
+                                  isSelected
+                                    ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-sm'
+                                    : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] border-[var(--color-border-subtle)] hover:border-[var(--color-primary)]/50'
+                                )}
+                              >
+                                <Clock size={12} />
+                                {slot}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Selected Slot Summary Badge */}
+                    <div className="p-3 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] flex items-center justify-between text-xs">
+                      <span className="text-[var(--color-text-muted)]">Selected Slot:</span>
+                      <span className="font-bold text-[var(--color-primary)] flex items-center gap-1">
+                        <Calendar size={13} />
+                        {selectedDay.fullDateFormatted} at {selectedTimeSlot} ({selectedDuration} mins)
+                      </span>
+                    </div>
+
+                    {/* Step 3 Footer Navigation */}
+                    <div className="pt-4 border-t border-[var(--color-border-subtle)] flex items-center justify-between">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handlePrevStep}
+                        leftIcon={<ArrowLeft size={16} />}
+                      >
+                        Previous Step
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={handleNextStep}
+                        rightIcon={<ChevronRight size={16} />}
+                        className="py-3 px-6 text-sm font-bold shadow-md shadow-[var(--color-primary)]/20"
+                      >
+                        Continue: Contact & Checkout
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {/* ============================================================== */}
+                {/* PIPELINE STEP 4: Student Details & Checkout Payment           */}
+                {/* ============================================================== */}
+                {currentBookingStep === 4 && (
+                  <div className="space-y-6 animate-in fade-in duration-200">
+                    {/* Student Contact Info Card */}
+                    <div className="p-6 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-4">
+                      <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border-subtle)]">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-7 h-7 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center">
+                            4
+                          </span>
+                          <div>
+                            <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
+                              Your Contact & Invitation Details
+                            </h2>
+                            <p className="text-xs text-[var(--color-text-muted)]">
+                              We send the Google Meet calendar invite and SMS reminders to these details.
+                            </p>
+                          </div>
+                        </div>
+                        <Badge variant="outline" className="text-xs font-mono font-bold text-[var(--color-primary)]">
+                          Pipeline Step 4 / 4
+                        </Badge>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                          <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                            Full Name <span className="text-red-500">*</span>
+                          </label>
+                          <div className="relative">
+                            <User size={14} className="absolute left-3 top-3 text-[var(--color-text-muted)]" />
                             <input
                               type="text"
-                              placeholder="e.g. mobile@upi, name@oksbi"
-                              value={upiId}
-                              onChange={(e) => setUpiId(e.target.value)}
-                              className="flex-1 px-3 py-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)] font-mono"
+                              required
+                              placeholder="Your full name"
+                              value={studentName}
+                              onChange={(e) => setStudentName(e.target.value)}
+                              className="w-full pl-9 pr-3 py-2.5 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
                             />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (upiId.includes('@')) {
-                                  toast.success('UPI ID verified');
-                                } else {
-                                  toast.error('Enter valid UPI ID format (id@bank)');
-                                }
-                              }}
-                              className="px-3 py-2 rounded-lg bg-[var(--color-primary-subtle)] text-[var(--color-primary)] text-xs font-bold hover:bg-[var(--color-primary)] hover:text-white transition-colors"
-                            >
-                              Verify
-                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                            Email Address <span className="text-red-500">*</span>
+                          </label>
+                          <div className="relative">
+                            <Mail size={14} className="absolute left-3 top-3 text-[var(--color-text-muted)]" />
+                            <input
+                              type="email"
+                              required
+                              placeholder="name@example.com"
+                              value={studentEmail}
+                              onChange={(e) => setStudentEmail(e.target.value)}
+                              className="w-full pl-9 pr-3 py-2.5 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                            Phone / WhatsApp <span className="text-red-500">*</span>
+                          </label>
+                          <div className="relative">
+                            <Phone size={14} className="absolute left-3 top-3 text-[var(--color-text-muted)]" />
+                            <input
+                              type="tel"
+                              required
+                              placeholder="10-digit mobile number"
+                              value={studentPhone}
+                              onChange={(e) => setStudentPhone(e.target.value)}
+                              className="w-full pl-9 pr-3 py-2.5 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
+                            />
                           </div>
                         </div>
                       </div>
                     </div>
-                  )}
 
-                  {paymentMethod === 'card' && (
-                    <div className="p-4 rounded-[var(--radius-lg)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] space-y-3">
-                      <div>
-                        <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
-                          Card Number
-                        </label>
-                        <input
-                          type="text"
-                          maxLength={19}
-                          placeholder="4532 8921 4410 8291"
-                          value={cardNumber}
-                          onChange={(e) => {
-                            const val = e.target.value.replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim();
-                            setCardNumber(val);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] font-mono focus:outline-none focus:border-[var(--color-primary)]"
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
+                    {/* Payment Method & Checkout */}
+                    <div className="p-6 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-5">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center">
+                          💳
+                        </span>
                         <div>
-                          <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
-                            Expiry (MM/YY)
-                          </label>
-                          <input
-                            type="text"
-                            maxLength={5}
-                            placeholder="12/28"
-                            value={cardExpiry}
-                            onChange={(e) => setCardExpiry(e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] font-mono focus:outline-none focus:border-[var(--color-primary)]"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
-                            CVV
-                          </label>
-                          <input
-                            type="password"
-                            maxLength={4}
-                            placeholder="•••"
-                            value={cardCvv}
-                            onChange={(e) => setCardCvv(e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] font-mono focus:outline-none focus:border-[var(--color-primary)]"
-                          />
+                          <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
+                            Select Payment Method & Pay Mentor Fee
+                          </h2>
+                          <p className="text-xs text-[var(--color-text-muted)]">
+                            Instant 256-bit encrypted checkout. No hidden charges.
+                          </p>
                         </div>
                       </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
-                          Name on Card
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="Cardholder Name"
-                          value={cardName}
-                          onChange={(e) => setCardName(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
-                        />
-                      </div>
-                    </div>
-                  )}
 
-                  {paymentMethod === 'netbanking' && (
-                    <div className="p-4 rounded-[var(--radius-lg)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] space-y-3">
-                      <label className="block text-xs font-semibold text-[var(--color-text-secondary)]">
-                        Select Your Bank
-                      </label>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        {['HDFC Bank', 'ICICI Bank', 'State Bank of India', 'Axis Bank', 'Kotak Bank', 'Punjab National Bank'].map((b) => (
-                          <button
-                            key={b}
-                            type="button"
-                            onClick={() => setSelectedBank(b)}
-                            className={cn(
-                              'p-2.5 rounded-lg border text-xs font-medium text-center transition-all cursor-pointer',
-                              selectedBank === b
-                                ? 'bg-[var(--color-primary-subtle)] text-[var(--color-primary)] border-[var(--color-primary)] font-bold'
-                                : 'bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)] border-[var(--color-border-subtle)]'
-                            )}
-                          >
-                            {b}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Promo Code Input */}
-                  <div className="pt-2 border-t border-[var(--color-border-subtle)]">
-                    <label className="block text-xs font-bold text-[var(--color-text-secondary)] uppercase tracking-wider mb-2">
-                      Have a Promo or Referral Code?
-                    </label>
-                    <div className="flex items-center gap-2 max-w-md">
-                      <div className="relative flex-1">
-                        <Tag size={14} className="absolute left-3 top-3 text-[var(--color-text-muted)]" />
-                        <input
-                          type="text"
-                          placeholder="Try FIRSTCALL or STUDENT"
-                          value={couponCode}
-                          disabled={couponApplied}
-                          onChange={(e) => setCouponCode(e.target.value)}
-                          className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs font-mono uppercase text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)] disabled:opacity-60"
-                        />
-                      </div>
-                      {couponApplied ? (
+                      {/* Method Switcher Tabs */}
+                      <div className="grid grid-cols-3 gap-3">
                         <button
                           type="button"
-                          onClick={handleRemoveCoupon}
-                          className="px-3.5 py-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 text-xs font-bold transition-colors"
+                          onClick={() => setPaymentMethod('upi')}
+                          className={cn(
+                            'p-3 rounded-[var(--radius-lg)] border text-xs font-bold flex flex-col items-center gap-1.5 transition-all cursor-pointer',
+                            paymentMethod === 'upi'
+                              ? 'bg-[var(--color-primary-subtle)] text-[var(--color-primary)] border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]'
+                              : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-secondary)] border-[var(--color-border-subtle)]'
+                          )}
                         >
-                          Remove
+                          <QrCode size={18} />
+                          UPI / QR Code
                         </button>
-                      ) : (
                         <button
                           type="button"
-                          onClick={handleApplyCoupon}
-                          className="px-4 py-2 rounded-lg bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] text-xs font-bold transition-colors cursor-pointer"
+                          onClick={() => setPaymentMethod('card')}
+                          className={cn(
+                            'p-3 rounded-[var(--radius-lg)] border text-xs font-bold flex flex-col items-center gap-1.5 transition-all cursor-pointer',
+                            paymentMethod === 'card'
+                              ? 'bg-[var(--color-primary-subtle)] text-[var(--color-primary)] border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]'
+                              : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-secondary)] border-[var(--color-border-subtle)]'
+                          )}
                         >
-                          Apply
+                          <CreditCard size={18} />
+                          Debit / Credit Card
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => setPaymentMethod('netbanking')}
+                          className={cn(
+                            'p-3 rounded-[var(--radius-lg)] border text-xs font-bold flex flex-col items-center gap-1.5 transition-all cursor-pointer',
+                            paymentMethod === 'netbanking'
+                              ? 'bg-[var(--color-primary-subtle)] text-[var(--color-primary)] border-[var(--color-border-subtle)] ring-1 ring-[var(--color-primary)]'
+                              : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-secondary)] border-[var(--color-border-subtle)]'
+                          )}
+                        >
+                          <Building2 size={18} />
+                          Net Banking
+                        </button>
+                      </div>
+
+                      {/* Method Details */}
+                      {paymentMethod === 'upi' && (
+                        <div className="p-4 rounded-[var(--radius-lg)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] space-y-4">
+                          <div className="flex flex-col sm:flex-row items-center gap-4">
+                            <div className="w-28 h-28 p-2 rounded-xl bg-white border border-slate-200 flex flex-col items-center justify-center shrink-0 shadow-sm">
+                              <QrCode size={78} className="text-slate-900" />
+                              <span className="text-[9px] font-bold text-slate-700 tracking-wider">SCAN WITH ANY APP</span>
+                            </div>
+                            <div className="flex-1 space-y-2 text-center sm:text-left">
+                              <span className="text-xs font-bold text-[var(--color-text-primary)]">
+                                Instant UPI Payment (GPay, PhonePe, Paytm, BHIM, Cred)
+                              </span>
+                              <p className="text-xs text-[var(--color-text-muted)]">
+                                Scan the QR code or enter your UPI ID below.
+                              </p>
+                              <div className="flex items-center gap-2 max-w-sm pt-1">
+                                <input
+                                  type="text"
+                                  placeholder="e.g. mobile@upi, name@oksbi"
+                                  value={upiId}
+                                  onChange={(e) => setUpiId(e.target.value)}
+                                  className="flex-1 px-3 py-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)] font-mono"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (upiId.includes('@')) {
+                                      toast.success('UPI ID verified');
+                                    } else {
+                                      toast.error('Enter valid UPI ID format (id@bank)');
+                                    }
+                                  }}
+                                  className="px-3 py-2 rounded-lg bg-[var(--color-primary-subtle)] text-[var(--color-primary)] text-xs font-bold hover:bg-[var(--color-primary)] hover:text-white transition-colors"
+                                >
+                                  Verify
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
                       )}
-                    </div>
-                    {couponApplied && (
-                      <p className="text-xs text-emerald-500 font-medium mt-1.5 flex items-center gap-1">
-                        <CheckCircle2 size={13} />
-                        Coupon applied! You saved ₹{discountAmount}.
+
+                      {paymentMethod === 'card' && (
+                        <div className="p-4 rounded-[var(--radius-lg)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] space-y-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
+                              Card Number
+                            </label>
+                            <input
+                              type="text"
+                              maxLength={19}
+                              placeholder="4532 8921 4410 8291"
+                              value={cardNumber}
+                              onChange={(e) => {
+                                const val = e.target.value.replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim();
+                                setCardNumber(val);
+                              }}
+                              className="w-full px-3 py-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] font-mono focus:outline-none focus:border-[var(--color-primary)]"
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-3">
+                            <div>
+                              <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
+                                Expiry (MM/YY)
+                              </label>
+                              <input
+                                type="text"
+                                maxLength={5}
+                                placeholder="12/28"
+                                value={cardExpiry}
+                                onChange={(e) => setCardExpiry(e.target.value)}
+                                className="w-full px-3 py-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] font-mono focus:outline-none focus:border-[var(--color-primary)]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
+                                CVV
+                              </label>
+                              <input
+                                type="password"
+                                maxLength={4}
+                                placeholder="•••"
+                                value={cardCvv}
+                                onChange={(e) => setCardCvv(e.target.value)}
+                                className="w-full px-3 py-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] font-mono focus:outline-none focus:border-[var(--color-primary)]"
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
+                              Name on Card
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="Cardholder Name"
+                              value={cardName}
+                              onChange={(e) => setCardName(e.target.value)}
+                              className="w-full px-3 py-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {paymentMethod === 'netbanking' && (
+                        <div className="p-4 rounded-[var(--radius-lg)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] space-y-3">
+                          <label className="block text-xs font-semibold text-[var(--color-text-secondary)]">
+                            Select Your Bank
+                          </label>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            {['HDFC Bank', 'ICICI Bank', 'State Bank of India', 'Axis Bank', 'Kotak Bank', 'Punjab National Bank'].map((b) => (
+                              <button
+                                key={b}
+                                type="button"
+                                onClick={() => setSelectedBank(b)}
+                                className={cn(
+                                  'p-2.5 rounded-lg border text-xs font-medium text-center transition-all cursor-pointer',
+                                  selectedBank === b
+                                    ? 'bg-[var(--color-primary-subtle)] text-[var(--color-primary)] border-[var(--color-primary)] font-bold'
+                                    : 'bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)] border-[var(--color-border-subtle)]'
+                                )}
+                              >
+                                {b}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Promo Code Input */}
+                      <div className="pt-2 border-t border-[var(--color-border-subtle)]">
+                        <label className="block text-xs font-bold text-[var(--color-text-secondary)] uppercase tracking-wider mb-2">
+                          Have a Promo or Referral Code?
+                        </label>
+                        <div className="flex items-center gap-2 max-w-md">
+                          <div className="relative flex-1">
+                            <Tag size={14} className="absolute left-3 top-3 text-[var(--color-text-muted)]" />
+                            <input
+                              type="text"
+                              placeholder="Try FIRSTCALL or STUDENT"
+                              value={couponCode}
+                              disabled={couponApplied}
+                              onChange={(e) => setCouponCode(e.target.value)}
+                              className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs font-mono uppercase text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)] disabled:opacity-60"
+                            />
+                          </div>
+                          {couponApplied ? (
+                            <button
+                              type="button"
+                              onClick={handleRemoveCoupon}
+                              className="px-3.5 py-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 text-xs font-bold transition-colors"
+                            >
+                              Remove
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={handleApplyCoupon}
+                              className="px-4 py-2 rounded-lg bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] text-xs font-bold transition-colors cursor-pointer"
+                            >
+                              Apply
+                            </button>
+                          )}
+                        </div>
+                        {couponApplied && (
+                          <p className="text-xs text-emerald-500 font-medium mt-1.5 flex items-center gap-1">
+                            <CheckCircle2 size={13} />
+                            Coupon applied! You saved ₹{discountAmount}.
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Step 4 Footer Navigation & Pay Button */}
+                      <div className="pt-4 border-t border-[var(--color-border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={handlePrevStep}
+                          leftIcon={<ArrowLeft size={16} />}
+                          className="w-full sm:w-auto"
+                        >
+                          Previous Step
+                        </Button>
+                        <Button
+                          type="submit"
+                          disabled={isProcessing}
+                          className="w-full sm:w-auto py-3.5 px-8 text-sm sm:text-base font-bold shadow-lg shadow-[var(--color-primary)]/20"
+                        >
+                          {isProcessing ? (
+                            <span className="flex items-center gap-2">
+                              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                              Securing 1:1 Consultation Slot...
+                            </span>
+                          ) : (
+                            <span className="flex items-center justify-center gap-2">
+                              Pay ₹{finalPayable} & Confirm Slot
+                              <ChevronRight size={18} />
+                            </span>
+                          )}
+                        </Button>
+                      </div>
+                      <p className="text-center text-[11px] text-[var(--color-text-muted)] mt-1">
+                        🔒 256-Bit SSL Encrypted. Free rescheduling up to 4 hours prior.
                       </p>
-                    )}
+                    </div>
                   </div>
-
-                  {/* Big Confirm & Pay Button */}
-                  <div className="pt-3">
-                    <Button
-                      type="submit"
-                      disabled={isProcessing}
-                      className="w-full py-3.5 text-base font-bold shadow-lg shadow-[var(--color-primary)]/20"
-                    >
-                      {isProcessing ? (
-                        <span className="flex items-center gap-2">
-                          <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                          Securing 1:1 Consultation Slot...
-                        </span>
-                      ) : (
-                        <span className="flex items-center justify-center gap-2">
-                          Pay ₹{finalPayable} & Confirm 1:1 Slot
-                          <ChevronRight size={18} />
-                        </span>
-                      )}
-                    </Button>
-                    <p className="text-center text-[11px] text-[var(--color-text-muted)] mt-2">
-                      🔒 256-Bit SSL Encrypted. Free rescheduling up to 4 hours prior.
-                    </p>
-                  </div>
-                </div>
+                )}
 
               </form>
 
               {/* RIGHT COLUMN: Sticky Mentor Showcase & Summary (4 Columns) */}
               <div className="lg:col-span-4 sticky top-24 space-y-5">
-                {/* Mentor Card Profile */}
+                {/* Mentor Card Profile with Photo / Avatar */}
                 <div className="p-5 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-4">
                   <div className="flex items-center gap-3.5">
                     <div className="relative">
                       <img
                         src={selectedMentor.image}
                         alt={selectedMentor.name}
-                        className="w-16 h-16 rounded-full object-cover border-2 border-[var(--color-primary)] p-0.5"
+                        className="w-16 h-16 rounded-full object-cover border-2 border-[var(--color-primary)] p-0.5 shadow-md"
                       />
-                      <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-[var(--color-bg-surface)]" />
+                      <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-[var(--color-bg-surface)]" title="Available for 1:1" />
                     </div>
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--color-primary-subtle)] text-[var(--color-primary)]">
@@ -1300,6 +1517,22 @@ const MentorBookingPage = () => {
                       </p>
                     </div>
                   </div>
+
+                  {/* LinkedIn Profile Button */}
+                  {selectedMentor.socials?.linkedin && (
+                    <div className="pt-2 border-t border-[var(--color-border-subtle)]">
+                      <a
+                        href={selectedMentor.socials.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-[#0077b5] text-white hover:bg-[#005f93] text-xs font-bold transition-all shadow-sm hover:scale-[1.01]"
+                      >
+                        <Linkedin size={15} />
+                        <span>View Verified LinkedIn Profile</span>
+                        <ExternalLink size={12} className="opacity-80" />
+                      </a>
+                    </div>
+                  )}
 
                   {/* Stats Bar */}
                   <div className="grid grid-cols-3 gap-2 py-2.5 px-3 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-center">

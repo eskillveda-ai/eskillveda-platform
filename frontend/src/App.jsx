@@ -59,7 +59,14 @@ function App() {
             <Route path="/book-mentor" element={<MentorBookingPage />} />
             <Route path="/book-mentor/:mentorId" element={<MentorBookingPage />} />
             <Route path="/mentor-onboarding" element={<MentorOnboardingPage />} />
-            <Route path="/mentor-studio" element={<MentorOnboardingPage />} />
+            <Route 
+              path="/mentor-studio" 
+              element={
+                <RequireAuth>
+                  <Dashboard />
+                </RequireAuth>
+              } 
+            />
             <Route path="/ai-school" element={<AISchoolPage />} />
             <Route path="/ai-school/:mode" element={<AISchoolPage />} />
             <Route path="/vidyai" element={<Navigate to="/ai-school" replace />} />

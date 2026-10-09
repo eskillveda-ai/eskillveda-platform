@@ -5,6 +5,7 @@ const {Router} = require("express");
 const { handleSignup, handleLogin, handleUpdateProfile, verifyToken, handleSocialLogin } = require("../controller/userController");
 const router = Router();
 
+router.get('/', (req, res) => res.json({ status: 'online', service: 'auth', version: '1.0.0' }));
 router.post('/signup', handleSignup);
 router.post('/login', handleLogin);
 router.post('/social-login', handleSocialLogin);

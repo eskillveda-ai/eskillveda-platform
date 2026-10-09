@@ -93,6 +93,7 @@ const AuthPage = () => {
         await login({
           email: signInEmail,
           password: signInPassword,
+          role: signInRole,
         });
         setSuccessMessage('Login successful! Redirecting to dashboard...');
       }

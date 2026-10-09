@@ -105,6 +105,76 @@ const MentorOnboardingPage = () => {
     return localStorage.getItem('eskillveda_creator_subscription') === 'true';
   });
 
+  // Mentor Onboarding Pipeline Steps (1: Credentials, 2: Domain, 3: Course Concept, 4: 1:1 Consultation Setup)
+  const [pipelineStep, setPipelineStep] = useState(1);
+
+  // 1:1 Consultation Settings in Onboarding Pipeline
+  const [sessionFee, setSessionFee] = useState(999);
+  const [sessionDurationDefault, setSessionDurationDefault] = useState(45);
+  const [availableSlots, setAvailableSlots] = useState(['morning', 'evening']);
+  const [selectedTopicsOffered, setSelectedTopicsOffered] = useState([
+    'System Design & Architecture',
+    'AI & LLM Generative Systems',
+    'Technical Mock Interview'
+  ]);
+
+  // Validation & Navigation for Pipeline Steps
+  const validatePipelineStep = (step) => {
+    if (step === 1) {
+      if (!fullName.trim()) {
+        toast.error('Please enter your full name');
+        return false;
+      }
+      if (!headline.trim()) {
+        toast.error('Please enter your professional headline');
+        return false;
+      }
+      if (!linkedinUrl.trim()) {
+        toast.error('Please provide your verified LinkedIn profile URL');
+        return false;
+      }
+      return true;
+    }
+    if (step === 2) {
+      if (!selectedDomain) {
+        toast.error('Please select your teaching domain');
+        return false;
+      }
+      return true;
+    }
+    if (step === 3) {
+      if (!courseTopic.trim()) {
+        toast.error('Please enter a course topic idea');
+        return false;
+      }
+      if (!courseDescription.trim()) {
+        toast.error('Please describe what your course covers');
+        return false;
+      }
+      return true;
+    }
+    if (step === 4) {
+      if (!sessionFee || sessionFee < 199) {
+        toast.error('Please set a valid 1:1 consultation session fee (min ₹199)');
+        return false;
+      }
+      return true;
+    }
+    return true;
+  };
+
+  const handleNextPipelineStep = () => {
+    if (validatePipelineStep(pipelineStep)) {
+      setPipelineStep((prev) => Math.min(prev + 1, 4));
+      window.scrollTo({ top: 140, behavior: 'smooth' });
+    }
+  };
+
+  const handlePrevPipelineStep = () => {
+    setPipelineStep((prev) => Math.max(prev - 1, 1));
+    window.scrollTo({ top: 140, behavior: 'smooth' });
+  };
+
   // Sync user info if available
   useEffect(() => {
     if (user?.name && !fullName) setFullName(user.name);
@@ -590,253 +660,517 @@ Respond ONLY with valid JSON with this format:
         )}
 
         {/* ============================================================== */}
-        {/* STEP 2: MENTOR PROFILE & COURSE INTAKE                         */}
+        {/* STEP 2: MENTOR PROFILE PIPELINE WORKFLOW                       */}
         {/* ============================================================== */}
         {currentStep === 'profile' && (
-          <form onSubmit={handleGenerate3TierCourses} className="space-y-8">
-            {/* Profile Information Card */}
-            <div className="p-6 sm:p-8 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-5">
-              <div className="flex items-center gap-2.5 pb-2 border-b border-[var(--color-border-subtle)]">
-                <span className="w-7 h-7 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center">
-                  1
+          <form onSubmit={handleGenerate3TierCourses} className="space-y-6">
+            {/* Pipeline Stage Navigator */}
+            <div className="p-4 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] flex items-center gap-1.5">
+                  <Sparkles size={14} />
+                  Onboarding Pipeline Workflow
                 </span>
-                <div>
-                  <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
-                    Mentor Credentials & Professional Profile
-                  </h2>
-                  <p className="text-xs text-[var(--color-text-muted)]">
-                    Help students and the AI agent understand your real-world background.
-                  </p>
-                </div>
+                <span className="text-xs font-semibold text-[var(--color-text-muted)]">
+                  Step {pipelineStep} of 4 • {
+                    pipelineStep === 1 ? 'Credentials & Socials' :
+                    pipelineStep === 2 ? 'Teaching Domain & Demand' :
+                    pipelineStep === 3 ? 'Course Concept & Pricing' :
+                    '1:1 Consultation Availability'
+                  }
+                </span>
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                    Full Name <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Dr. Rajesh Verma"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                    Professional Headline <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Principal AI Scientist at DeepMind / Ex-Amazon"
-                    value={headline}
-                    onChange={(e) => setHeadline(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                  Mentor Bio & Achievements <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  placeholder="Summarize your tech leadership journey, patents, production deployments, or speaking engagements..."
-                  value={bio}
-                  onChange={(e) => setBio(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)] leading-relaxed"
-                />
-              </div>
-
-              {/* LinkedIn & Resume Upload */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                    LinkedIn Profile URL <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <Linkedin size={15} className="absolute left-3 top-3 text-[#0077b5]" />
-                    <input
-                      type="url"
-                      required
-                      placeholder="https://linkedin.com/in/username"
-                      value={linkedinUrl}
-                      onChange={(e) => setLinkedinUrl(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                    Resume / CV Upload (PDF/DOC)
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="file"
-                      id="mentor-resume-input"
-                      accept=".pdf,.doc,.docx"
-                      onChange={handleResumeUpload}
-                      className="hidden"
-                    />
-                    <label
-                      htmlFor="mentor-resume-input"
-                      className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-dashed border-[var(--color-border-subtle)] hover:border-[var(--color-primary)] text-xs text-[var(--color-text-secondary)] cursor-pointer transition-colors"
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {[
+                  { step: 1, label: 'Credentials & Socials', desc: 'Identity, Bio & LinkedIn' },
+                  { step: 2, label: 'Domain & Demand', desc: 'Skill market score' },
+                  { step: 3, label: 'Course Concept', desc: 'Curriculum & Anchor price' },
+                  { step: 4, label: '1:1 Consultations', desc: 'Session rates & slots' }
+                ].map((item) => {
+                  const isActive = pipelineStep === item.step;
+                  const isDone = pipelineStep > item.step;
+                  return (
+                    <button
+                      key={item.step}
+                      type="button"
+                      onClick={() => {
+                        if (item.step < pipelineStep || validatePipelineStep(pipelineStep)) {
+                          setPipelineStep(item.step);
+                        }
+                      }}
+                      className={cn(
+                        'flex items-center gap-2.5 p-2.5 rounded-lg border text-left transition-all cursor-pointer',
+                        isActive
+                          ? 'bg-[var(--color-primary-subtle)] border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]'
+                          : isDone
+                          ? 'bg-[var(--color-bg-canvas)] border-emerald-500/30 text-emerald-500'
+                          : 'bg-[var(--color-bg-canvas)] border-[var(--color-border-subtle)] opacity-70 hover:opacity-100'
+                      )}
                     >
-                      <span className="flex items-center gap-2 truncate">
-                        <Upload size={14} className="text-[var(--color-primary)]" />
-                        {resumeFileName || 'Upload Resume for skill auto-extraction'}
+                      <span className={cn(
+                        'w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0',
+                        isActive
+                          ? 'bg-[var(--color-primary)] text-white'
+                          : isDone
+                          ? 'bg-emerald-500 text-white'
+                          : 'bg-[var(--color-border-subtle)] text-[var(--color-text-muted)]'
+                      )}>
+                        {isDone ? <Check size={13} /> : item.step}
                       </span>
-                      <span className="text-[10px] uppercase font-bold text-[var(--color-primary)]">
-                        Browse
-                      </span>
-                    </label>
-                  </div>
-                </div>
+                      <div className="min-w-0">
+                        <div className={cn('text-xs font-bold truncate', isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-primary)]')}>
+                          {item.label}
+                        </div>
+                        <div className="text-[10px] text-[var(--color-text-muted)] truncate hidden sm:block">
+                          {item.desc}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Course Vision & Intake Card */}
-            <div className="p-6 sm:p-8 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-5">
-              <div className="flex items-center gap-2.5 pb-2 border-b border-[var(--color-border-subtle)]">
-                <span className="w-7 h-7 rounded-full bg-[var(--color-accent)] text-slate-900 text-xs font-bold flex items-center justify-center">
-                  2
-                </span>
-                <div>
-                  <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
-                    Course Topic, Category & Dynamic Pricing Inputs
-                  </h2>
-                  <p className="text-xs text-[var(--color-text-muted)]">
-                    Gemini will synthesize 3 tiers (Free, Low-Price, High-Price) anchored in live industry skill demand.
-                  </p>
-                </div>
-              </div>
-
-              {/* Domain Selector */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[var(--color-text-primary)] mb-2.5">
-                  Select Teaching Domain
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {domains.map((dom) => {
-                    const isSelected = selectedDomain === dom.id;
-                    const info = skillDemandIndices[dom.id];
-                    return (
-                      <button
-                        key={dom.id}
-                        type="button"
-                        onClick={() => setSelectedDomain(dom.id)}
-                        className={cn(
-                          'p-3 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between',
-                          isSelected
-                            ? 'bg-[var(--color-primary-subtle)] border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]'
-                            : 'bg-[var(--color-bg-canvas)] border-[var(--color-border-subtle)] hover:border-[var(--color-primary)]/40'
-                        )}
-                      >
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-xl">{dom.icon}</span>
-                          <span className="text-xs font-bold text-[var(--color-text-primary)] leading-tight">
-                            {dom.label}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-[var(--color-border-subtle)] text-[10px]">
-                          <span className="text-emerald-500 font-bold">{info?.index}% Demand</span>
-                          <span className="text-[var(--color-text-muted)] font-medium">₹{info?.basePriceLow} / ₹{info?.basePriceHigh}</span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Course Title & Expected Base Price */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                    Course Subject Idea / Title <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Modern Full-Stack Microservices with FastAPI, Docker & Kafka"
-                    value={courseTopic}
-                    onChange={(e) => setCourseTopic(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
-                  />
+            {/* ── STAGE 1: CREDENTIALS & PROFESSIONAL PROFILE ────────── */}
+            {pipelineStep === 1 && (
+              <div className="p-6 sm:p-8 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-5 animate-in fade-in duration-200">
+                <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border-subtle)]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center">
+                      1
+                    </span>
+                    <div>
+                      <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
+                        Mentor Credentials & Professional Profile
+                      </h2>
+                      <p className="text-xs text-[var(--color-text-muted)]">
+                        Help students and the AI agent understand your real-world background.
+                      </p>
+                    </div>
+                  </div>
+                  <Badge variant="outline" className="text-xs font-mono font-bold text-[var(--color-primary)]">
+                    Pipeline Step 1 / 4
+                  </Badge>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                    Suggested Base Anchor Price (₹)
-                  </label>
-                  <div className="relative">
-                    <DollarSign size={15} className="absolute left-3 top-3 text-[var(--color-text-muted)]" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                      Full Name <span className="text-red-500">*</span>
+                    </label>
                     <input
-                      type="number"
-                      value={basePriceExpectation}
-                      onChange={(e) => setBasePriceExpectation(Number(e.target.value))}
-                      className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] font-bold focus:outline-none focus:border-[var(--color-primary)]"
+                      type="text"
+                      required
+                      placeholder="e.g. Dr. Rajesh Verma"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                      Professional Headline <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Principal AI Scientist at DeepMind / Ex-Amazon"
+                      value={headline}
+                      onChange={(e) => setHeadline(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
                     />
                   </div>
                 </div>
-              </div>
 
-              {/* Detailed Course Description */}
-              <div>
-                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
-                  Detailed Course Description & Key Takeaways <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  placeholder="Detail the target architecture, frameworks, and production problem-solving covered in this curriculum..."
-                  value={courseDescription}
-                  onChange={(e) => setCourseDescription(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)] leading-relaxed"
-                />
-              </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                    Mentor Bio & Achievements <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    placeholder="Summarize your tech leadership journey, patents, production deployments, or speaking engagements..."
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)] leading-relaxed"
+                  />
+                </div>
 
-              {/* Dynamic Skill Demand Indicator Box */}
-              <div className="p-4 rounded-xl bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
-                    <TrendingUp size={20} />
-                  </div>
+                {/* LinkedIn & Resume Upload */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   <div>
-                    <span className="font-bold text-[var(--color-text-primary)]">
-                      Dynamic Skill Demand Score: {skillDemandIndices[selectedDomain]?.index}%
-                    </span>
-                    <p className="text-[11px] text-[var(--color-text-muted)]">
-                      {skillDemandIndices[selectedDomain]?.level} • Hiring average {skillDemandIndices[selectedDomain]?.avgSalary}
-                    </p>
+                    <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                      LinkedIn Profile URL <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <Linkedin size={15} className="absolute left-3 top-3 text-[#0077b5]" />
+                      <input
+                        type="url"
+                        required
+                        placeholder="https://linkedin.com/in/username"
+                        value={linkedinUrl}
+                        onChange={(e) => setLinkedinUrl(e.target.value)}
+                        className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
+                      />
+                    </div>
                   </div>
-                </div>
-                <div className="text-right">
-                  <span className="text-[11px] text-[var(--color-text-muted)]">Calculated Pricing Range:</span>
-                  <div className="font-mono font-bold text-[var(--color-accent)]">
-                    Free (₹0) / ₹{skillDemandIndices[selectedDomain]?.basePriceLow} / ₹{skillDemandIndices[selectedDomain]?.basePriceHigh}
-                  </div>
-                </div>
-              </div>
 
-              {/* Action Button */}
-              <div className="pt-2">
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="w-full py-4 text-base font-bold shadow-lg shadow-[var(--color-primary)]/20"
-                  leftIcon={<Sparkles size={18} />}
-                >
-                  Generate 3-Tier Courses with Gemini Agent
-                </Button>
+                  <div>
+                    <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                      Resume / CV Upload (PDF/DOC)
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="file"
+                        id="mentor-resume-input"
+                        accept=".pdf,.doc,.docx"
+                        onChange={handleResumeUpload}
+                        className="hidden"
+                      />
+                      <label
+                        htmlFor="mentor-resume-input"
+                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-dashed border-[var(--color-border-subtle)] hover:border-[var(--color-primary)] text-xs text-[var(--color-text-secondary)] cursor-pointer transition-colors"
+                      >
+                        <span className="flex items-center gap-2 truncate">
+                          <Upload size={14} className="text-[var(--color-primary)]" />
+                          {resumeFileName || 'Upload Resume for skill auto-extraction'}
+                        </span>
+                        <span className="text-[10px] uppercase font-bold text-[var(--color-primary)]">
+                          Browse
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Stage 1 Footer Navigation */}
+                <div className="pt-4 border-t border-[var(--color-border-subtle)] flex items-center justify-end">
+                  <Button
+                    type="button"
+                    onClick={handleNextPipelineStep}
+                    rightIcon={<ArrowRight size={16} />}
+                    className="py-3 px-6 text-sm font-bold shadow-md shadow-[var(--color-primary)]/20"
+                  >
+                    Continue: Domain & Market Demand
+                  </Button>
+                </div>
               </div>
-            </div>
+            )}
+
+            {/* ── STAGE 2: TEACHING DOMAIN & LIVE DEMAND SCORING ──────── */}
+            {pipelineStep === 2 && (
+              <div className="p-6 sm:p-8 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-5 animate-in fade-in duration-200">
+                <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border-subtle)]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-full bg-[var(--color-accent)] text-slate-900 text-xs font-bold flex items-center justify-center">
+                      2
+                    </span>
+                    <div>
+                      <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
+                        Select Teaching Domain & Industry Demand Telemetry
+                      </h2>
+                      <p className="text-xs text-[var(--color-text-muted)]">
+                        Dynamic demand indexing evaluates real-time market hiring requirements.
+                      </p>
+                    </div>
+                  </div>
+                  <Badge variant="outline" className="text-xs font-mono font-bold text-[var(--color-primary)]">
+                    Pipeline Step 2 / 4
+                  </Badge>
+                </div>
+
+                {/* Domain Selector */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--color-text-primary)] mb-2.5">
+                    Select Your Core Specialization Domain
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {domains.map((dom) => {
+                      const isSelected = selectedDomain === dom.id;
+                      const info = skillDemandIndices[dom.id];
+                      return (
+                        <button
+                          key={dom.id}
+                          type="button"
+                          onClick={() => setSelectedDomain(dom.id)}
+                          className={cn(
+                            'p-3 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between',
+                            isSelected
+                              ? 'bg-[var(--color-primary-subtle)] border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]'
+                              : 'bg-[var(--color-bg-canvas)] border-[var(--color-border-subtle)] hover:border-[var(--color-primary)]/40'
+                          )}
+                        >
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-xl">{dom.icon}</span>
+                            <span className="text-xs font-bold text-[var(--color-text-primary)] leading-tight">
+                              {dom.label}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-[var(--color-border-subtle)] text-[10px]">
+                            <span className="text-emerald-500 font-bold">{info?.index}% Demand</span>
+                            <span className="text-[var(--color-text-muted)] font-medium">₹{info?.basePriceLow} / ₹{info?.basePriceHigh}</span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Dynamic Skill Demand Indicator Box */}
+                <div className="p-4 rounded-xl bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
+                      <TrendingUp size={20} />
+                    </div>
+                    <div>
+                      <span className="font-bold text-[var(--color-text-primary)]">
+                        Dynamic Skill Demand Score: {skillDemandIndices[selectedDomain]?.index}%
+                      </span>
+                      <p className="text-[11px] text-[var(--color-text-muted)]">
+                        {skillDemandIndices[selectedDomain]?.level} • Hiring average {skillDemandIndices[selectedDomain]?.avgSalary}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-[11px] text-[var(--color-text-muted)]">Calculated Pricing Range:</span>
+                    <div className="font-mono font-bold text-[var(--color-accent)]">
+                      Free (₹0) / ₹{skillDemandIndices[selectedDomain]?.basePriceLow} / ₹{skillDemandIndices[selectedDomain]?.basePriceHigh}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Stage 2 Footer Navigation */}
+                <div className="pt-4 border-t border-[var(--color-border-subtle)] flex items-center justify-between">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handlePrevPipelineStep}
+                    leftIcon={<ArrowLeft size={16} />}
+                  >
+                    Previous Step
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={handleNextPipelineStep}
+                    rightIcon={<ArrowRight size={16} />}
+                    className="py-3 px-6 text-sm font-bold shadow-md shadow-[var(--color-primary)]/20"
+                  >
+                    Continue: Course Concept & Pricing
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* ── STAGE 3: COURSE CONCEPT & PRICING ANCHORS ──────────── */}
+            {pipelineStep === 3 && (
+              <div className="p-6 sm:p-8 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-5 animate-in fade-in duration-200">
+                <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border-subtle)]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-full bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center">
+                      3
+                    </span>
+                    <div>
+                      <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
+                        Course Concept, Syllabus Vision & Pricing Anchors
+                      </h2>
+                      <p className="text-xs text-[var(--color-text-muted)]">
+                        Gemini will synthesize 3 tiers (Free, Low-Price, High-Price) anchored in these inputs.
+                      </p>
+                    </div>
+                  </div>
+                  <Badge variant="outline" className="text-xs font-mono font-bold text-[var(--color-primary)]">
+                    Pipeline Step 3 / 4
+                  </Badge>
+                </div>
+
+                {/* Course Title & Expected Base Price */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                      Course Subject Idea / Title <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Modern Full-Stack Microservices with FastAPI, Docker & Kafka"
+                      value={courseTopic}
+                      onChange={(e) => setCourseTopic(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                      Suggested Base Anchor Price (₹)
+                    </label>
+                    <div className="relative">
+                      <DollarSign size={15} className="absolute left-3 top-3 text-[var(--color-text-muted)]" />
+                      <input
+                        type="number"
+                        value={basePriceExpectation}
+                        onChange={(e) => setBasePriceExpectation(Number(e.target.value))}
+                        className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] font-bold focus:outline-none focus:border-[var(--color-primary)]"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Detailed Course Description */}
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                    Detailed Course Description & Key Takeaways <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    rows={4}
+                    required
+                    placeholder="Detail the target architecture, frameworks, and production problem-solving covered in this curriculum..."
+                    value={courseDescription}
+                    onChange={(e) => setCourseDescription(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)] leading-relaxed"
+                  />
+                </div>
+
+                {/* Stage 3 Footer Navigation */}
+                <div className="pt-4 border-t border-[var(--color-border-subtle)] flex items-center justify-between">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handlePrevPipelineStep}
+                    leftIcon={<ArrowLeft size={16} />}
+                  >
+                    Previous Step
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={handleNextPipelineStep}
+                    rightIcon={<ArrowRight size={16} />}
+                    className="py-3 px-6 text-sm font-bold shadow-md shadow-[var(--color-primary)]/20"
+                  >
+                    Continue: 1:1 Consultation Availability
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* ── STAGE 4: 1:1 CONSULTATION AVAILABILITY & RATES ───────── */}
+            {pipelineStep === 4 && (
+              <div className="p-6 sm:p-8 rounded-[var(--radius-xl)] bg-[var(--color-bg-surface)] border border-[var(--color-border-subtle)] shadow-sm space-y-5 animate-in fade-in duration-200">
+                <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border-subtle)]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-full bg-emerald-500 text-white text-xs font-bold flex items-center justify-center">
+                      4
+                    </span>
+                    <div>
+                      <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
+                        1:1 Consultation Availability, Rates & Focus
+                      </h2>
+                      <p className="text-xs text-[var(--color-text-muted)]">
+                        Set your private 1:1 consultation fees and slots for student mentoring calls.
+                      </p>
+                    </div>
+                  </div>
+                  <Badge variant="outline" className="text-xs font-mono font-bold text-[var(--color-primary)]">
+                    Pipeline Step 4 / 4
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                      Session Fee (₹ per session) <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-2.5 text-xs font-bold text-[var(--color-text-muted)]">₹</span>
+                      <input
+                        type="number"
+                        min={199}
+                        max={9999}
+                        value={sessionFee}
+                        onChange={(e) => setSessionFee(Number(e.target.value))}
+                        className="w-full pl-8 pr-3 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] font-bold focus:outline-none focus:border-[var(--color-primary)]"
+                      />
+                    </div>
+                    <span className="text-[10px] text-[var(--color-text-muted)] mt-1 block">
+                      Recommended: ₹799 - ₹1,499 per session
+                    </span>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1.5">
+                      Default Session Duration
+                    </label>
+                    <select
+                      value={sessionDurationDefault}
+                      onChange={(e) => setSessionDurationDefault(Number(e.target.value))}
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
+                    >
+                      <option value={30}>30 Minutes (Quick Diagnostic)</option>
+                      <option value={45}>45 Minutes (Recommended Standard)</option>
+                      <option value={60}>60 Minutes (Deep-Dive & Mock)</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Available Slot Windows */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--color-text-primary)] mb-2">
+                    Open Slot Windows
+                  </label>
+                  <div className="grid grid-cols-3 gap-3">
+                    {[
+                      { id: 'morning', label: 'Morning (10 AM - 1 PM)', icon: '☀️' },
+                      { id: 'afternoon', label: 'Afternoon (2 PM - 5 PM)', icon: '🌤️' },
+                      { id: 'evening', label: 'Evening (6 PM - 10 PM)', icon: '🌙' },
+                    ].map((slot) => {
+                      const isChecked = availableSlots.includes(slot.id);
+                      return (
+                        <button
+                          key={slot.id}
+                          type="button"
+                          onClick={() => {
+                            if (isChecked) {
+                              setAvailableSlots(availableSlots.filter((s) => s !== slot.id));
+                            } else {
+                              setAvailableSlots([...availableSlots, slot.id]);
+                            }
+                          }}
+                          className={cn(
+                            'p-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer',
+                            isChecked
+                              ? 'bg-[var(--color-primary-subtle)] text-[var(--color-primary)] border-[var(--color-primary)] font-bold'
+                              : 'bg-[var(--color-bg-canvas)] text-[var(--color-text-muted)] border-[var(--color-border-subtle)]'
+                          )}
+                        >
+                          <span>{slot.icon}</span>
+                          <span className="truncate">{slot.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Stage 4 Footer Action */}
+                <div className="pt-4 border-t border-[var(--color-border-subtle)] flex items-center justify-between">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handlePrevPipelineStep}
+                    leftIcon={<ArrowLeft size={16} />}
+                  >
+                    Previous Step
+                  </Button>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="py-4 px-8 text-sm sm:text-base font-bold shadow-lg shadow-[var(--color-primary)]/25"
+                    leftIcon={<Sparkles size={18} />}
+                  >
+                    Synthesize 3-Tier Courses with Gemini Agent
+                  </Button>
+                </div>
+              </div>
+            )}
           </form>
         )}
 

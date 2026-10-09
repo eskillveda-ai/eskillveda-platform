@@ -28,6 +28,28 @@ export const mentorService = {
   },
 
   /**
+   * Fetch Booked Consultation Calls
+   */
+  getCalls: async () => {
+    try {
+      return await restRequest(`${getBaseUrl()}/calls`);
+    } catch {
+      return await restRequest(`${MENTOR_SERVICE_BASE}/calls`);
+    }
+  },
+
+  /**
+   * Fetch Courses Progress & Analytics
+   */
+  getCourses: async () => {
+    try {
+      return await restRequest(`${getBaseUrl()}/courses`);
+    } catch {
+      return await restRequest(`${MENTOR_SERVICE_BASE}/courses`);
+    }
+  },
+
+  /**
    * Submit Review Feedback
    */
   submitReviewFeedback: async (reviewId, feedbackText, rating, approved) => {
