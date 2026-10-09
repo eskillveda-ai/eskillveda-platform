@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "youtube-channel-publisher": {
+      "command": "python",
+      "args": [
+        "backend/mcp_youtube_server.py"
+      ],
+      "env": {
+        "PYTHONUNBUFFERED": "1"
+      }
+    }
+  }
+}

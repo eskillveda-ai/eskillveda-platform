@@ -178,5 +178,24 @@ async def route_reel_download(request: Request, path: str = ""):
     except Exception as e:
         return Response(content=f'{{"error": "Reel download unreachable: {str(e)}"}}', status_code=503, media_type="application/json")
 
+@app.api_route("/api/youtube/{path:path}", methods=["GET", "POST", "OPTIONS"])
+async def route_youtube_service(request: Request, path: str = ""):
+    target_url = f"{REEL_SERVICE_URL}/api/youtube/{path}"
+    headers = dict(request.headers)
+    headers.pop("host", None)
+    content = await request.body()
+    try:
+        req = client.build_request(
+            method=request.method,
+            url=target_url,
+            headers=headers,
+            content=content,
+            params=request.query_params
+        )
+        resp = await client.send(req)
+        return Response(content=resp.content, status_code=resp.status_code, headers=dict(resp.headers))
+    except Exception as e:
+        return Response(content=f'{{"error": "YouTube publishing unreachable: {str(e)}"}}', status_code=503, media_type="application/json")
+
 if __name__ == "__main__":
     uvicorn.run("gateway:app", host="0.0.0.0", port=8000, reload=True)
