@@ -22,32 +22,85 @@ class ReelResponseSchema(BaseModel):
 
 class GeminiService:
     @staticmethod
-    def generate_reel_content(topic: str, tone: str = "Energetic", style: str = "Vibrant", target_length: int = 30) -> dict:
+    def generate_reel_content(
+        topic: str,
+        tone: str = "Energetic",
+        style: str = "Vibrant",
+        target_length: int = 30,
+        language: str = "en-IN",
+        tavily_context: str = ""
+    ) -> dict:
         """
-        Calls Gemini API using structured output to brainstorm a vertical video concept.
+        Calls Gemini API using structured output to brainstorm a vertical video concept
+        grounded in Tavily live web intelligence, with Sarvam Indian language and tailored visual style.
         """
         api_key = settings.GOOGLE_API_KEY
         if not api_key:
             raise ValueError("GOOGLE_API_KEY is not set. Please update your backend .env file.")
 
         model = settings.GEMINI_MODEL
-        # Adjust model name for newer API specs if needed
-        # We can map standard models like 'gemini-1.5-flash', 'gemini-2.0-flash', etc.
         
+        # Determine language guidance
+        lang_directive = "Write narration in fluent Indian English (natural, crisp technical tone)."
+        if language == "hi-IN":
+            lang_directive = "Write narration in engaging, viral Hindi / Hinglish (conversational tone for Indian tech students and professionals)."
+        elif language == "ta-IN":
+            lang_directive = "Write narration in natural, accessible Tamil (தமிழ்) tailored for tech learners."
+        elif language == "te-IN":
+            lang_directive = "Write narration in natural, engaging Telugu (తెలుగు)."
+        elif language == "kn-IN":
+            lang_directive = "Write narration in clear, accessible Kannada (ಕನ್ನಡ)."
+        elif language == "mr-IN":
+            lang_directive = "Write narration in clear Marathi (मराठी)."
+        elif language == "bn-IN":
+            lang_directive = "Write narration in engaging Bengali (বাংলা)."
+
+        # Determine visual style guidance
+        style_lower = (style or "").lower()
+        if "architecture" in style_lower or "diagram" in style_lower:
+            visual_directive = """
+VISUAL STYLE: SYSTEM ARCHITECTURE & DIAGRAMS
+- Each scene should depict clear architectural blueprints, dataflow diagrams, microservice topologies, vector pipeline nodes, or flowcharts.
+- Suggest Pexels stock video queries that reflect tech nodes, circuit networks, data pipelines, coding blueprints, or server racks (e.g. 'circuit board data flow', 'digital network nodes', 'programming server infrastructure').
+"""
+        elif "real" in style_lower or "scenario" in style_lower or "photo" in style_lower:
+            visual_directive = """
+VISUAL STYLE: REAL-WORLD SCENARIO / PHOTOREALISTIC
+- Each scene should depict realistic human scenarios in real workplaces, developer setups, laboratory beakers, terminal consoles, or conference discussions.
+- Suggest Pexels queries matching real humans and tools (e.g. 'software engineer terminal screen', 'laboratory chemist beaker', 'office team collaboration').
+"""
+        elif "cartoon" in style_lower or "animation" in style_lower:
+            visual_directive = """
+VISUAL STYLE: CARTOONIST / 3D ISOMETRIC ANIMATION
+- Each scene should evoke playful 3D isometric animations, colorful stylized vector graphics, and engaging visual metaphors.
+- Suggest Pexels queries focusing on 3D motion graphics, colorful abstract shapes, or playful animated tech elements.
+"""
+        else:
+            visual_directive = f"""
+VISUAL STYLE: {style.upper()}
+- Modern 9:16 vertical video aesthetic, high-contrast typography, and dynamic pacing.
+"""
+
+        # Build prompt with Tavily grounding context
         prompt = f"""
-        You are an elite, viral Instagram Reels Content Creator. 
-        Your task is to generate a vertical video (9:16 aspect ratio) concept, script, and visual roadmap based on the user's request.
-        
+        You are an elite, viral YouTube Shorts & Reels Content Creator and Senior Mentor at eSkillVeda.
+        Your task is to generate a vertical video (9:16 aspect ratio) concept, script, and visual roadmap based on the user's topic.
+
         USER TOPIC/IDEA: "{topic}"
-        TONE OF THE VIDEO: "{tone}"
-        VISUAL STYLE: "{style}"
+        SPEAKER TONE: "{tone}"
+        TARGET LANGUAGE: {language} ({lang_directive})
         TARGET DURATION: {target_length} seconds (Strict limit! Keep total scene durations near this value)
         
+        {visual_directive}
+
+        {tavily_context}
+
         CRITICAL RULES:
-        1. Narration should be direct, captivating, with a strong hook in the first 2 seconds.
+        1. Narration should be direct, captivating, with an irresistible hook in the first 2 seconds.
         2. Keep the script concise so it can be spoken in {target_length} seconds. Average speaking rate is 2.5 to 3 words per second.
-        3. For Pexels search queries, ensure they are simple, direct nouns/verbs (e.g. "rainy window", "code on screen", "meditation nature") that are likely to find good stock video matches. Do NOT use abstract metaphors.
-        4. Return exactly the required JSON format.
+        3. {lang_directive}
+        4. For Pexels search queries, ensure they are simple, direct nouns/verbs (e.g. 'coding screen', 'digital network nodes', 'laboratory microscope') that find good stock video matches.
+        5. Return exactly the required JSON format.
         """
 
         # Try Google GenAI SDK first

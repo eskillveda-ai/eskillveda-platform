@@ -16,7 +16,13 @@ class Settings(BaseSettings):
     TEMP_DIR: str = str(BASE_DIR / "temp")
     
     # Default model
-    GEMINI_MODEL: str = "gemini-3.5-flash"  # or gemini-2.0-flash / gemini-2.5-flash
+    GEMINI_MODEL: str = "gemini-2.0-flash"  # or gemini-2.5-flash / gemini-1.5-flash
+    
+    # Sarvam AI API for Indian languages & voices
+    SARVAM_API_KEY: str = "sk_5ucb2imz_fEyUD1ASTFYENE7YrnrM25st"
+    
+    # Tavily Web Search API for contextual grounding
+    TAVILY_API_KEY: str = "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"
 
     class Config:
         env_file = str(BASE_DIR / ".env")

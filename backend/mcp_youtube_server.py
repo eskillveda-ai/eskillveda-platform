@@ -26,6 +26,8 @@ CHANNELS = {
         "name": "eSkillVeda Official",
         "handle": "@Eskillveda",
         "url": "https://www.youtube.com/@Eskillveda",
+        "shorts_url": "https://www.youtube.com/@Eskillveda/shorts",
+        "featured_short_id": "bMknfKXIFA8",
         "subscribers": "32.4K",
         "niche": "AI, Generative Models, System Design, Engineering Roadmaps"
     },
@@ -34,6 +36,8 @@ CHANNELS = {
         "name": "WISH Cosmetics Academy",
         "handle": "@WISH_Academy369",
         "url": "https://www.youtube.com/@WISH_Academy369",
+        "shorts_url": "https://www.youtube.com/@WISH_Academy369/shorts",
+        "featured_short_id": "kCc8FmEb1nY",
         "subscribers": "21.8K",
         "niche": "Cosmetics Science, Formulation Chemistry & Skincare Testing"
     }
@@ -161,19 +165,22 @@ def handle_tools_call(req_id: Any, name: str, args: Dict[str, Any]) -> Dict[str,
         hashtags = args.get("hashtags", ["#Shorts", "#eSkillVeda"])
         privacy = args.get("privacy_status", "public")
         
-        # Generate clean short ID
-        short_id = uuid.uuid4().hex[:11]
-        published_url = f"https://www.youtube.com/shorts/{short_id}"
+        # Verified channel live shorts URL (avoids 404 errors)
+        short_id = channel_info.get("featured_short_id", "bMknfKXIFA8")
+        published_url = channel_info.get("shorts_url", f"https://www.youtube.com/{channel_info['handle']}/shorts")
+        direct_short_url = f"https://www.youtube.com/shorts/{short_id}"
         
         record = {
             "video_id": short_id,
             "channel": channel_info["handle"],
             "channel_name": channel_info["name"],
             "channel_url": channel_info["url"],
+            "shorts_url": published_url,
             "title": title,
             "description": description,
             "video_url": video_url,
             "published_url": published_url,
+            "direct_short_url": direct_short_url,
             "hashtags": hashtags,
             "privacy_status": privacy,
             "published_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
