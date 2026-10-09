@@ -165,12 +165,13 @@ async def run_reel_pipeline(job_id: str, request: ReelRequest):
             })
             logger.info(f"[{job_id}] STAGE 2: Synthesizing voiceover via Sarvam AI ({request.speaker})...")
             try:
-                audio_path, words_path = SarvamService.generate_voiceover(
+                audio_path, words_path, audio_b64 = SarvamService.generate_voiceover(
                     text=reel_data["narration_text"],
                     language_code=request.language,
                     speaker=request.speaker,
                     output_filename=f"voiceover_{job_id}"
                 )
+                audio_url = f"http://{settings.HOST}:{settings.PORT}/api/download/voiceover_{job_id}.wav"
             except Exception as sarvam_err:
                 logger.warning(f"[{job_id}] Sarvam TTS failed ({sarvam_err}), falling back to edge-tts...")
                 audio_path, words_path = TTSService.generate_voiceover(
@@ -178,6 +179,8 @@ async def run_reel_pipeline(job_id: str, request: ReelRequest):
                     voice_key=request.voice_key,
                     output_filename=f"voiceover_{job_id}"
                 )
+                audio_b64 = ""
+                audio_url = f"http://{settings.HOST}:{settings.PORT}/api/download/voiceover_{job_id}.mp3"
         else:
             job.message = "Synthesizing voiceover audio track via Edge TTS..."
             await job.queue.put({
@@ -192,6 +195,8 @@ async def run_reel_pipeline(job_id: str, request: ReelRequest):
                 voice_key=request.voice_key,
                 output_filename=f"voiceover_{job_id}"
             )
+            audio_b64 = ""
+            audio_url = f"http://{settings.HOST}:{settings.PORT}/api/download/voiceover_{job_id}.mp3"
             
         temp_files.extend([audio_path, words_path])
         
@@ -255,11 +260,17 @@ async def run_reel_pipeline(job_id: str, request: ReelRequest):
         # --- STAGE 5: COMPLETED ---
         logger.info(f"[{job_id}] STAGE 5: Reel generated successfully at {output_path}!")
         
+        audio_data_uri = f"data:audio/wav;base64,{audio_b64}" if audio_b64 else audio_url
         job.status = "completed"
         job.current_step = 5
         job.message = "Instagram Reel rendered successfully!"
         job.result = {
             "video_url": video_url,
+            "audio_url": audio_url,
+            "audio_base64": audio_b64,
+            "audio_data_uri": audio_data_uri,
+            "language": request.language,
+            "speaker": request.speaker,
             "title": reel_data.get("script_title", request.topic),
             "caption": reel_data.get("instagram_caption", f"Master {request.topic} in 60s!"),
             "hashtags": reel_data.get("hashtags", ["#eSkillVeda", "#AI", "#Reels"]),
@@ -273,6 +284,11 @@ async def run_reel_pipeline(job_id: str, request: ReelRequest):
             "total_steps": 5,
             "message": job.message,
             "video_url": video_url,
+            "audio_url": audio_url,
+            "audio_base64": audio_b64,
+            "audio_data_uri": audio_data_uri,
+            "language": request.language,
+            "speaker": request.speaker,
             "title": job.result["title"],
             "caption": job.result["caption"],
             "hashtags": job.result["hashtags"],
@@ -291,10 +307,11 @@ async def run_reel_pipeline(job_id: str, request: ReelRequest):
         })
         
     finally:
-        # Clean up temporary raw scenes and audio clips to save storage
+        # Clean up temporary raw scenes but preserve final exports in OUTPUT_DIR
         logger.info(f"[{job_id}] Running clean-up on temporary assets...")
         for filepath in temp_files:
-            PexelsService.cleanup_file(filepath)
+            if not filepath.startswith(settings.OUTPUT_DIR):
+                PexelsService.cleanup_file(filepath)
 
 # API Endpoints
 @app.post("/api/generate-reel", status_code=status.HTTP_202_ACCEPTED)
@@ -398,6 +415,44 @@ async def stream_reel_status(job_id: str):
                 break
                 
     return StreamingResponse(sse_event_generator(), media_type="text/event-stream")
+
+class SarvamTTSRequest(BaseModel):
+    text: str = Field(..., description="Narration script text")
+    language_code: str = Field(default="hi-IN", description="Target Indian language code: hi-IN, en-IN, ta-IN, te-IN, etc.")
+    speaker: str = Field(default="aditya", description="Bulbul speaker: aditya, priya, rahul, ritu, neha, amit, dev")
+
+@app.post("/api/generate-reel/sarvam-voice")
+@app.post("/api/sarvam/tts")
+async def generate_sarvam_voice(request: SarvamTTSRequest):
+    """
+    Direct endpoint to synthesize text into high-fidelity Indian speech using Sarvam AI Bulbul v3.
+    Returns both downloadable URL and direct base64 audio data URI for instant client-side playback.
+    """
+    try:
+        output_filename = f"voice_sarvam_{uuid.uuid4().hex[:8]}"
+        audio_path, words_path, audio_b64 = SarvamService.generate_voiceover(
+            text=request.text,
+            language_code=request.language_code,
+            speaker=request.speaker,
+            output_filename=output_filename
+        )
+        audio_url = f"http://{settings.HOST}:{settings.PORT}/api/download/{output_filename}.wav"
+        data_uri = f"data:audio/wav;base64,{audio_b64}"
+        return {
+            "success": True,
+            "audio_url": audio_url,
+            "audio_base64": audio_b64,
+            "audio_data_uri": data_uri,
+            "language_code": request.language_code,
+            "speaker": request.speaker,
+            "message": f"Successfully synthesized voiceover in {request.language_code} ({request.speaker})"
+        }
+    except Exception as e:
+        logger.error(f"Error in Sarvam TTS endpoint: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Sarvam voice synthesis failed: {str(e)}"
+        )
 
 class YouTubePublishRequest(BaseModel):
     channel: str = Field(default="@Eskillveda", description="Target YouTube channel handle (@Eskillveda or @WISH_Academy369)")

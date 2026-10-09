@@ -1,15 +1,24 @@
 import os
 import json
 import logging
-import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+try:
+    import numpy as np
+except ImportError:
+    np = None
+
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:
+    Image, ImageDraw, ImageFont = None, None, None
+
+from typing import Any, Tuple, List, Dict
 from app.config import settings
 
 logger = logging.getLogger(__name__)
 
 class VideoService:
     @staticmethod
-    def generate_gradient_frame(t, width=540, height=960) -> np.ndarray:
+    def generate_gradient_frame(t, width=540, height=960) -> Any:
         """
         Generates a stunning, slow-flowing fluid plasma gradient frame programmatically.
         Rendered at half resolution (540x960) for extreme performance, then scaled up.

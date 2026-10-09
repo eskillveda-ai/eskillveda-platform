@@ -24,14 +24,24 @@ SARVAM_LANGUAGES = {
     "od-IN": {"name": "Odia", "default_speaker": "aditya", "script": "Odia"}
 }
 
-# Available Sarvam Bulbul v3 speakers
+# Available Sarvam Bulbul v3 speakers (verified with bulbul:v3 API)
 SARVAM_SPEAKERS = {
     "aditya": {"gender": "male", "tone": "authoritative, professional mentor"},
-    "anushka": {"gender": "female", "tone": "warm, dynamic presenter"},
-    "abhilash": {"gender": "male", "tone": "energetic, tech presenter"},
-    "vidya": {"gender": "female", "tone": "clear, academic instructor"},
-    "karun": {"gender": "male", "tone": "deep, narrative tone"},
-    "priya": {"gender": "female", "tone": "expressive, social media"}
+    "priya": {"gender": "female", "tone": "warm, dynamic presenter"},
+    "rahul": {"gender": "male", "tone": "energetic, tech presenter"},
+    "ritu": {"gender": "female", "tone": "clear, academic instructor"},
+    "neha": {"gender": "female", "tone": "expressive presenter"},
+    "amit": {"gender": "male", "tone": "deep, narrative tone"},
+    "kavya": {"gender": "female", "tone": "clear articulate presenter"},
+    "dev": {"gender": "male", "tone": "calm, analytical instructor"}
+}
+
+# Speaker aliases for backward compatibility
+SPEAKER_ALIASES = {
+    "anushka": "priya",
+    "abhilash": "rahul",
+    "vidya": "ritu",
+    "karun": "dev"
 }
 
 class SarvamService:
@@ -41,23 +51,30 @@ class SarvamService:
         language_code: str = "hi-IN",
         speaker: str = "aditya",
         output_filename: str = "voiceover_sarvam"
-    ) -> Tuple[str, str]:
+    ) -> Tuple[str, str, str]:
         """
         Synthesizes text into high-fidelity Indian speech using Sarvam AI Bulbul v3.
         Generates word boundaries for video subtitle synchronization.
         Returns:
-            (audio_path, words_json_path)
+            (audio_path, words_json_path, audio_base64)
         """
         api_key = settings.SARVAM_API_KEY
         if not api_key:
             raise ValueError("[Sarvam] SARVAM_API_KEY is not set.")
 
+        # Map speaker aliases if needed
+        clean_speaker = speaker.lower().strip() if speaker else "aditya"
+        if clean_speaker in SPEAKER_ALIASES:
+            clean_speaker = SPEAKER_ALIASES[clean_speaker]
+
         # Validate language and speaker
         target_lang = language_code if language_code in SARVAM_LANGUAGES else "hi-IN"
-        target_speaker = speaker if speaker in SARVAM_SPEAKERS else "aditya"
+        target_speaker = clean_speaker if clean_speaker in SARVAM_SPEAKERS else "aditya"
 
-        audio_path = os.path.join(settings.TEMP_DIR, f"{output_filename}.wav")
-        words_path = os.path.join(settings.TEMP_DIR, f"{output_filename}_words.json")
+        # Save to OUTPUT_DIR so it is immediately accessible via /api/download/{filename}.wav
+        os.makedirs(settings.OUTPUT_DIR, exist_ok=True)
+        audio_path = os.path.join(settings.OUTPUT_DIR, f"{output_filename}.wav")
+        words_path = os.path.join(settings.OUTPUT_DIR, f"{output_filename}_words.json")
 
         logger.info(f"[Sarvam] Requesting Indian TTS (Language: {target_lang}, Speaker: {target_speaker}, Model: bulbul:v3)...")
 
@@ -78,7 +95,7 @@ class SarvamService:
             "Content-Type": "application/json"
         }
 
-        resp = requests.post("https://api.sarvam.ai/text-to-speech", json=payload, headers=headers, timeout=20)
+        resp = requests.post("https://api.sarvam.ai/text-to-speech", json=payload, headers=headers, timeout=25)
         if resp.status_code != 200:
             raise Exception(f"[Sarvam] API returned {resp.status_code}: {resp.text}")
 
@@ -87,8 +104,9 @@ class SarvamService:
         if not audios:
             raise Exception("[Sarvam] API returned empty audio data.")
 
+        audio_b64 = audios[0]
         # Decode base64 audio and save
-        audio_bytes = base64.b64decode(audios[0])
+        audio_bytes = base64.b64decode(audio_b64)
         with open(audio_path, "wb") as f:
             f.write(audio_bytes)
 
@@ -99,7 +117,7 @@ class SarvamService:
         with open(words_path, "w", encoding="utf-8") as f:
             json.dump(words_data, f, indent=2, ensure_ascii=False)
 
-        return audio_path, words_path
+        return audio_path, words_path, audio_b64
 
     @staticmethod
     def _compute_word_boundaries(text: str, audio_path: str) -> List[Dict[str, Any]]:
