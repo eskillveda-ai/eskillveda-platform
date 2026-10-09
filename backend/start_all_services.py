@@ -54,6 +54,12 @@ services = [
         "cwd": backend_dir
     },
     {
+        "name": "Reel Generator Service",
+        "port": 8005,
+        "cmd": [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8005"],
+        "cwd": os.path.join(backend_dir, "reel-generator")
+    },
+    {
         "name": "REST API Gateway",
         "port": 8000,
         "cmd": [sys.executable, "-m", "uvicorn", "gateway:app", "--host", "127.0.0.1", "--port", "8000"],

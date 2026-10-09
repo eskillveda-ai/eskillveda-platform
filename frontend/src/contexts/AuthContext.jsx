@@ -133,7 +133,7 @@ export function AuthProvider({ children }) {
           name: 'Dr. Sujeet Pandey',
           email: 'mentor@eskillveda.com',
           role: 'mentor',
-          avatar: '/mentors/mentor2.jpg',
+          avatar: '/mentors/sujeet_pandey.jpg',
           title: 'Lead AI Architect & Academic Mentor'
         }
       : {
