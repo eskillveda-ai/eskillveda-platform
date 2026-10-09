@@ -1,0 +1,453 @@
+/* ==========================================================================
+   MentorBookingPage.css - Figma / Stitch Grade 1:1 Booking & Questionnaire
+   ========================================================================== */
+
+.mentor-booking-root {
+  min-height: 100vh;
+  background: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+  padding: 2.5rem 4%;
+  font-family: inherit;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ── Hero Directory Header ─────────────────────────────────── */
+.mentor-dir-hero {
+  text-align: center;
+  max-width: 820px;
+  margin: 0 auto 3rem auto;
+}
+
+.mentor-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 1rem;
+  background: rgba(12, 83, 160, 0.1);
+  color: #0c53a0;
+  border: 1px solid rgba(12, 83, 160, 0.25);
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+}
+
+.mentor-hero-title {
+  font-size: 2.5rem;
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  margin: 0 0 1rem 0;
+  letter-spacing: -0.02em;
+}
+
+.mentor-hero-desc {
+  font-size: 1.05rem;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin: 0 auto 2rem auto;
+}
+
+/* Search & Domain Filter Bar */
+.mentor-filters-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+
+.domain-filter-pill {
+  padding: 0.55rem 1.15rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.domain-filter-pill:hover {
+  border-color: #0c53a0;
+  color: #0c53a0;
+}
+
+.domain-filter-pill.active {
+  background: #0c53a0;
+  color: #ffffff;
+  border-color: #0c53a0;
+  box-shadow: 0 4px 12px rgba(12, 83, 160, 0.25);
+}
+
+/* ── Mentors Directory Grid ─────────────────────────────────── */
+.mentors-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1.75rem;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.mentor-profile-card {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 20px;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
+}
+
+.mentor-profile-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(12, 83, 160, 0.4);
+  box-shadow: 0 12px 30px rgba(12, 83, 160, 0.08);
+}
+
+.mentor-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.15rem;
+  margin-bottom: 1.25rem;
+}
+
+.mentor-photo-frame {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid #fcd00f;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(252, 208, 15, 0.2);
+}
+
+.mentor-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mentor-online-tag {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 13px;
+  height: 13px;
+  background: #22c55e;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+}
+
+.mentor-card-info h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  margin: 0 0 0.25rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.mentor-card-role {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  line-height: 1.35;
+  margin: 0;
+}
+
+.mentor-card-company {
+  font-size: 0.78rem;
+  color: #0c53a0;
+  font-weight: 700;
+  margin-top: 0.25rem;
+}
+
+.mentor-card-stats {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 12px;
+  font-size: 0.8rem;
+  margin-bottom: 1.25rem;
+}
+
+.mentor-card-bio {
+  font-size: 0.84rem;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  margin-bottom: 1.25rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mentor-skills-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+
+.skill-tag-pill {
+  padding: 0.25rem 0.65rem;
+  background: rgba(12, 83, 160, 0.06);
+  border: 1px solid rgba(12, 83, 160, 0.15);
+  color: var(--color-text-primary);
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.mentor-card-bottom {
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.mentor-fee-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.mentor-fee-label {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.mentor-fee-amount {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--color-text-primary);
+}
+
+.mentor-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.btn-card-profile {
+  padding: 0.55rem 0.95rem;
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-primary);
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-card-profile:hover {
+  border-color: #0c53a0;
+  color: #0c53a0;
+}
+
+.btn-card-book {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.25rem;
+  background: linear-gradient(135deg, #0c53a0, #0a4484);
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(12, 83, 160, 0.25);
+}
+
+.btn-card-book:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(12, 83, 160, 0.35);
+}
+
+.btn-card-linkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: #0c53a0;
+  font-weight: 700;
+  text-decoration: none;
+  margin-top: 0.25rem;
+}
+
+.btn-card-linkedin:hover {
+  text-decoration: underline;
+}
+
+/* ── Selected Mentor Header Banner ──────────────────────────── */
+.selected-mentor-banner {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 20px;
+  padding: 1.25rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+}
+
+.btn-back-to-mentors {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-back-to-mentors:hover {
+  border-color: #0c53a0;
+  color: #0c53a0;
+}
+
+/* ── Stepped Questionnaire Navigation Bar ───────────────────── */
+.booking-pipeline-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 16px;
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 2.25rem;
+  overflow-x: auto;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.booking-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1.35rem;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.booking-step-pill:hover {
+  color: var(--color-text-primary);
+  background: rgba(12, 83, 160, 0.05);
+}
+
+.booking-step-pill.active {
+  background: linear-gradient(135deg, #0c53a0, #0a4484);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(12, 83, 160, 0.25);
+}
+
+.booking-step-pill.completed {
+  color: #16a34a;
+}
+
+.step-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: var(--color-border-subtle);
+  color: var(--color-text-muted);
+}
+
+.booking-step-pill.active .step-circle {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.booking-step-pill.completed .step-circle {
+  background: rgba(34, 197, 94, 0.18);
+  color: #16a34a;
+}
+
+/* ── Smart Goal Presets Chips ──────────────────────────────── */
+.goal-presets-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.goal-preset-chip {
+  padding: 0.4rem 0.85rem;
+  border-radius: 8px;
+  border: 1px dashed rgba(12, 83, 160, 0.35);
+  background: rgba(12, 83, 160, 0.04);
+  color: #0c53a0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.goal-preset-chip:hover {
+  background: rgba(12, 83, 160, 0.12);
+  border-color: #0c53a0;
+}
+
+/* ── View Profile Modal ─────────────────────────────────────── */
+.mentor-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(6px);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.mentor-modal-card {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 24px;
+  max-width: 620px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 2.25rem;
+  position: relative;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
+}
