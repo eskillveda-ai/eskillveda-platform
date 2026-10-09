@@ -116,7 +116,8 @@ async function handleLogin(req, res) {
         }
         
         // Determine role: honor explicit role from login request, or check if email is mentor, or default to stored role
-        const effectiveRole = role || (email.toLowerCase().includes('mentor') ? 'mentor' : user.role) || 'student';
+        const isMentorEmail = email.toLowerCase().includes('mentor') || email.toLowerCase().includes('sujeetpandey502');
+        const effectiveRole = role || (isMentorEmail ? 'mentor' : user.role) || 'student';
         
         // Persist updated role in DB if it changed
         if (user.role !== effectiveRole) {
@@ -159,6 +160,8 @@ async function handleSocialLogin(req, res) {
         }
         
         const cleanEmail = email.toLowerCase().trim();
+        const isMentorEmail = cleanEmail.includes('mentor') || cleanEmail.includes('sujeetpandey502');
+        const targetRole = role || (isMentorEmail ? 'mentor' : 'student');
 
         // Find if user already exists
         let user = await User.findOne({ email: cleanEmail });
@@ -171,7 +174,7 @@ async function handleSocialLogin(req, res) {
                 name: name || `${provider || 'Google'} User`,
                 email: cleanEmail,
                 password: hashPassword,
-                role: role || 'student',
+                role: targetRole,
                 avatar: avatar || null,
                 provider: provider || 'Google'
             });
@@ -179,16 +182,17 @@ async function handleSocialLogin(req, res) {
         } else {
             // If the user already exists, update role, avatar, or name if needed
             const updates = {};
-            if (role && user.role !== role) updates.role = role;
+            if (targetRole && user.role !== targetRole) updates.role = targetRole;
             if (avatar && user.avatar !== avatar) updates.avatar = avatar;
             if (name && (!user.name || user.name.includes('User'))) updates.name = name;
             
             if (Object.keys(updates).length > 0) {
-                user = await User.findOneAndUpdate(
+                const updated = await User.findOneAndUpdate(
                     { email: cleanEmail },
                     updates,
                     { new: true }
                 );
+                if (updated) user = updated;
             }
             console.log(`[Database] Found existing user in DB: ${cleanEmail} (${user.role})`);
         }
@@ -198,7 +202,7 @@ async function handleSocialLogin(req, res) {
             id: user._id,
             name: user.name, 
             email: user.email,
-            role: user.role || 'student'
+            role: user.role || targetRole || 'student'
         }, secret);
         
         return res.status(200).json({ 

@@ -153,8 +153,13 @@ export function AuthProvider({ children }) {
     try {
       const res = await axios.post(`${AUTH_API_BASE}/signup`, { name, email, password, role });
       if (res.data?.token) {
-        saveAuth(res.data.token, res.data.user);
-        return { success: true, user: res.data.user };
+        const resolvedRole = role || res.data.user?.role || 'student';
+        const userWithRole = {
+          ...res.data.user,
+          role: resolvedRole
+        };
+        saveAuth(res.data.token, userWithRole);
+        return { success: true, user: userWithRole };
       }
       throw new Error("Registration failed. No token received.");
     } catch (err) {
@@ -162,22 +167,23 @@ export function AuthProvider({ children }) {
         throw new Error(err.response.data.message);
       }
       const cleanEmail = email.trim();
+      const resolvedRole = role || (cleanEmail.toLowerCase().includes('mentor') ? 'mentor' : 'student');
       const newUser = {
         id: 'usr_' + Date.now(),
         name,
         email: cleanEmail,
-        role: role || 'student'
+        role: resolvedRole
       };
       saveAuth(`token_${newUser.role}_${Date.now()}`, newUser);
       return { success: true, user: newUser };
     }
   }, [saveAuth]);
 
-  const socialLogin = useCallback(async (provider, customUser = null) => {
+  const socialLogin = useCallback(async (provider, customUser = null, targetRole = null) => {
     try {
       let email = customUser?.email;
       let name = customUser?.name;
-      let role = customUser?.role || 'student';
+      let role = targetRole || customUser?.role || 'student';
       let avatar = customUser?.avatar || null;
 
       // Real Google OAuth 2.0 Authorization flow
@@ -223,11 +229,13 @@ export function AuthProvider({ children }) {
 
       const cleanEmail = email.trim().toLowerCase();
       const cleanName = (name || cleanEmail.split('@')[0]).trim();
+      const isMentorEmail = cleanEmail.includes('mentor') || cleanEmail.includes('sujeetpandey502');
+      const resolvedRole = role || targetRole || (isMentorEmail ? 'mentor' : 'student');
 
       const userPayload = {
         name: cleanName,
         email: cleanEmail,
-        role: role || 'student',
+        role: resolvedRole,
         provider: provider || 'Google',
         avatar: avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(cleanName)}`
       };
@@ -236,9 +244,10 @@ export function AuthProvider({ children }) {
       try {
         const response = await axios.post(`${AUTH_API_BASE}/social-login`, userPayload);
         if (response.data?.token) {
-          const savedUser = response.data.user || {
-            id: 'usr_' + Date.now(),
-            ...userPayload
+          const savedUser = {
+            ...(response.data.user || {}),
+            ...userPayload,
+            role: response.data.user?.role || resolvedRole
           };
           saveAuth(response.data.token, savedUser);
           return { success: true, user: savedUser };
@@ -250,7 +259,8 @@ export function AuthProvider({ children }) {
       // Offline / local storage fallback with real credentials
       const localUser = {
         id: customUser?.id || 'usr_' + Date.now(),
-        ...userPayload
+        ...userPayload,
+        role: resolvedRole
       };
       saveAuth(`social_token_${provider.toLowerCase()}_${Date.now()}`, localUser);
       return { success: true, user: localUser };

@@ -9,16 +9,17 @@ import { cn } from '../../lib/utils';
 const AuthPage = () => {
   const [isSignUpActive, setIsSignUpActive] = useState(false);
 
+  // Unified Role Selection state (persists across sign-in / sign-up tab changes)
+  const [selectedRole, setSelectedRole] = useState('student');
+
   // Form input states
   const [signInEmail, setSignInEmail] = useState('');
   const [signInPassword, setSignInPassword] = useState('');
-  const [signInRole, setSignInRole] = useState('student');
 
   const [signUpName, setSignUpName] = useState('');
   const [signUpEmail, setSignUpEmail] = useState('');
   const [signUpPassword, setSignUpPassword] = useState('');
   const [signUpConfirmPassword, setSignUpConfirmPassword] = useState('');
-  const [signUpRole, setSignUpRole] = useState('student');
 
   // Feedback states
   const [error, setError] = useState('');
@@ -55,12 +56,11 @@ const AuthPage = () => {
     setSuccessMessage('');
     setSignInEmail('');
     setSignInPassword('');
-    setSignInRole('student');
     setSignUpName('');
     setSignUpEmail('');
     setSignUpPassword('');
     setSignUpConfirmPassword('');
-    setSignUpRole('student');
+    // Notice: selectedRole is deliberately NOT reset so user preference is preserved
   };
 
   const handleToggleMode = (mode) => {
@@ -86,18 +86,22 @@ const AuthPage = () => {
           name: signUpName,
           email: signUpEmail,
           password: signUpPassword,
-          role: signUpRole,
+          role: selectedRole,
         });
-        setSuccessMessage('Signup successful! Redirecting to dashboard...');
+        setSuccessMessage(
+          `Signup successful! Registered as ${selectedRole === 'mentor' ? 'Academic Mentor' : 'Student Scholar'}. Redirecting to ${selectedRole === 'mentor' ? 'Mentor Studio' : 'Dashboard'}...`
+        );
       } else {
         await login({
           email: signInEmail,
           password: signInPassword,
-          role: signInRole,
+          role: selectedRole,
         });
-        setSuccessMessage('Login successful! Redirecting to dashboard...');
+        setSuccessMessage(
+          `Login successful! Authenticated as ${selectedRole === 'mentor' ? 'Academic Mentor' : 'Student Scholar'}. Redirecting to ${selectedRole === 'mentor' ? 'Mentor Studio' : 'Dashboard'}...`
+        );
       }
-      setTimeout(() => navigate('/dashboard', { replace: true }), 1200);
+      setTimeout(() => navigate('/dashboard', { replace: true }), 900);
     } catch (err) {
       const msg = err?.response?.data?.message || err?.message || 'An error occurred during authentication.';
       setError(msg);
@@ -109,7 +113,7 @@ const AuthPage = () => {
   const handleGoogleLoginSubmit = async (accountData = null) => {
     const emailToUse = (accountData?.email || googleEmail).trim();
     const nameToUse = (accountData?.name || googleName || emailToUse.split('@')[0] || 'Google User').trim();
-    const roleToUse = accountData?.role || googleRole || (isSignUpActive ? signUpRole : signInRole);
+    const roleToUse = accountData?.role || googleRole || selectedRole;
 
     if (!emailToUse || !emailToUse.includes('@')) {
       setError('Please provide a valid Google email address.');
@@ -130,8 +134,11 @@ const AuthPage = () => {
       };
 
       // Persist user in Database & save auth session
-      const res = await socialLogin('Google', realUser);
-      const userToSave = res?.user || realUser;
+      const res = await socialLogin('Google', realUser, roleToUse);
+      const userToSave = {
+        ...(res?.user || realUser),
+        role: roleToUse
+      };
 
       // Save to saved accounts list for instant one-click login on this device
       const updatedAccounts = [
@@ -141,7 +148,9 @@ const AuthPage = () => {
       setSavedGoogleAccounts(updatedAccounts);
       localStorage.setItem('eskillveda_google_accounts', JSON.stringify(updatedAccounts));
 
-      setSuccessMessage(`Welcome, ${userToSave.name}! Successfully signed in and stored in database.`);
+      setSuccessMessage(
+        `Welcome, ${userToSave.name}! Authenticated as ${userToSave.role === 'mentor' ? 'Academic Mentor' : 'Student'} and stored in database.`
+      );
       setTimeout(() => navigate('/dashboard', { replace: true }), 900);
     } catch (err) {
       setError('Google Sign-In failed: ' + (err.message || 'Error occurred.'));
@@ -154,17 +163,19 @@ const AuthPage = () => {
     setError('');
     setSuccessMessage('');
 
-    const activeRole = isSignUpActive ? signUpRole : signInRole;
     const currentEmail = isSignUpActive ? signUpEmail : signInEmail;
     const currentName = isSignUpActive ? signUpName : '';
 
     if (provider === 'Google') {
       setLoading(true);
       try {
-        // Trigger authentic Google OAuth 2.0 Account popup using Google Client Secrets
-        const res = await socialLogin('Google', null);
+        // Trigger authentic Google OAuth 2.0 Account popup using Google Client Secrets, passing selectedRole
+        const res = await socialLogin('Google', { role: selectedRole }, selectedRole);
         if (res?.user) {
-          const userToSave = res.user;
+          const userToSave = {
+            ...res.user,
+            role: selectedRole || res.user.role
+          };
           const updatedAccounts = [
             userToSave,
             ...savedGoogleAccounts.filter((a) => a.email.toLowerCase() !== userToSave.email.toLowerCase())
@@ -172,7 +183,9 @@ const AuthPage = () => {
           setSavedGoogleAccounts(updatedAccounts);
           localStorage.setItem('eskillveda_google_accounts', JSON.stringify(updatedAccounts));
 
-          setSuccessMessage(`Google Authentication successful! Welcome, ${userToSave.name} (${userToSave.email}).`);
+          setSuccessMessage(
+            `Google Authentication successful! Welcome, ${userToSave.name} (${userToSave.email}) as ${userToSave.role === 'mentor' ? 'Academic Mentor' : 'Student'}.`
+          );
           setTimeout(() => navigate('/dashboard', { replace: true }), 900);
           return;
         }
@@ -181,7 +194,7 @@ const AuthPage = () => {
         // If popup was closed by user or blocked, fallback to manual entry dialog with role preselected
         setGoogleEmail(currentEmail || '');
         setGoogleName(currentName || '');
-        setGoogleRole(activeRole || 'student');
+        setGoogleRole(selectedRole || 'student');
         setIsGoogleModalOpen(true);
       } finally {
         setLoading(false);
@@ -191,19 +204,18 @@ const AuthPage = () => {
 
     setLoading(true);
     try {
-      const activeRole = isSignUpActive ? signUpRole : signInRole;
       const activeEmail = isSignUpActive ? signUpEmail : signInEmail;
       const activeName = isSignUpActive ? signUpName : '';
 
       const customUserObj = {
         name: activeName.trim() || (activeEmail ? activeEmail.split('@')[0] : `${provider} User`),
         email: activeEmail.trim() || `${provider.toLowerCase()}_user@eskillveda.com`,
-        role: activeRole || 'student',
+        role: selectedRole,
       };
 
-      await socialLogin(provider, customUserObj);
-      setSuccessMessage(`${provider} sign-in successful! Redirecting...`);
-      setTimeout(() => navigate('/dashboard', { replace: true }), 1200);
+      const res = await socialLogin(provider, customUserObj, selectedRole);
+      setSuccessMessage(`${provider} sign-in successful as ${selectedRole === 'mentor' ? 'Academic Mentor' : 'Student'}! Redirecting...`);
+      setTimeout(() => navigate('/dashboard', { replace: true }), 900);
     } catch (err) {
       setError(`Failed to sign in with ${provider}: ` + (err.message || 'Error occurred.'));
     } finally {
@@ -212,10 +224,10 @@ const AuthPage = () => {
   };
 
   return (
-    <div className="min-h-dvh flex items-center justify-center py-12 px-4 sm:px-6 bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] transition-colors duration-200">
-      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        {/* Left Side: Brand Value Proposition (Hidden on small mobile) */}
-        <div className="hidden lg:flex lg:col-span-5 flex-col gap-6 pr-4">
+    <div className="min-h-dvh flex items-start justify-center pt-4 sm:pt-8 pb-12 px-4 sm:px-6 bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] transition-colors duration-200">
+      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Left Side: Brand Value Proposition - aligned neatly at top to display complete text */}
+        <div className="hidden lg:flex lg:col-span-5 flex-col gap-4.5 pr-4 self-start pt-1.5">
           <div className="inline-flex items-center gap-2">
             <Badge variant="pro" size="md">
               <Sparkles size={13} />
@@ -223,41 +235,41 @@ const AuthPage = () => {
             </Badge>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[var(--color-text-primary)] leading-[1.15] m-0">
+          <h1 className="text-3xl sm:text-[34px] font-black tracking-tight text-[var(--color-text-primary)] leading-[1.18] m-0">
             Elevate Your Career with Industry Mentors & AI
           </h1>
 
-          <p className="text-sm text-[var(--color-text-muted)] leading-relaxed m-0">
+          <p className="text-xs sm:text-sm text-[var(--color-text-muted)] leading-relaxed m-0">
             Join over 25,000+ engineers, students, and mentors across India mastering Generative AI, Full-Stack development, and verified career tracks.
           </p>
 
-          <div className="space-y-4 pt-2">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full bg-[var(--color-primary-subtle)] text-[var(--color-primary)] flex items-center justify-center shrink-0 mt-0.5">
+          <div className="space-y-3 pt-1">
+            <div className="flex items-start gap-3 p-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)]/70">
+              <div className="w-8 h-8 rounded-lg bg-[var(--color-primary-subtle)] text-[var(--color-primary)] flex items-center justify-center shrink-0 mt-0.5">
                 <ShieldCheck size={16} className="shrink-0" />
               </div>
               <div className="space-y-0.5">
-                <h4 className="text-sm font-bold text-[var(--color-text-primary)] leading-tight m-0">Verified Masterclasses</h4>
+                <h4 className="text-xs sm:text-sm font-bold text-[var(--color-text-primary)] leading-tight m-0">Verified Masterclasses</h4>
                 <p className="text-xs text-[var(--color-text-muted)] leading-relaxed m-0">Cryptographic certifications and direct mentor code reviews.</p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="flex items-start gap-3 p-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)]/70">
+              <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
                 <GraduationCap size={16} className="shrink-0" />
               </div>
               <div className="space-y-0.5">
-                <h4 className="text-sm font-bold text-[var(--color-text-primary)] leading-tight m-0">AI Career Studio</h4>
+                <h4 className="text-xs sm:text-sm font-bold text-[var(--color-text-primary)] leading-tight m-0">AI Career Studio</h4>
                 <p className="text-xs text-[var(--color-text-muted)] leading-relaxed m-0">ATS resume scanner, voice mock interviews, and automated matching.</p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="flex items-start gap-3 p-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)]/70">
+              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
                 <Users size={16} className="shrink-0" />
               </div>
               <div className="space-y-0.5">
-                <h4 className="text-sm font-bold text-[var(--color-text-primary)] leading-tight m-0">Active Tech Cohorts</h4>
+                <h4 className="text-xs sm:text-sm font-bold text-[var(--color-text-primary)] leading-tight m-0">Active Tech Cohorts</h4>
                 <p className="text-xs text-[var(--color-text-muted)] leading-relaxed m-0">Live study rooms and direct 1:1 sessions with industry architects.</p>
               </div>
             </div>
@@ -298,16 +310,19 @@ const AuthPage = () => {
             {/* Role Selection Pills */}
             <div className="mb-6">
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)] block mb-2">
-                I am joining as a
+                {isSignUpActive ? 'I am joining as a' : 'Sign in to my account as'}
               </span>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => (isSignUpActive ? setSignUpRole('student') : setSignInRole('student'))}
+                  onClick={() => {
+                    setSelectedRole('student');
+                    setGoogleRole('student');
+                  }}
                   className={cn(
                     'py-2 px-3 rounded-[var(--radius-md)] text-xs font-semibold border transition-all cursor-pointer flex items-center justify-center gap-1.5',
-                    (isSignUpActive ? signUpRole : signInRole) === 'student'
-                      ? 'border-[var(--color-primary)] bg-[var(--color-primary-subtle)] text-[var(--color-primary)]'
+                    selectedRole === 'student'
+                      ? 'border-[var(--color-primary)] bg-[var(--color-primary-subtle)] text-[var(--color-primary)] font-bold shadow-xs'
                       : 'border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-strong)]'
                   )}
                 >
@@ -316,11 +331,14 @@ const AuthPage = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => (isSignUpActive ? setSignUpRole('mentor') : setSignInRole('mentor'))}
+                  onClick={() => {
+                    setSelectedRole('mentor');
+                    setGoogleRole('mentor');
+                  }}
                   className={cn(
                     'py-2 px-3 rounded-[var(--radius-md)] text-xs font-semibold border transition-all cursor-pointer flex items-center justify-center gap-1.5',
-                    (isSignUpActive ? signUpRole : signInRole) === 'mentor'
-                      ? 'border-[var(--color-accent)] bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    selectedRole === 'mentor'
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold shadow-xs'
                       : 'border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-strong)]'
                   )}
                 >
@@ -488,7 +506,9 @@ const AuthPage = () => {
                 className="w-full font-bold mt-2"
                 isLoading={loading}
               >
-                {isSignUpActive ? 'Create Account' : 'Sign In'}
+                {isSignUpActive
+                  ? selectedRole === 'mentor' ? 'Create Mentor Account' : 'Create Student Account'
+                  : selectedRole === 'mentor' ? 'Sign In as Mentor' : 'Sign In as Student'}
               </Button>
             </form>
           </Card>
