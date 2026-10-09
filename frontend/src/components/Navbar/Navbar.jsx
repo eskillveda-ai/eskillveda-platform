@@ -77,6 +77,7 @@ const Navbar = ({ toggleTheme, theme }) => {
     { label: 'Home', url: '/' },
     { label: 'AI School', url: '/ai-school', badge: 'VidyAI', badgeVariant: 'ai' },
     { label: 'Courses', url: '/courses', hasDropdown: true },
+    { label: '1:1 Mentors', url: '/book-mentor', badge: '1:1', badgeVariant: 'pro' },
     { label: 'Hiring Platform', url: '/hiring-platform', badge: 'PRO', badgeVariant: 'pro' },
     { label: 'AI Tools', url: '/ai-tools', badgeVariant: 'default' },
     { label: 'Blogs', url: '/blogs' },
@@ -176,14 +177,15 @@ const Navbar = ({ toggleTheme, theme }) => {
         </Link>
 
         {/* Desktop Navigation Links */}
-        <div className="hidden lg:flex items-center gap-1.5 xl:gap-2.5">
+        {/* Desktop Navigation Links */}
+        <div className="hidden lg:flex items-center gap-1 xl:gap-2 shrink-0">
           {navLinks.map((link) => {
             const active = isActiveRoute(link.url);
             if (link.hasDropdown) {
               return (
                 <div
                   key={link.url}
-                  className="relative"
+                  className="relative shrink-0"
                   onMouseEnter={() => setCoursesDropdownOpen(true)}
                   onMouseLeave={() => setCoursesDropdownOpen(false)}
                 >
@@ -191,13 +193,13 @@ const Navbar = ({ toggleTheme, theme }) => {
                     to={link.url}
                     onClick={() => setCoursesDropdownOpen(false)}
                     className={cn(
-                      'relative px-3.5 py-1.5 text-[13.5px] sm:text-sm font-medium rounded-[var(--radius-md)] transition-colors inline-flex items-center gap-1.5 justify-center',
+                      'relative px-2.5 xl:px-3 py-1.5 text-xs xl:text-[13.5px] font-medium rounded-[var(--radius-md)] transition-colors inline-flex items-center gap-1 justify-center whitespace-nowrap shrink-0 select-none',
                       active
                         ? 'text-[var(--color-primary)] font-semibold bg-[var(--color-primary-subtle)] dark:text-sky-300 dark:bg-sky-500/20'
                         : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-surface)] dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/60'
                     )}
                   >
-                    <span>{link.label}</span>
+                    <span className="whitespace-nowrap">{link.label}</span>
                     <ChevronDown
                       size={13}
                       className={cn(
@@ -261,17 +263,17 @@ const Navbar = ({ toggleTheme, theme }) => {
                 key={link.url}
                 to={link.url}
                 className={cn(
-                  'relative px-3.5 py-1.5 text-[13.5px] sm:text-sm font-medium rounded-[var(--radius-md)] transition-colors inline-flex items-center justify-center',
+                  'relative px-2.5 xl:px-3 py-1.5 text-xs xl:text-[13.5px] font-medium rounded-[var(--radius-md)] transition-colors inline-flex items-center justify-center whitespace-nowrap shrink-0 select-none',
                   active
                     ? 'text-[var(--color-primary)] font-semibold bg-[var(--color-primary-subtle)] dark:text-sky-300 dark:bg-sky-500/20'
                     : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-surface)] dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/60'
                 )}
               >
-                <span>{link.label}</span>
+                <span className="whitespace-nowrap">{link.label}</span>
                 {link.badge && (
                   <span
                     className={cn(
-                      'absolute -top-1.5 -right-1 px-1.5 py-[1px] text-[8.5px] sm:text-[9px] font-black uppercase tracking-wider rounded-full shadow-xs leading-none pointer-events-none select-none',
+                      'absolute -top-1 -right-0.5 px-1 py-[0.5px] text-[8px] xl:text-[8.5px] font-black uppercase tracking-wider rounded-full shadow-xs leading-none pointer-events-none select-none whitespace-nowrap',
                       link.badgeVariant === 'ai'
                         ? 'bg-gradient-to-r from-[#0c53a0] to-[#0284c7] text-white border border-sky-300/40 shadow-[0_1px_4px_rgba(12,83,160,0.35)]'
                         : link.badgeVariant === 'pro'
@@ -288,12 +290,12 @@ const Navbar = ({ toggleTheme, theme }) => {
         </div>
 
         {/* Right Navbar Actions */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Theme Toggle Button */}
           <button
             type="button"
             onClick={toggleTheme}
-            className="h-9 w-9 flex items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-surface)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
+            className="h-9 w-9 flex items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-surface)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] shrink-0"
             aria-label={theme === 'light' ? 'Switch to Dark Theme' : 'Switch to Light Theme'}
             title={theme === 'light' ? 'Switch to Dark Theme' : 'Switch to Light Theme'}
           >
@@ -305,21 +307,32 @@ const Navbar = ({ toggleTheme, theme }) => {
           </button>
 
           {/* Desktop Auth */}
-          <div className="hidden sm:flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-1.5 xl:gap-2 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/mentor-onboarding')}
+              className="hidden 2xl:inline-flex border-[var(--color-accent)] text-[var(--color-accent)] hover:bg-[var(--color-accent)]/10 font-bold whitespace-nowrap text-xs"
+              leftIcon={<Sparkles size={13} />}
+            >
+              Mentor Studio
+            </Button>
             {isAuthenticated ? (
               <Button
                 variant="secondary"
-                size="md"
+                size="sm"
                 onClick={() => navigate('/dashboard')}
-                leftIcon={<User size={16} />}
+                leftIcon={<User size={15} />}
+                className="whitespace-nowrap text-xs"
               >
                 {user?.name ? user.name.split(' ')[0] : 'Account'}
               </Button>
             ) : (
               <Button
                 variant="primary"
-                size="md"
+                size="sm"
                 onClick={() => navigate('/auth')}
+                className="whitespace-nowrap text-xs"
               >
                 Login / Register
               </Button>

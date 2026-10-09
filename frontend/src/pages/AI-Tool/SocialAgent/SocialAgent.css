@@ -1,0 +1,363 @@
+/* ==========================================================================
+   eSkillVeda Social Agent — Google Stitch AI Design System
+   Pipeline Tour Studio: 5-Stage Guided Flow, Up/Down Shorts Reel, Cinema Player,
+   Channel Ingestion, AI Video Script Studio, Social Ads Dispatch
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+:root {
+  --stitch-primary: #0c53a0;
+  --stitch-primary-light: #eff6fc;
+  --stitch-primary-hover: #0a4484;
+  --stitch-primary-text: #0c53a0;
+  --stitch-primary-border: #bfdcf5;
+
+  --stitch-yt-red: #ff0000;
+  --stitch-yt-red-subtle: #fef2f2;
+  --stitch-accent: #fcd00f;
+  --stitch-accent-light: #fffde7;
+  --stitch-warning: #f59e0b;
+  --stitch-success: #10b981;
+  --stitch-success-light: #ecfdf5;
+
+  --stitch-bg: #f8fafc;
+  --stitch-surface: #ffffff;
+  --stitch-surface-subtle: #f1f5f9;
+  --stitch-surface-hover: #e2e8f0;
+  --stitch-border: #e2e8f0;
+  --stitch-border-strong: #cbd5e1;
+
+  --stitch-text-main: #0f172a;
+  --stitch-text-sub: #475569;
+  --stitch-text-muted: #64748b;
+  --stitch-text-inverse: #ffffff;
+
+  --stitch-radius-sm: 6px;
+  --stitch-radius-md: 10px;
+  --stitch-radius-lg: 14px;
+  --stitch-radius-xl: 18px;
+  --stitch-radius-full: 9999px;
+  --stitch-transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme='dark'],
+.dark {
+  --stitch-primary: #38bdf8;
+  --stitch-primary-light: rgba(56, 189, 248, 0.16);
+  --stitch-primary-hover: #7dd3fc;
+  --stitch-primary-text: #bae6fd;
+  --stitch-primary-border: rgba(56, 189, 248, 0.3);
+
+  --stitch-yt-red: #ff3333;
+  --stitch-yt-red-subtle: rgba(239, 68, 68, 0.15);
+  --stitch-accent: #fcd00f;
+  --stitch-accent-light: rgba(252, 208, 15, 0.16);
+  --stitch-warning: #fbbf24;
+  --stitch-success: #34d399;
+  --stitch-success-light: rgba(16, 185, 129, 0.15);
+
+  --stitch-bg: #090d16;
+  --stitch-surface: #111827;
+  --stitch-surface-subtle: #1a2234;
+  --stitch-surface-hover: #242f47;
+  --stitch-border: #1e293b;
+  --stitch-border-strong: #334155;
+
+  --stitch-text-main: #f8fafc;
+  --stitch-text-sub: #cbd5e1;
+  --stitch-text-muted: #94a3b8;
+  --stitch-text-inverse: #0f172a;
+}
+
+.stitch-app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 64px);
+  background: var(--stitch-bg);
+  color: var(--stitch-text-main);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   PIPELINE STEPPER HEADER
+   ========================================================================== */
+
+.stitch-pipeline-header {
+  background: var(--stitch-surface);
+  border-bottom: 1px solid var(--stitch-border);
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.stitch-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.stitch-pipeline-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+  white-space: nowrap;
+}
+
+.stitch-pipeline-step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--stitch-radius-full);
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid var(--stitch-border);
+  background: var(--stitch-surface-subtle);
+  color: var(--stitch-text-sub);
+  cursor: pointer;
+  transition: var(--stitch-transition);
+  user-select: none;
+}
+
+.stitch-pipeline-step-btn:hover {
+  background: var(--stitch-surface-hover);
+  color: var(--stitch-text-main);
+}
+
+.stitch-pipeline-step-btn.active {
+  background: var(--stitch-primary);
+  color: #fff;
+  border-color: var(--stitch-primary);
+  box-shadow: 0 2px 8px rgba(12, 83, 160, 0.25);
+}
+
+.stitch-pipeline-step-btn.completed {
+  border-color: var(--stitch-success);
+  background: var(--stitch-success-light);
+  color: var(--stitch-success);
+}
+
+.stitch-step-num {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--stitch-radius-full);
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.stitch-pipeline-step-btn.active .stitch-step-num {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.stitch-pipeline-step-arrow {
+  color: var(--stitch-text-muted);
+  opacity: 0.5;
+}
+
+/* ==========================================================================
+   PIPELINE STAGE CONTAINER
+   ========================================================================== */
+
+.stitch-pipeline-stage-content {
+  flex: 1;
+  padding: 1.5rem 1.25rem 3rem 1.25rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ==========================================================================
+   VERTICAL SHORTS UP/DOWN VIEWER (TIKTOK / YOUTUBE SHORTS STYLE)
+   ========================================================================== */
+
+.stitch-vertical-shorts-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 640px;
+}
+
+.stitch-phone-frame {
+  position: relative;
+  width: 360px;
+  height: 640px;
+  border-radius: 28px;
+  background: #000;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 8px #1e293b;
+  display: flex;
+  flex-direction: column;
+}
+
+.stitch-phone-notch {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 18px;
+  background: #111;
+  border-radius: 12px;
+  z-index: 20;
+}
+
+.stitch-shorts-video-wrapper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+.stitch-shorts-video-wrapper iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.stitch-shorts-bottom-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 56px; /* leave room for action bar */
+  padding: 1.25rem 1rem 1rem 1rem;
+  background: linear-gradient(0deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.6) 60%, transparent 100%);
+  color: #fff;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.stitch-shorts-side-actions {
+  position: absolute;
+  right: 10px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  z-index: 10;
+}
+
+.stitch-short-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+  justify-content: center;
+}
+
+.stitch-short-action-btn:hover {
+  transform: scale(1.12);
+  background: rgba(239, 68, 68, 0.8);
+}
+
+.stitch-short-action-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+}
+
+/* Up/Down Sliding Navigation Controls */
+.stitch-vertical-nav-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.stitch-slide-arrow-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--stitch-radius-full);
+  background: var(--stitch-surface);
+  border: 1px solid var(--stitch-border);
+  color: var(--stitch-text-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: var(--stitch-transition);
+}
+
+.stitch-slide-arrow-btn:hover:not(:disabled) {
+  background: var(--stitch-primary);
+  color: #fff;
+  border-color: var(--stitch-primary);
+  transform: translateY(-2px);
+}
+
+.stitch-slide-arrow-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   STAGE NAVIGATION FOOTER
+   ========================================================================== */
+
+.stitch-stage-footer {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--stitch-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.stitch-stage-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: var(--stitch-radius-md);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--stitch-transition);
+}
+
+.stitch-stage-btn.prev {
+  background: var(--stitch-surface);
+  border: 1px solid var(--stitch-border);
+  color: var(--stitch-text-main);
+}
+
+.stitch-stage-btn.prev:hover {
+  background: var(--stitch-surface-hover);
+}
+
+.stitch-stage-btn.next {
+  background: var(--stitch-primary);
+  border: 1px solid var(--stitch-primary);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(12, 83, 160, 0.3);
+}
+
+.stitch-stage-btn.next:hover {
+  background: var(--stitch-primary-hover);
+  transform: translateY(-1px);
+}

@@ -195,6 +195,25 @@ Respond in valid JSON only with this schema:
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+      {/* 3-Tier Course Studio Callout */}
+      <div style={{ background: 'linear-gradient(135deg, rgba(12, 83, 160, 0.12) 0%, rgba(252, 208, 15, 0.1) 100%)', border: '1px solid rgba(12, 83, 160, 0.3)', borderRadius: '16px', padding: '1.25rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#0c53a0', fontWeight: '800', fontSize: '0.9rem' }}>
+            <Sparkles size={16} /> New: 3-Tier Course Creator Agent & Dynamic Pricing Studio
+          </div>
+          <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
+            Auto-synthesize Free, Low-Price, and High-Price flagship courses with industry skill demand pricing, AI prompt editing, and subscription tool access.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => window.location.href = '/mentor-onboarding'}
+          style={{ padding: '0.6rem 1.25rem', background: '#0c53a0', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '800', fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.4rem', boxShadow: '0 2px 8px rgba(12, 83, 160, 0.3)' }}
+        >
+          Launch 3-Tier Studio <ArrowRight size={14} />
+        </button>
+      </div>
+
       {/* 1. Header & AI Generator Form */}
       <div style={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border-subtle)', borderRadius: '16px', padding: '2rem', boxShadow: 'var(--shadow-sm)' }}>
         <div style={{ marginBottom: '1.5rem' }}>

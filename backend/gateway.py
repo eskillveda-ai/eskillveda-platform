@@ -98,7 +98,27 @@ async def route_hiring_service(path: str, request: Request):
     except Exception as e:
         return Response(content=f'{{"error": "Hiring AI Agent service unreachable: {str(e)}"}}', status_code=503, media_type="application/json")
 
+@app.api_route("/api/interview/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH"])
+async def route_mock_interview_service(path: str, request: Request):
+    target_url = f"{HIRING_SERVICE_URL}/api/interview/{path}"
+    headers = dict(request.headers)
+    headers.pop("host", None)
+    content = await request.body()
+    try:
+        req = client.build_request(
+            method=request.method,
+            url=target_url,
+            headers=headers,
+            content=content,
+            params=request.query_params
+        )
+        resp = await client.send(req)
+        return Response(content=resp.content, status_code=resp.status_code, headers=dict(resp.headers))
+    except Exception as e:
+        return Response(content=f'{{"error": "Interview service unreachable: {str(e)}"}}', status_code=503, media_type="application/json")
+
 @app.api_route("/api/v1/vidyai/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH"])
+
 async def route_vidyai_service(path: str, request: Request):
     target_url = f"{VIDYAI_SERVICE_URL}/api/v1/vidyai/{path}"
     headers = dict(request.headers)

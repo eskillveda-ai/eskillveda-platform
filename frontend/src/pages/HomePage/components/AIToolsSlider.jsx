@@ -88,6 +88,18 @@ const aiToolsData = [
     capabilities: ['Markdown & Code Export', 'SEO Keywords Engine', '1-Click Publishing'],
     route: '/blogs/create',
     stats: '4.5k+ Articles Generated'
+  },
+  {
+    id: 'ai-social-agent',
+    name: 'AI Social Agent & Media Radar',
+    tagline: 'Track @Eskillveda & @WISH_Academy369 YouTube channels, 9:16 shorts, and live AI tech news.',
+    category: 'Social & Media',
+    badge: 'Live Channels',
+    icon: Bot,
+    accentColor: '#f43f5e',
+    capabilities: ['Channel Radar & Shorts', 'Automated Social Ads', 'Live Tech News Feed'],
+    route: '/ai-tools/social-agent',
+    stats: '150k+ Social Reach'
   }
 ];
 

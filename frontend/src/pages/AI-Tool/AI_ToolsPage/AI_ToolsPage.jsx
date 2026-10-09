@@ -93,6 +93,27 @@ const aiToolsData = [
     gradient: 'from-pink-500 to-purple-600',
     stats: '10x Faster Creation'
   },
+  {
+    id: 'social-agent',
+    name: 'AI Social Agent & Media Hub',
+    category: 'Video & Media',
+    categoryKey: 'video',
+    badge: 'Live Channels',
+    description: 'Explore eSkillVeda and WISH Academy official video streams, 9:16 viral shorts, breaking AI tech news, and automated social marketing insights.',
+    features: [
+      'Official YouTube Channels Hub (@Eskillveda & @WISH_Academy369)',
+      '9:16 Viral Shorts Player & Discovery',
+      'Live Tech & AI News Radar Feed',
+      'Cross-Platform Social Ads & Analytics'
+    ],
+    skills: ['YouTube Shorts', 'Social Marketing', 'Tech News Feed', 'Video Radar'],
+    status: 'Active',
+    path: '/ai-tools/social-agent',
+    availableForRoles: ['all', 'student', 'creator', 'mentor'],
+    icon: Bot,
+    gradient: 'from-amber-500 to-rose-600',
+    stats: '150k+ Views Tracked'
+  },
 
   // 3. Interview & Coaching
   {

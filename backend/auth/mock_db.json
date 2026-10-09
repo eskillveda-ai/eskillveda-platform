@@ -98,5 +98,15 @@
     "avatar": "https://lh3.googleusercontent.com/a/ACg8ocLeYcJ0W8Inmmgoj04SfiVgBxkDdKgwk3E04F_mlVjKHbczZyU=s96-c",
     "provider": "Google",
     "createdAt": "2026-10-08T10:59:00.847Z"
+  },
+  {
+    "_id": "usr-8j1rf5ixu",
+    "name": "Sujeet Pandey",
+    "email": "sujeet20041991@gmail.com",
+    "password": "$2b$10$0isjUvvwfWN/RlevD3MdUOKlsBhd6AkOUwrfARajEYUE2DX4Eplfa",
+    "role": "student",
+    "avatar": "https://lh3.googleusercontent.com/a/ACg8ocK_CRI5VRCrtMOr6PctNH6dAp6JyPOeO1CzGbMhxtlkEisekg=s96-c",
+    "provider": "Google",
+    "createdAt": "2026-10-09T06:11:06.044Z"
   }
 ]

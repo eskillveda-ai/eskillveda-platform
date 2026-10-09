@@ -27,6 +27,9 @@ const HiringPlatform = lazy(() => import('./pages/HiringPlatform/HiringPlatform'
 const AISchoolPage = lazy(() => import('./pages/AISchool/AISchoolPage'));
 const StyleGuide = lazy(() => import('./pages/StyleGuide/StyleGuide'));
 const CheckoutPage = lazy(() => import('./pages/Checkout/CheckoutPage'));
+const MentorBookingPage = lazy(() => import('./pages/MentorBooking/MentorBookingPage'));
+const MentorOnboardingPage = lazy(() => import('./pages/MentorOnboarding/MentorOnboardingPage'));
+const SocialAgentPage = lazy(() => import('./pages/AI-Tool/SocialAgent/SocialAgentPage'));
 
 // Context Providers
 import { ResumeProvider } from './pages/AI-Tool/AI-Resume-Builder/context/ResumeContext';
@@ -53,6 +56,10 @@ function App() {
           <Routes>
             {/* Core Pages */}
             <Route path="/" element={<Home />} />
+            <Route path="/book-mentor" element={<MentorBookingPage />} />
+            <Route path="/book-mentor/:mentorId" element={<MentorBookingPage />} />
+            <Route path="/mentor-onboarding" element={<MentorOnboardingPage />} />
+            <Route path="/mentor-studio" element={<MentorOnboardingPage />} />
             <Route path="/ai-school" element={<AISchoolPage />} />
             <Route path="/ai-school/:mode" element={<AISchoolPage />} />
             <Route path="/vidyai" element={<Navigate to="/ai-school" replace />} />
@@ -111,6 +118,8 @@ function App() {
                 </RequireAuth>
               }
             />
+            <Route path="/ai-tools/social-agent" element={<SocialAgentPage />} />
+            <Route path="/social-agent" element={<SocialAgentPage />} />
 
             {/* Blog Pages */}
             <Route path="/blogs" element={<AllBlogsPage isUserPage={false} />} />

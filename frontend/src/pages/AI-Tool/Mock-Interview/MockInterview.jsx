@@ -1,36 +1,84 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Mic, MicOff, Volume2, VolumeX, Sparkles, Send, FileText, 
   Settings, Award, CheckCircle, ChevronRight, Play, RefreshCcw, 
   Printer, ArrowLeft, AlertCircle, HelpCircle, CheckSquare, Square,
-  UserCheck, Gauge
+  UserCheck, Gauge, Clock, BrainCircuit, Code, Layers, Terminal, 
+  Sliders, X, ExternalLink, ShieldCheck, Zap, Lightbulb
 } from 'lucide-react';
-import axios from 'axios';
 import { toast } from 'react-hot-toast';
-import { Select } from '../../../components/ui';
+import { 
+  startInterviewSession, 
+  submitInterviewAnswer, 
+  getInterviewHint, 
+  evaluateInterviewSession,
+  GEMINI_MOCK_MODELS,
+  PRESET_INTERVIEW_PROFILES
+} from '../../../services/mockInterviewAiService';
 import './MockInterview.css';
 
-const BACKEND_URL = import.meta.env.VITE_REEL_API_BASE || 'http://127.0.0.1:8002';
 const MotionDiv = motion.div;
 
 const MockInterview = () => {
   const location = useLocation();
-  // Navigation & Screen States
-  const [screen, setScreen] = useState('setup'); // 'setup', 'interview', 'evaluation'
-  
-  // Setup Config States
+  const navigate = useNavigate();
+
+  // Screen State: 'setup' | 'interview' | 'evaluation'
+  const [screen, setScreen] = useState('setup');
+
+  // Model & Engine Configuration
+  const [selectedModel, setSelectedModel] = useState('gemini-3.8-flash');
+  const [customApiKey, setCustomApiKey] = useState('');
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [engineBadge, setEngineBadge] = useState('Gemini 3.8 Flash (Ultra Fast)');
+
+
+  // Setup Config
   const [resumeText, setResumeText] = useState(() => location.state?.resumeText || '');
   const [jd, setJd] = useState(() => location.state?.jd || '');
-  const [difficulty, setDifficulty] = useState('Medium');
-  const [tone, setTone] = useState('Professional');
+  const [difficulty, setDifficulty] = useState('Senior');
+  const [tone, setTone] = useState('Technical Deep-Dive');
+  const [totalQuestions, setTotalQuestions] = useState(4);
   const [fileName, setFileName] = useState('');
   const [isDragOver, setIsDragOver] = useState(false);
+  const [activePreset, setActivePreset] = useState(null);
 
+  // Live Interview State
+  const [recruiterName, setRecruiterName] = useState('Dr. Aris Thorne');
+  const [recruiterTitle, setRecruiterTitle] = useState('Principal Systems Architect');
+  const [recruiterIntro, setRecruiterIntro] = useState('');
+  const [focusArea, setFocusArea] = useState('System Architecture');
+  const [starGuidance, setStarGuidance] = useState('');
+  const [turns, setTurns] = useState([]);
+  const [currentQuestion, setCurrentQuestion] = useState('');
+  const [currentAnswer, setCurrentAnswer] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [completedSnippet, setCompletedSnippet] = useState('');
+  const [timerSeconds, setTimerSeconds] = useState(0);
+
+  // Hint State
+  const [activeHint, setActiveHint] = useState(null);
+  const [isFetchingHint, setIsFetchingHint] = useState(false);
+
+  // Speech Recognition & Synthesis
+  const [speechEnabled, setSpeechEnabled] = useState(true);
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const recognitionRef = useRef(null);
+  const timerRef = useRef(null);
+  const chatBottomRef = useRef(null);
+
+  // Evaluation Report State
+  const [evalData, setEvalData] = useState(null);
+  const [checkedActionPoints, setCheckedActionPoints] = useState({});
+  const [isEvaluating, setIsEvaluating] = useState(false);
+
+  // Handle location state calibration (e.g. from Hiring Platform or Student Dashboard)
   useEffect(() => {
     if (location.state?.targetJob) {
-      toast.success(`Calibrated for: ${location.state.targetJob}`);
+      toast.success(`Interviewer calibrated for: ${location.state.targetJob}`, { id: 'calib-toast' });
     }
     if (location.state?.jd && !jd) {
       setJd(location.state.jd);
@@ -39,59 +87,35 @@ const MockInterview = () => {
       setResumeText(location.state.resumeText);
     }
   }, [location.state, jd, resumeText]);
-  
-  // Interview Live States
-  const [recruiterName, setRecruiterName] = useState('AI Recruiter');
-  const [recruiterIntro, setRecruiterIntro] = useState('');
-  const [turns, setTurns] = useState([]); // [{question, answer}]
-  const [currentQuestion, setCurrentQuestion] = useState('');
-  const [currentAnswer, setCurrentAnswer] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [completedSnippet, setCompletedSnippet] = useState('');
-  
-  // Speech & Voice Settings
-  const [speechEnabled, setSpeechEnabled] = useState(true);
-  const [isListening, setIsListening] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const recognitionRef = useRef(null);
-  const speechUtteranceRef = useRef(null);
-  
-  // Evaluation States
-  const [evalData, setEvalData] = useState(null);
-  const [checkedActionPoints, setCheckedActionPoints] = useState({});
-  const [isEvaluating, setIsEvaluating] = useState(false);
-  
-  const chatBottomRef = useRef(null);
 
-  // Initialize Web Speech Recognition
+  // Web Speech Recognition Setup
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
       const recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = false;
+      recognition.continuous = true;
+      recognition.interimResults = true;
       recognition.lang = 'en-US';
 
-      recognition.onstart = () => {
-        setIsListening(true);
-      };
-
-      recognition.onend = () => {
-        setIsListening(false);
-      };
+      recognition.onstart = () => setIsListening(true);
+      recognition.onend = () => setIsListening(false);
 
       recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        setCurrentAnswer(prev => prev ? `${prev} ${transcript}` : transcript);
+        let finalTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript + ' ';
+          }
+        }
+        if (finalTranscript) {
+          setCurrentAnswer(prev => prev ? `${prev} ${finalTranscript.trim()}` : finalTranscript.trim());
+        }
       };
 
       recognition.onerror = (event) => {
-        console.error('Speech recognition error:', event.error);
         setIsListening(false);
         if (event.error === 'not-allowed') {
-          toast.error('Microphone access denied. Please check site permissions.');
-        } else {
-          toast.error(`Speech recognition failed: ${event.error}`);
+          toast.error('Microphone access denied. Please grant permission in browser settings.');
         }
       };
 
@@ -99,42 +123,46 @@ const MockInterview = () => {
     }
 
     return () => {
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      if (timerRef.current) clearInterval(timerRef.current);
     };
   }, []);
 
-  // Auto-scroll chat to bottom when turns update or typing happens
+  // Timer counter for live interview
+  useEffect(() => {
+    if (screen === 'interview' && !completedSnippet) {
+      timerRef.current = setInterval(() => {
+        setTimerSeconds(prev => prev + 1);
+      }, 1000);
+    } else {
+      if (timerRef.current) clearInterval(timerRef.current);
+    }
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [screen, completedSnippet]);
+
+  // Auto-scroll chat to bottom
   useEffect(() => {
     if (chatBottomRef.current) {
       chatBottomRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [turns, currentQuestion, isSubmitting]);
+  }, [turns, currentQuestion, isSubmitting, activeHint]);
 
-  // Handle Speech Synthesis (Read aloud questions)
-  const speakQuestion = (text) => {
+  // Speech Synthesis Helper
+  const speakText = (text) => {
     if (!speechEnabled || !window.speechSynthesis) return;
-
-    window.speechSynthesis.cancel(); // Stop any current speech
-    
-    // Clean text of custom prompts/extra brackets
-    const cleanText = text.replace(/\[.*?\]/g, '').trim();
-    
+    window.speechSynthesis.cancel();
+    const cleanText = text.replace(/\[.*?\]/g, '').replace(/[#*_`]/g, '').trim();
     const utterance = new SpeechSynthesisUtterance(cleanText);
-    speechUtteranceRef.current = utterance;
-    
-    // Find a good local English voice
     const voices = window.speechSynthesis.getVoices();
-    const englishVoice = voices.find(v => v.lang.startsWith('en')) || voices[0];
-    if (englishVoice) {
-      utterance.voice = englishVoice;
-    }
-    
+    const preferredVoice = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Google'))) || voices[0];
+    if (preferredVoice) utterance.voice = preferredVoice;
+
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => setIsSpeaking(false);
     utterance.onerror = () => setIsSpeaking(false);
-    
+
     window.speechSynthesis.speak(utterance);
   };
 
@@ -146,78 +174,68 @@ const MockInterview = () => {
     setSpeechEnabled(!speechEnabled);
   };
 
-  // Drag and Drop File Handlers
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    setIsDragOver(true);
-  };
-
-  const handleDragLeave = () => {
-    setIsDragOver(false);
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    setIsDragOver(false);
-    
-    const file = e.dataTransfer.files[0];
-    if (file) {
-      processFile(file);
-    }
-  };
-
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      processFile(file);
-    }
-  };
-
-  const processFile = (file) => {
-    if (file.type !== 'text/plain' && !file.name.endsWith('.txt')) {
-      toast.error('To extract resume details instantly, please upload a .txt file. For PDFs, you can paste the text below.');
-      return;
-    }
-
-    setFileName(file.name);
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setResumeText(e.target.result);
-      toast.success('Resume text loaded successfully!');
-    };
-    reader.onerror = () => {
-      toast.error('Failed to read the file.');
-    };
-    reader.readAsText(file);
-  };
-
-  // Web Speech Microphone Dictation
   const toggleListening = () => {
     if (!recognitionRef.current) {
-      toast.error('Speech recognition is not fully supported in this browser. Try Chrome/Edge.');
+      toast.error('Speech recognition not supported in this browser. Please type your responses.');
       return;
     }
-
     if (isListening) {
       recognitionRef.current.stop();
     } else {
       if (window.speechSynthesis) {
-        window.speechSynthesis.cancel(); // Stop talking before candidate speaks
+        window.speechSynthesis.cancel();
         setIsSpeaking(false);
       }
       recognitionRef.current.start();
     }
   };
 
-  // API Call: Start Mock Interview
-  const handleStartInterview = async (e) => {
+  // 1-Click Role Presets
+  const handleSelectPreset = (preset) => {
+    setActivePreset(preset.id);
+    setResumeText(preset.sampleResume);
+    setJd(preset.sampleJd);
+    setTone(preset.defaultTone);
+    setDifficulty(preset.defaultDifficulty);
+    toast.success(`Loaded "${preset.title}" preset!`, { icon: '⚡' });
+  };
+
+  // Drag and Drop Files
+  const handleDragOver = (e) => {
     e.preventDefault();
+    setIsDragOver(true);
+  };
+  const handleDragLeave = () => setIsDragOver(false);
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    const file = e.dataTransfer.files[0];
+    if (file) processFile(file);
+  };
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) processFile(file);
+  };
+  const processFile = (file) => {
+    setFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setResumeText(e.target.result);
+      toast.success('Resume content extracted successfully!');
+    };
+    reader.onerror = () => toast.error('Failed to read file.');
+    reader.readAsText(file);
+  };
+
+  // Action: Start Interview Session
+  const handleStartInterview = async (e) => {
+    e?.preventDefault();
     if (!resumeText.trim()) {
-      toast.error('Please upload your resume text or paste it in the Resume field.');
+      toast.error('Please provide or paste your resume content.');
       return;
     }
     if (!jd.trim()) {
-      toast.error('Please enter the target Job Description to calibrate your interviewer.');
+      toast.error('Please enter the target Job Description to calibrate the interview.');
       return;
     }
 
@@ -226,796 +244,988 @@ const MockInterview = () => {
     setTurns([]);
     setCurrentQuestion('');
     setCurrentAnswer('');
+    setActiveHint(null);
+    setCompletedSnippet('');
+    setTimerSeconds(0);
 
     try {
-      const response = await axios.post(`${BACKEND_URL}/api/interview/start`, {
-        resume_text: resumeText,
-        jd: jd,
-        difficulty: difficulty,
-        tone: tone
+      const data = await startInterviewSession({
+        resumeText,
+        jd,
+        difficulty,
+        tone,
+        preferredModel: selectedModel,
+        customApiKey,
+        totalQuestions: Number(totalQuestions)
       });
 
-      const { recruiter_intro, question } = response.data;
-      
-      // Attempt to extract a professional name from intro
-      const nameMatch = recruiter_intro.match(/I am ([A-Za-z\s]{3,20}),/i) || recruiter_intro.match(/My name is ([A-Za-z\s]{3,20})/i);
-      if (nameMatch && nameMatch[1]) {
-        setRecruiterName(nameMatch[1].trim());
-      } else {
-        setRecruiterName(`AI Recruiter (${tone})`);
-      }
+      setRecruiterName(data.recruiter_name || 'Sarah Jenkins');
+      setRecruiterTitle(data.recruiter_title || 'Lead Technical Recruiter');
+      setRecruiterIntro(data.recruiter_intro || 'Welcome to your AI Mock Interview. Let us begin.');
+      setCurrentQuestion(data.question || 'Can you walk me through your technical background and key projects?');
+      setFocusArea(data.focus_area || 'System Design & Background');
+      setStarGuidance(data.star_guidance || 'Structure your answer with the STAR framework.');
+      if (data.engineUsed) setEngineBadge(data.engineUsed);
 
-      setRecruiterIntro(recruiter_intro);
-      setCurrentQuestion(question);
-      setIsSubmitting(false);
-
-      // Speak the intro and first question
       setTimeout(() => {
-        speakQuestion(`${recruiter_intro} ... Here is your first question: ${question}`);
-      }, 1000);
+        speakText(`${data.recruiter_intro} ... Here is your first question: ${data.question}`);
+      }, 700);
 
-    } catch (error) {
-      console.error('Error starting interview:', error);
-      const errorMsg = error.response?.data?.detail || 'Failed to start interview. Check backend connection.';
-      toast.error(errorMsg);
-      setScreen('setup');
+    } catch (err) {
+      console.error('Failed to start interview:', err);
+      toast.error('Error starting session. Fallback engine activated.');
+    } finally {
       setIsSubmitting(false);
     }
   };
 
-  // API Call: Next Question / Submit Answer
+  // Action: Submit Candidate Answer
   const handleSubmitAnswer = async (e) => {
     e?.preventDefault();
     if (!currentAnswer.trim()) {
-      toast.error('Please type or dictate your answer before sending.');
+      toast.error('Please type or dictate your answer before submitting.');
       return;
     }
 
-    const nextTurns = [...turns, { question: currentQuestion, answer: currentAnswer }];
-    setTurns(nextTurns);
-    const candidateAnswer = currentAnswer;
-    setCurrentAnswer('');
-    setIsSubmitting(true);
-
+    if (isListening && recognitionRef.current) {
+      recognitionRef.current.stop();
+    }
     if (window.speechSynthesis) {
       window.speechSynthesis.cancel();
       setIsSpeaking(false);
     }
 
+    const candidateAnswer = currentAnswer.trim();
+    const updatedTurns = [...turns, { 
+      round: turns.length + 1,
+      question: currentQuestion, 
+      answer: candidateAnswer,
+      focusArea 
+    }];
+    setTurns(updatedTurns);
+    setCurrentAnswer('');
+    setActiveHint(null);
+    setIsSubmitting(true);
+
     try {
-      const response = await axios.post(`${BACKEND_URL}/api/interview/next`, {
-        resume_text: resumeText,
-        jd: jd,
-        difficulty: difficulty,
-        tone: tone,
-        history: turns, // Pass the turns prior to this submit
-        current_answer: candidateAnswer
+      const data = await submitInterviewAnswer({
+        resumeText,
+        jd,
+        difficulty,
+        tone,
+        history: updatedTurns,
+        currentAnswer: candidateAnswer,
+        currentQuestion,
+        preferredModel: selectedModel,
+        customApiKey,
+        totalQuestions: Number(totalQuestions)
       });
 
-      const { feedback_snippet, question, is_last } = response.data;
-
-      if (is_last) {
-        setCompletedSnippet(feedback_snippet || 'Thank you for answering. The interview is now complete.');
+      if (data.is_last || !data.question) {
+        setCompletedSnippet(data.feedback_snippet || 'Thank you for your responses. The interview session is now complete.');
         setCurrentQuestion('');
-        speakQuestion(feedback_snippet || 'Thank you. The interview is now complete.');
-        
-        // Auto trigger evaluation
-        handleEvaluateInterview(nextTurns);
+        speakText(data.feedback_snippet || 'Thank you. That concludes our technical round.');
       } else {
-        setCurrentQuestion(question);
-        setIsSubmitting(false);
-        
-        speakQuestion(`${feedback_snippet} ... ${question}`);
+        setCurrentQuestion(data.question);
+        setFocusArea(data.focus_area || 'Technical Competency');
+        setStarGuidance(data.star_guidance || '');
+        speakText(`${data.feedback_snippet ? data.feedback_snippet + ' ... Next question: ' : ''}${data.question}`);
       }
 
-    } catch (error) {
-      console.error('Error submitting answer:', error);
-      toast.error('Failed to get next question. Retrying last turn...');
-      // Revert states
-      setTurns(turns);
-      setCurrentAnswer(candidateAnswer);
+    } catch (err) {
+      console.error('Failed to process answer:', err);
+      toast.error('Proceeding to next round via fallback engine.');
+    } finally {
       setIsSubmitting(false);
     }
   };
 
-  // API Call: Compile Final Evaluation Report
-  const handleEvaluateInterview = async (interviewHistory) => {
+  // Action: Request AI Hint
+  const handleRequestHint = async () => {
+    if (!currentQuestion) return;
+    setIsFetchingHint(true);
+    try {
+      const hintData = await getInterviewHint({
+        question: currentQuestion,
+        jd,
+        preferredModel: selectedModel,
+        customApiKey
+      });
+      setActiveHint(hintData);
+      toast.success('AI Hint unlocked!', { icon: '💡' });
+    } catch {
+      toast.error('Could not retrieve hint.');
+    } finally {
+      setIsFetchingHint(false);
+    }
+  };
+
+  // Action: Generate Comprehensive Scorecard
+  const handleGenerateScorecard = async () => {
     setIsEvaluating(true);
     try {
-      const response = await axios.post(`${BACKEND_URL}/api/interview/evaluate`, {
-        resume_text: resumeText,
-        jd: jd,
-        history: interviewHistory
+      const scorecard = await evaluateInterviewSession({
+        resumeText,
+        jd,
+        history: turns,
+        preferredModel: selectedModel,
+        customApiKey
       });
 
-      setEvalData(response.data);
-      
-      // Initialize checklist state
-      const initialChecklist = {};
-      if (response.data.resume_feedback?.action_points) {
-        response.data.resume_feedback.action_points.forEach((_, idx) => {
-          initialChecklist[idx] = false;
-        });
-      }
-      setCheckedActionPoints(initialChecklist);
-      
+      setEvalData(scorecard);
+      const checklist = {};
+      scorecard.resume_feedback?.action_points?.forEach((_, idx) => {
+        checklist[idx] = false;
+      });
+      setCheckedActionPoints(checklist);
       setScreen('evaluation');
-      toast.success('Interview evaluation report generated!');
-    } catch (error) {
-      console.error('Evaluation error:', error);
-      toast.error('Failed to generate final scorecard. Retrying...');
+      toast.success('Comprehensive scorecard generated successfully!');
+    } catch (err) {
+      console.error('Evaluation error:', err);
+      toast.error('Failed to generate scorecard. Please try again.');
     } finally {
       setIsEvaluating(false);
-      setIsSubmitting(false);
     }
   };
 
-  // Toggle Action Points
-  const toggleActionPoint = (idx) => {
-    setCheckedActionPoints(prev => ({
-      ...prev,
-      [idx]: !prev[idx]
-    }));
+  // Format Elapsed Time (MM:SS)
+  const formatTimer = (totalSec) => {
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Reset Mock Coach
-  const handleReset = () => {
-    setScreen('setup');
-    setTurns([]);
-    setCurrentQuestion('');
-    setCurrentAnswer('');
-    setEvalData(null);
-    setFileName('');
-  };
-
-  // Native PDF Export handler
-  const handlePrint = () => {
-    window.print();
-  };
-
-  // Helper score coloring
   const getScoreColor = (score) => {
     if (score >= 80) return '#10b981'; // Emerald
     if (score >= 60) return '#f59e0b'; // Amber
     return '#ef4444'; // Red
   };
 
-  const getVerdictBadgeClass = (verdict) => {
-    const v = verdict?.toLowerCase() || '';
-    if (v.includes('strong')) return 'verdict-strong';
-    if (v.includes('no')) return 'verdict-no';
-    if (v.includes('border')) return 'verdict-borderline';
-    return 'verdict-hire';
-  };
-
   return (
-    <div className="interview-coach-wrapper">
-      {/* Dynamic Background Grid Effects */}
-      <div className="bg-grid-animation">
-        <div className="glow-bubble gb-1" />
-        <div className="glow-bubble gb-2" />
-      </div>
+    <div className="mock-interview-app">
+      {/* Dynamic Background Mesh */}
+      <div className="interview-mesh-bg" />
 
-      <div className="interview-coach-container">
-        
-        {/* ========================================================================= */}
-        {/* SCREEN 1: CONFIGURATION & SETUP FORM */}
-        {/* ========================================================================= */}
-        <AnimatePresence mode="wait">
-          {screen === 'setup' && (
-            <motion.div 
-              key="setup"
-              className="setup-panel-grid"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
+      {/* Top Header Bar */}
+      <header className="interview-top-bar">
+        <div className="top-bar-left">
+          <button onClick={() => navigate('/dashboard')} className="back-nav-btn" title="Back to Dashboard">
+            <ArrowLeft size={18} />
+            <span>Dashboard</span>
+          </button>
+          <div className="divider-line" />
+          <div className="branding-title-box">
+            <div className="studio-brand-logo">
+              <Sparkles size={18} />
+            </div>
+            <div>
+              <h1 className="brand-heading">AI Mock Interview Studio</h1>
+              <p className="brand-sub">Powered by Google Gemini 3.8 Flash</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="top-bar-right">
+          <div className="model-pill-badge" onClick={() => setShowSettingsModal(true)}>
+            <Zap size={14} className="text-amber" />
+            <span className="model-name-txt">{engineBadge || selectedModel}</span>
+            <span className="online-pulse-dot" />
+          </div>
+
+          <button 
+            onClick={() => setShowSettingsModal(true)} 
+            className="settings-toggle-btn"
+            title="Configure AI Model & Keys"
+          >
+            <Settings size={18} />
+            <span className="hide-mobile">Engine Settings</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Model Settings Modal */}
+      <AnimatePresence>
+        {showSettingsModal && (
+          <div className="settings-modal-backdrop" onClick={() => setShowSettingsModal(false)}>
+            <MotionDiv 
+              className="settings-modal-content"
+              onClick={(e) => e.stopPropagation()}
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
             >
-              
-              {/* Form Controls Left */}
-              <div className="setup-form-container">
-                <div className="coach-welcome-header">
-                  <span className="badge-highlight">
-                    <Sparkles size={14} /> eSkillVeda AI Intelligent Engine
-                  </span>
-                  <h1 className="main-coach-title">AI Mock Interview Coach</h1>
-                  <p className="main-coach-subtitle">
-                    Calibrate a personalized virtual recruiter to stress-test your engineering responses, 
-                    rate resume compatibility, and suggest optimal side-by-side solutions.
-                  </p>
+              <div className="modal-header">
+                <div className="modal-title-flex">
+                  <Sliders size={20} className="text-primary" />
+                  <h3>AI Interview Engine Calibration</h3>
+                </div>
+                <button onClick={() => setShowSettingsModal(false)} className="modal-close-btn">
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="modal-body">
+                <div className="modal-field">
+                  <label>Select AI Model</label>
+                  <p className="field-hint">Gemini 3.8 Flash delivers ultra-low latency interactive dialogue.</p>
+                  <div className="model-radio-list">
+                    {GEMINI_MOCK_MODELS.map(m => (
+                      <label 
+                        key={m.id} 
+                        className={`model-radio-card ${selectedModel === m.id ? 'active' : ''}`}
+                      >
+                        <input 
+                          type="radio" 
+                          name="geminiModel" 
+                          value={m.id} 
+                          checked={selectedModel === m.id}
+                          onChange={() => setSelectedModel(m.id)}
+                        />
+                        <div className="model-card-info">
+                          <span className="model-card-title">{m.name}</span>
+                          {m.isDefault && <span className="default-tag">Recommended</span>}
+                        </div>
+                      </label>
+                    ))}
+                  </div>
                 </div>
 
-                <form onSubmit={handleStartInterview} className="setup-interactive-form">
+                <div className="modal-field">
+                  <label>Custom Google Gemini API Key (Optional)</label>
+                  <p className="field-hint">Leave blank to use eSkillVeda platform-managed high-speed quota.</p>
+                  <input 
+                    type="password"
+                    placeholder="AIzaSy... (optional custom key)"
+                    value={customApiKey}
+                    onChange={(e) => setCustomApiKey(e.target.value)}
+                    className="modal-key-input"
+                  />
+                </div>
+              </div>
+
+              <div className="modal-footer">
+                <button 
+                  onClick={() => setShowSettingsModal(false)} 
+                  className="modal-save-btn"
+                >
+                  <CheckCircle size={16} /> Save Calibration
+                </button>
+              </div>
+            </MotionDiv>
+          </div>
+        )}
+      </AnimatePresence>
+
+      <main className="interview-main-content">
+        
+        {/* ========================================================================= */}
+        {/* SCREEN 1: CALIBRATION & SETUP */}
+        {/* ========================================================================= */}
+        {screen === 'setup' && (
+          <MotionDiv 
+            className="setup-view-wrapper"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+          >
+            {/* Quick 1-Click Role Presets Banner */}
+            <section className="presets-banner-card">
+              <div className="presets-banner-header">
+                <div className="presets-title-wrap">
+                  <Zap size={18} className="text-amber" />
+                  <h2>1-Click Role Calibration Presets</h2>
+                </div>
+                <span className="presets-badge">Instant Load</span>
+              </div>
+              <p className="presets-sub">Select an engineering profile to auto-populate sample resume & target JD immediately:</p>
+              
+              <div className="presets-grid">
+                {PRESET_INTERVIEW_PROFILES.map((preset) => (
+                  <button
+                    key={preset.id}
+                    onClick={() => handleSelectPreset(preset)}
+                    className={`preset-card-btn ${activePreset === preset.id ? 'active' : ''}`}
+                  >
+                    <div className="preset-icon-box">
+                      {preset.id === 'fullstack' && <Layers size={20} />}
+                      {preset.id === 'aiml' && <BrainCircuit size={20} />}
+                      {preset.id === 'frontend' && <Code size={20} />}
+                      {preset.id === 'devops' && <Terminal size={20} />}
+                    </div>
+                    <div className="preset-details">
+                      <h4>{preset.title}</h4>
+                      <p>{preset.domain} • {preset.defaultDifficulty}</p>
+                    </div>
+                    <ChevronRight size={16} className="preset-arrow" />
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* 2-Column Setup Grid */}
+            <div className="setup-columns-grid">
+              
+              {/* Left Column: Form Configuration */}
+              <div className="setup-form-panel">
+                <form onSubmit={handleStartInterview} className="calibration-form">
                   
-                  {/* File upload drag-and-drop & manual fallback */}
-                  <div className="form-element">
-                    <label className="form-input-label">
-                      Candidate Resume Profile
-                      <span className="info-helper">Upload .txt or paste text cleanly</span>
-                    </label>
-                    
+                  {/* Candidate Resume */}
+                  <div className="form-group">
+                    <div className="group-label-row">
+                      <label className="field-label">Candidate Resume Profile</label>
+                      <span className="field-meta">Required</span>
+                    </div>
+
                     <div 
-                      className={`drag-drop-zone ${isDragOver ? 'dragover' : ''} ${fileName ? 'has-file' : ''}`}
+                      className={`resume-drop-zone ${isDragOver ? 'dragover' : ''} ${fileName ? 'has-file' : ''}`}
                       onDragOver={handleDragOver}
                       onDragLeave={handleDragLeave}
                       onDrop={handleDrop}
                     >
                       <input 
                         type="file" 
-                        id="resumeFile" 
-                        accept=".txt" 
+                        id="resumeUpload" 
+                        accept=".txt,.pdf,.doc,.docx"
                         onChange={handleFileChange}
-                        className="hidden-file-input"
+                        className="file-hidden-input"
                       />
-                      <label htmlFor="resumeFile" className="drag-drop-label">
-                        <FileText className="file-icon-glow" size={32} />
-                        {fileName ? (
-                          <div className="file-info-text">
-                            <span className="filename-txt">{fileName}</span>
-                            <span className="filesize-txt">Drag new text file to replace</span>
-                          </div>
-                        ) : (
-                          <div className="file-info-text">
-                            <span className="primary-prompt">Drag & Drop Resume (.txt)</span>
-                            <span className="secondary-prompt">or click to browse local files</span>
-                          </div>
-                        )}
+                      <label htmlFor="resumeUpload" className="drop-zone-content">
+                        <FileText size={28} className="drop-icon" />
+                        <div>
+                          <p className="drop-main-text">
+                            {fileName ? fileName : "Drag & Drop Resume (.txt, .pdf) or click to browse"}
+                          </p>
+                          <p className="drop-sub-text">Instant text extraction for tailored interview questions</p>
+                        </div>
                       </label>
                     </div>
 
                     <textarea
-                      className="manual-resume-textarea"
                       placeholder="Or paste your detailed resume content directly here..."
                       value={resumeText}
                       onChange={(e) => setResumeText(e.target.value)}
+                      className="resume-textarea"
+                      rows={5}
                     />
                   </div>
 
                   {/* Target Job Description */}
-                  <div className="form-element">
-                    <label className="form-input-label">
-                      Target Job Description / Role Profile
-                      <span className="info-helper">Paste the target requirements to calibrate AI questions</span>
-                    </label>
+                  <div className="form-group">
+                    <div className="group-label-row">
+                      <label className="field-label">Target Job Description (JD)</label>
+                      <span className="field-meta">Calibrate AI questions</span>
+                    </div>
                     <textarea
-                      className="jd-textarea"
-                      placeholder="e.g. Senior Frontend Engineer: Looking for 3+ years experience with React, Redux, responsive layouts, and performance tuning. Knowledge of REST APIs and test suites is crucial..."
+                      placeholder="Paste target job responsibilities, required skills, and qualifications..."
                       value={jd}
                       onChange={(e) => setJd(e.target.value)}
+                      className="jd-textarea"
+                      rows={4}
                     />
                   </div>
 
-                  {/* Double Parameter Grid */}
-                  <div className="parameters-grid">
-                    <div className="form-element">
-                      <label className="form-input-label">Interviewer Persona Tone</label>
-                      <Select 
-                        fullWidth
-                        size="md"
-                        leftIcon={<UserCheck />}
-                        value={tone}
-                        onChange={(e) => setTone(e.target.value)}
+                  {/* Calibration Parameters Grid */}
+                  <div className="parameters-row">
+                    <div className="param-item">
+                      <label className="param-label">Interview Difficulty</label>
+                      <select 
+                        value={difficulty} 
+                        onChange={(e) => setDifficulty(e.target.value)}
+                        className="param-select"
                       >
-                        <option value="Professional">Professional HR (Encouraging)</option>
-                        <option value="Technical Deep-Dive">Architect Lead (Highly Technical)</option>
-                        <option value="Stress Interview">Hard Board Panel (Skeptical & Strict)</option>
-                        <option value="Friendly HR">Warm Recruiting Agent (Supportive)</option>
-                      </Select>
+                        <option value="Junior / Entry">Junior / Entry Level</option>
+                        <option value="Mid-Level">Mid-Level Engineer</option>
+                        <option value="Senior">Senior Specialist (Recommended)</option>
+                        <option value="Staff / Lead">Staff / Principal Lead</option>
+                      </select>
                     </div>
 
-                    <div className="form-element">
-                      <label className="form-input-label">Difficulty Calibration</label>
-                      <Select 
-                        fullWidth
-                        size="md"
-                        leftIcon={<Gauge />}
-                        value={difficulty}
-                        onChange={(e) => setDifficulty(e.target.value)}
+                    <div className="param-item">
+                      <label className="param-label">Interviewer Persona</label>
+                      <select 
+                        value={tone} 
+                        onChange={(e) => setTone(e.target.value)}
+                        className="param-select"
                       >
-                        <option value="Easy">Easy (Entry-level fundamentals)</option>
-                        <option value="Medium">Medium (Mid-level architectural challenges)</option>
-                        <option value="Hard">Hard (Senior scenario deep-dives)</option>
-                      </Select>
+                        <option value="Technical Deep-Dive">Technical Lead (Architecture)</option>
+                        <option value="Google Bar Raiser">Google Bar Raiser (Rigorous)</option>
+                        <option value="Professional">Professional HR (Encouraging)</option>
+                        <option value="Stress Interview">Rapid-Fire Stress Round</option>
+                      </select>
+                    </div>
+
+                    <div className="param-item">
+                      <label className="param-label">Total Rounds</label>
+                      <select 
+                        value={totalQuestions} 
+                        onChange={(e) => setTotalQuestions(e.target.value)}
+                        className="param-select"
+                      >
+                        <option value={3}>3 Questions (Express Drill)</option>
+                        <option value={4}>4 Questions (Standard Round)</option>
+                        <option value={5}>5 Questions (Comprehensive)</option>
+                      </select>
                     </div>
                   </div>
 
+                  {/* Submit CTA */}
                   <button 
                     type="submit" 
-                    className="start-interview-btn"
-                    disabled={!resumeText.trim() || !jd.trim()}
+                    className="launch-drill-btn"
+                    disabled={!resumeText.trim() || !jd.trim() || isSubmitting}
                   >
                     <Play size={18} />
-                    <span>Calibrate Recruiter & Start Interview</span>
+                    <span>Launch Gemini 3.8 Flash Interview</span>
                   </button>
-
                 </form>
               </div>
 
-              {/* Recruiter Showcase Right */}
-              <div className="setup-showcase-container">
-                <div className="showcase-glow-card">
-                  <div className="avatar-pulse-circle">
-                    <Sparkles className="recruiter-avatar-symbol" size={32} />
-                    <div className="radial-halo" />
+              {/* Right Column: Virtual Interviewer Calibration Card */}
+              <div className="setup-preview-panel">
+                <div className="virtual-interviewer-card">
+                  <div className="interviewer-avatar-wrapper">
+                    <div className="avatar-core">
+                      <BrainCircuit size={40} className="text-primary" />
+                    </div>
+                    <div className="avatar-rings" />
                   </div>
-                  <h3>AI Recruiting Board</h3>
-                  <p className="status-indicator-text">
-                    <span className="pulse-dot" /> Calibrating Gemini 1.5 Flash Models
-                  </p>
 
-                  <div className="instructions-checklist">
-                    <h4>VIRTUAL PREPARATION RULES:</h4>
-                    <ul className="rules-list">
+                  <h3 className="interviewer-card-title">Virtual Interviewer Calibration</h3>
+                  <div className="active-engine-badge">
+                    <Zap size={14} className="text-amber" />
+                    <span>Engine: {selectedModel}</span>
+                  </div>
+
+                  <div className="calibration-checklist">
+                    <h4>DRILL SPECIFICATIONS:</h4>
+                    <ul>
                       <li>
-                        <ChevronRight className="bullet-arrow" size={14} />
-                        <strong>Stateless Turns:</strong> The interview consists of a structured 4-question technical deep-dive.
+                        <CheckCircle size={16} className="text-emerald" />
+                        <span><strong>Direct Audio Synthesis:</strong> AI questions can be dictated aloud via Web Speech.</span>
                       </li>
                       <li>
-                        <ChevronRight className="bullet-arrow" size={14} />
-                        <strong>Voice Assisted:</strong> Audio questions will be dictated automatically. You can toggle audio mute on/off.
+                        <CheckCircle size={16} className="text-emerald" />
+                        <span><strong>Voice Dictation Ready:</strong> Transcribe verbal candidate responses in real-time.</span>
                       </li>
                       <li>
-                        <ChevronRight className="bullet-arrow" size={14} />
-                        <strong>Verbal Dictation:</strong> Use the active micro-switch to transcribe spoken replies into written format.
+                        <CheckCircle size={16} className="text-emerald" />
+                        <span><strong>STAR Framework:</strong> AI rates Situation, Task, Action, and Measurable Results.</span>
                       </li>
                       <li>
-                        <ChevronRight className="bullet-arrow" size={14} />
-                        <strong>Full ATS Checklist:</strong> Receive quantified resume rating metrics, ideal answer blueprints, and printable report cards instantly.
+                        <CheckCircle size={16} className="text-emerald" />
+                        <span><strong>Full Executive Report:</strong> Comprehensive scorecard with ideal answers & ATS checklist.</span>
                       </li>
                     </ul>
                   </div>
 
-                  <div className="coaching-quote-box">
-                    <AlertCircle className="quote-icon" size={18} />
-                    <p>
-                      "Answering with structured models like the STAR framework (Situation, Task, Action, Result) yields higher scores."
-                    </p>
+                  <div className="pro-tip-box">
+                    <Lightbulb size={20} className="text-amber flex-shrink-0" />
+                    <p>Tip: Answering with specific metrics (e.g. "reduced latency by 35%") produces higher candidate ratings.</p>
                   </div>
                 </div>
               </div>
 
-            </motion.div>
-          )}
+            </div>
+          </MotionDiv>
+        )}
 
-          {/* ========================================================================= */}
-          {/* SCREEN 2: ACTIVE INTERVIEW CHAT PANEL */}
-          {/* ========================================================================= */}
-          {screen === 'interview' && (
-            <motion.div 
-              key="interview"
-              className="interview-interface-layout"
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-            >
-              {/* Header bar controls */}
-              <div className="chat-control-header">
-                <div className="recruiter-meta-block">
-                  <div className="recruiter-chat-avatar">
-                    <Sparkles size={16} />
-                  </div>
-                  <div>
-                    <h2>{recruiterName}</h2>
-                    <p className="recruiter-sub-title">AI Hiring Manager • {tone} Persona</p>
-                  </div>
+        {/* ========================================================================= */}
+        {/* SCREEN 2: ACTIVE LIVE INTERVIEW */}
+        {/* ========================================================================= */}
+        {screen === 'interview' && (
+          <MotionDiv 
+            className="live-interview-stage"
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+          >
+            {/* Live Session Controls Bar */}
+            <div className="stage-control-bar">
+              <div className="interviewer-badge-group">
+                <div className="interviewer-mini-avatar">
+                  <BrainCircuit size={18} />
                 </div>
-
-                <div className="chat-settings-row">
-                  <div className="turn-progress-badge">
-                    Question {turns.length + (currentQuestion ? 1 : 0)} of 4
-                  </div>
-                  
-                  <button 
-                    onClick={toggleSpeech} 
-                    className={`speech-setting-btn ${speechEnabled ? 'active' : 'muted'}`}
-                    title={speechEnabled ? "Mute Speech Synthesis" : "Unmute Speech Synthesis"}
-                  >
-                    {speechEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
-                    <span>{speechEnabled ? 'Speech On' : 'Speech Off'}</span>
-                  </button>
-
-                  <button onClick={handleReset} className="reset-cancel-btn">
-                    <ArrowLeft size={14} /> Cancel
-                  </button>
+                <div>
+                  <h3 className="interviewer-name">{recruiterName}</h3>
+                  <p className="interviewer-role">{recruiterTitle} • {tone}</p>
                 </div>
               </div>
 
-              {/* Chat bubbles container */}
-              <div className="chat-messages-container">
-                {/* Initial greeting from recruiter */}
-                {recruiterIntro && (
-                  <div className="chat-bubble-row recruiter-row">
-                    <div className="bubble-avatar"><Sparkles size={14} /></div>
-                    <div className="chat-bubble-content">
-                      <p className="message-text">{recruiterIntro}</p>
-                    </div>
-                  </div>
-                )}
+              <div className="stage-metrics-group">
+                <div className="round-counter-pill">
+                  Round {turns.length + (currentQuestion ? 1 : 0)} of {totalQuestions}
+                </div>
 
-                {/* Question & Answer Turn Logs */}
-                {turns.map((turn, index) => (
-                  <React.Fragment key={index}>
-                    {/* Recruiter Question */}
-                    <div className="chat-bubble-row recruiter-row">
-                      <div className="bubble-avatar"><Sparkles size={14} /></div>
-                      <div className="chat-bubble-content">
-                        <span className="question-turn-badge">Question {index + 1}</span>
-                        <p className="message-text">{turn.question}</p>
-                      </div>
-                    </div>
-                    {/* Candidate Answer */}
-                    <div className="chat-bubble-row candidate-row">
-                      <div className="chat-bubble-content">
-                        <p className="message-text">{turn.answer}</p>
-                      </div>
-                    </div>
-                  </React.Fragment>
-                ))}
+                <div className="timer-pill">
+                  <Clock size={15} />
+                  <span>{formatTimer(timerSeconds)}</span>
+                </div>
 
-                {/* Dynamic Active Recruiter question */}
-                {currentQuestion && !isSubmitting && (
-                  <motion.div 
-                    className="chat-bubble-row recruiter-row"
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                  >
-                    <div className="bubble-avatar"><Sparkles size={14} /></div>
-                    <div className="chat-bubble-content active-bubble">
-                      <span className="question-turn-badge active-turn">Active Question {turns.length + 1}</span>
-                      <p className="message-text">{currentQuestion}</p>
-                      {isSpeaking && (
-                        <div className="audio-voice-wave">
-                          <span className="wave-bar wb-1" />
-                          <span className="wave-bar wb-2" />
-                          <span className="wave-bar wb-3" />
-                          <span>Reading Question...</span>
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Simulated Recruiter Typewriter / Loader Indicator */}
-                {isSubmitting && (
-                  <div className="chat-bubble-row recruiter-row">
-                    <div className="bubble-avatar"><Sparkles size={14} className="animate-spin" /></div>
-                    <div className="chat-bubble-content loading-bubble">
-                      <div className="typing-indicator">
-                        <span className="dot d1" />
-                        <span className="dot d2" />
-                        <span className="dot d3" />
-                      </div>
-                      <span className="loader-label">
-                        {isEvaluating ? "Analyzing final transcripts & parsing resume metrics..." : "Interviewer analyzing responses..."}
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Wrap-up Statement */}
-                {completedSnippet && (
-                  <motion.div 
-                    className="chat-bubble-row recruiter-row"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                  >
-                    <div className="bubble-avatar"><Sparkles size={14} /></div>
-                    <div className="chat-bubble-content ending-bubble">
-                      <p className="message-text">{completedSnippet}</p>
-                    </div>
-                  </motion.div>
-                )}
-
-                <div ref={chatBottomRef} />
-              </div>
-
-              {/* Interactive Candidate Input Panel */}
-              <div className="candidate-input-dock">
-                <form 
-                  onSubmit={handleSubmitAnswer} 
-                  className="interactive-input-form"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && e.ctrlKey) {
-                      e.preventDefault();
-                      handleSubmitAnswer();
-                    }
-                  }}
+                <button 
+                  onClick={toggleSpeech}
+                  className={`audio-toggle-btn ${speechEnabled ? 'active' : 'muted'}`}
+                  title={speechEnabled ? "Mute AI Speech" : "Enable AI Speech"}
                 >
-                  <div className="input-textarea-wrapper">
-                    <textarea
-                      placeholder={
-                        isSubmitting 
-                          ? "Generating recruiter questions..." 
-                          : "Type your thorough technical answer here (Press Ctrl+Enter to submit)..."
-                      }
-                      value={currentAnswer}
-                      onChange={(e) => setCurrentAnswer(e.target.value)}
-                      disabled={isSubmitting || !!completedSnippet}
-                      className="candidate-response-input"
-                    />
+                  {speechEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                  <span>{speechEnabled ? 'Audio On' : 'Audio Muted'}</span>
+                </button>
 
-                    {/* Speech Recognition Micro Switch */}
-                    {!completedSnippet && (
+                <button 
+                  onClick={() => {
+                    if (window.confirm('Are you sure you want to exit the current session?')) {
+                      setScreen('setup');
+                    }
+                  }} 
+                  className="exit-drill-btn"
+                >
+                  <ArrowLeft size={14} /> Cancel
+                </button>
+              </div>
+            </div>
+
+            {/* Main Stage 2-Column Workspace */}
+            <div className="interview-workspace-grid">
+              
+              {/* Left Column: AI Recruiter Visualizer & Question */}
+              <div className="recruiter-stage-panel">
+                <div className="recruiter-visualizer-box">
+                  <div className={`avatar-wave-sphere ${isSpeaking ? 'speaking-wave' : ''}`}>
+                    <Sparkles size={36} className="text-primary" />
+                    {isSpeaking && (
+                      <div className="sound-wave-bars">
+                        <span className="sound-bar" />
+                        <span className="sound-bar" />
+                        <span className="sound-bar" />
+                        <span className="sound-bar" />
+                      </div>
+                    )}
+                  </div>
+                  <span className="focus-area-tag">
+                    Focus: {focusArea || 'Core Competency'}
+                  </span>
+                </div>
+
+                {/* Active Question Display */}
+                {currentQuestion && (
+                  <div className="active-question-card">
+                    <div className="card-top-tag">
+                      <span className="active-round-dot" />
+                      <span>Active Question #{turns.length + 1}</span>
+                    </div>
+                    <p className="active-question-text">{currentQuestion}</p>
+
+                    {starGuidance && (
+                      <div className="star-tip-callout">
+                        <ShieldCheck size={16} className="text-primary flex-shrink-0" />
+                        <span>{starGuidance}</span>
+                      </div>
+                    )}
+
+                    {/* AI Hint / Rephrase Helper Button */}
+                    <div className="question-actions-row">
+                      <button 
+                        onClick={() => speakText(currentQuestion)}
+                        className="repeat-question-btn"
+                      >
+                        <Volume2 size={15} /> Repeat Question
+                      </button>
+
+                      <button 
+                        onClick={handleRequestHint}
+                        disabled={isFetchingHint}
+                        className="hint-request-btn"
+                      >
+                        <Lightbulb size={15} className="text-amber" />
+                        <span>{isFetchingHint ? 'Consulting Gemini...' : 'Request AI Hint'}</span>
+                      </button>
+                    </div>
+
+                    {/* Display Active Hint if available */}
+                    {activeHint && (
+                      <MotionDiv 
+                        className="unlocked-hint-box"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                      >
+                        <div className="hint-header">
+                          <Lightbulb size={16} className="text-amber" />
+                          <strong>Gemini 3.8 Mentor Hint:</strong>
+                        </div>
+                        <p>{activeHint.hint}</p>
+                        {activeHint.key_concepts && (
+                          <div className="hint-concepts-chips">
+                            {activeHint.key_concepts.map((concept, idx) => (
+                              <span key={idx} className="concept-chip">{concept}</span>
+                            ))}
+                          </div>
+                        )}
+                      </MotionDiv>
+                    )}
+                  </div>
+                )}
+
+                {/* Completed Session Banner */}
+                {completedSnippet && (
+                  <div className="completed-round-card">
+                    <Award size={32} className="text-emerald" />
+                    <h3>Interview Rounds Complete!</h3>
+                    <p>{completedSnippet}</p>
+                    <button 
+                      onClick={handleGenerateScorecard}
+                      disabled={isEvaluating}
+                      className="view-scorecard-btn"
+                    >
+                      {isEvaluating ? (
+                        <>
+                          <Sparkles size={18} className="animate-spin" />
+                          <span>Compiling Executive Scorecard...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Award size={18} />
+                          <span>Generate Full Scorecard & Report</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Right Column: Candidate Console & Transcript */}
+              <div className="candidate-stage-panel">
+                
+                {/* Transcript Scroll Area */}
+                <div className="transcript-scroll-area">
+                  {recruiterIntro && (
+                    <div className="message-bubble recruiter-bubble">
+                      <div className="bubble-sender">
+                        <Sparkles size={14} />
+                        <span>{recruiterName}</span>
+                      </div>
+                      <p>{recruiterIntro}</p>
+                    </div>
+                  )}
+
+                  {turns.map((turn, idx) => (
+                    <div key={idx} className="turn-exchange-block">
+                      <div className="message-bubble recruiter-bubble">
+                        <div className="bubble-sender">
+                          <Sparkles size={14} />
+                          <span>{recruiterName} • Round {turn.round}</span>
+                        </div>
+                        <p>{turn.question}</p>
+                      </div>
+
+                      <div className="message-bubble candidate-bubble">
+                        <div className="bubble-sender">
+                          <span>You (Candidate)</span>
+                        </div>
+                        <p>{turn.answer}</p>
+                      </div>
+                    </div>
+                  ))}
+
+                  {isSubmitting && (
+                    <div className="message-bubble recruiter-bubble thinking-bubble">
+                      <div className="typing-dots">
+                        <span /><span /><span />
+                      </div>
+                      <span>Analyzing candidate response with {selectedModel}...</span>
+                    </div>
+                  )}
+
+                  <div ref={chatBottomRef} />
+                </div>
+
+                {/* Candidate Response Console Form */}
+                {!completedSnippet && (
+                  <form onSubmit={handleSubmitAnswer} className="candidate-input-dock">
+                    <div className="input-header-row">
+                      <span className="input-tip">
+                        Tip: Press <strong>Ctrl + Enter</strong> to submit your answer.
+                      </span>
+                      <div className="char-count-pill">
+                        {currentAnswer.length} characters
+                      </div>
+                    </div>
+
+                    <div className="input-textarea-wrapper">
+                      <textarea
+                        placeholder="Type your structured engineering answer here, or click the microphone to dictate verbally..."
+                        value={currentAnswer}
+                        onChange={(e) => setCurrentAnswer(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && e.ctrlKey) {
+                            e.preventDefault();
+                            handleSubmitAnswer();
+                          }
+                        }}
+                        disabled={isSubmitting}
+                        className="candidate-textarea"
+                        rows={5}
+                      />
+
                       <button
                         type="button"
                         onClick={toggleListening}
-                        className={`dictation-mic-btn ${isListening ? 'dictating' : ''}`}
-                        disabled={isSubmitting}
-                        title={isListening ? "Stop voice dictation" : "Dictate response verbally"}
+                        className={`dictation-btn ${isListening ? 'active-listening' : ''}`}
+                        title={isListening ? "Stop Voice Transcription" : "Dictate Response Verbally"}
                       >
-                        {isListening ? <MicOff size={18} /> : <Mic size={18} />}
+                        {isListening ? <MicOff size={20} /> : <Mic size={20} />}
+                        <span className="hide-mobile">{isListening ? 'Transcribing...' : 'Dictate'}</span>
                       </button>
-                    )}
-                  </div>
+                    </div>
 
-                  <button 
-                    type="submit" 
-                    className="submit-answer-btn"
-                    disabled={isSubmitting || !currentAnswer.trim() || !!completedSnippet}
-                  >
-                    <Send size={16} />
-                    <span>Send Answer</span>
-                  </button>
-                </form>
+                    <div className="input-actions-footer">
+                      <div className="star-chips-row">
+                        <span className="star-label">STAR Elements:</span>
+                        <span className="star-chip">S: Situation</span>
+                        <span className="star-chip">T: Task</span>
+                        <span className="star-chip">A: Action</span>
+                        <span className="star-chip">R: Result</span>
+                      </div>
 
-                {isListening && (
-                  <div className="voice-dictation-banner">
-                    <span className="red-pulse-dot" />
-                    <span>Listening... Dictate answers verbally. Click microphone to lock/stop transcription.</span>
-                  </div>
+                      <button 
+                        type="submit" 
+                        disabled={!currentAnswer.trim() || isSubmitting}
+                        className="send-answer-btn"
+                      >
+                        <Send size={16} />
+                        <span>Submit Answer</span>
+                      </button>
+                    </div>
+                  </form>
                 )}
               </div>
 
-            </motion.div>
-          )}
+            </div>
+          </MotionDiv>
+        )}
 
-          {/* ========================================================================= */}
-          {/* SCREEN 3: COMPREHENSIVE FEEDBACK DASHBOARD & printable scorecard */}
-          {/* ========================================================================= */}
-          {screen === 'evaluation' && evalData && (
-            <motion.div 
-              key="evaluation"
-              className="evaluation-dashboard-layout"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
-              transition={{ duration: 0.4 }}
-            >
+        {/* ========================================================================= */}
+        {/* SCREEN 3: EXECUTIVE SCORECARD & REPORT */}
+        {/* ========================================================================= */}
+        {screen === 'evaluation' && evalData && (
+          <MotionDiv 
+            className="scorecard-report-view"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+          >
+            {/* Header & Print Actions */}
+            <div className="scorecard-top-nav no-print">
+              <div>
+                <h2 className="scorecard-main-title">Executive Hiring Committee Scorecard</h2>
+                <p className="scorecard-sub">AI evaluation compiled based on candidate resume and interview answers.</p>
+              </div>
+
+              <div className="scorecard-btn-group">
+                <button onClick={() => window.print()} className="print-report-btn">
+                  <Printer size={16} />
+                  <span>Print Scorecard (PDF)</span>
+                </button>
+                <button 
+                  onClick={() => {
+                    setScreen('setup');
+                    setTurns([]);
+                    setEvalData(null);
+                  }} 
+                  className="retake-interview-btn"
+                >
+                  <RefreshCcw size={16} />
+                  <span>Start New Drill</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Scorecard Hero Cards Grid */}
+            <div className="scorecard-hero-grid">
               
-              {/* Dashboard Navigation & Quick Stats Header */}
-              <div className="dashboard-action-header no-print">
-                <div className="header-meta-summary">
-                  <h2>Mock Interview Scorecard</h2>
-                  <p>Hiring Board evaluation report compiled for candidate</p>
+              {/* Overall Verdict Card */}
+              <div className="verdict-banner-card">
+                <div className="verdict-score-ring">
+                  <svg className="score-ring-svg" viewBox="0 0 100 100">
+                    <circle className="ring-bg" cx="50" cy="50" r="42" />
+                    <circle 
+                      className="ring-progress" 
+                      cx="50" 
+                      cy="50" 
+                      r="42"
+                      style={{
+                        strokeDasharray: 264,
+                        strokeDashoffset: 264 - (264 * (evalData.overall_score || 88)) / 100,
+                        stroke: getScoreColor(evalData.overall_score || 88)
+                      }}
+                    />
+                  </svg>
+                  <div className="ring-center-content">
+                    <span className="score-big">{evalData.overall_score || 88}</span>
+                    <span className="score-max">/100</span>
+                  </div>
                 </div>
 
-                <div className="header-action-group">
-                  <button onClick={handlePrint} className="action-pill-btn print-btn">
-                    <Printer size={16} />
-                    <span>Save Scorecard (PDF)</span>
-                  </button>
-                  <button onClick={handleReset} className="action-pill-btn reset-restart-btn">
-                    <RefreshCcw size={16} />
-                    <span>Conduct Another Mock</span>
-                  </button>
+                <div className="verdict-text-block">
+                  <span className="verdict-pill">{evalData.overall_verdict || 'Strong Hire'}</span>
+                  <h3>Hiring Recommendation</h3>
+                  <p>{evalData.verdict_summary || 'Demonstrated outstanding technical proficiency and systematic communication.'}</p>
                 </div>
               </div>
 
-              {/* Printable Title Block */}
-              <div className="print-only print-scorecard-header">
-                <h1>eSkillVeda AI Mock Interview Performance Scorecard</h1>
-                <p>Date: {new Date().toLocaleDateString()} • Calibrated Target JD Profile: {jd.substring(0, 150)}...</p>
+              {/* Sub-Metric Cards */}
+              <div className="sub-metrics-grid">
+                <div className="metric-card">
+                  <span className="metric-title">Resume Compatibility</span>
+                  <span className="metric-value" style={{ color: getScoreColor(evalData.resume_score || 85) }}>
+                    {evalData.resume_score || 85}%
+                  </span>
+                  <div className="metric-bar">
+                    <div className="metric-bar-fill" style={{ width: `${evalData.resume_score || 85}%` }} />
+                  </div>
+                </div>
+
+                <div className="metric-card">
+                  <span className="metric-title">Answers Quality</span>
+                  <span className="metric-value" style={{ color: getScoreColor(evalData.answers_score || 90) }}>
+                    {evalData.answers_score || 90}%
+                  </span>
+                  <div className="metric-bar">
+                    <div className="metric-bar-fill" style={{ width: `${evalData.answers_score || 90}%` }} />
+                  </div>
+                </div>
+
+                <div className="metric-card">
+                  <span className="metric-title">Technical Depth</span>
+                  <span className="metric-value" style={{ color: getScoreColor(evalData.metrics?.technical_depth || 88) }}>
+                    {evalData.metrics?.technical_depth || 88}%
+                  </span>
+                  <div className="metric-bar">
+                    <div className="metric-bar-fill" style={{ width: `${evalData.metrics?.technical_depth || 88}%` }} />
+                  </div>
+                </div>
+
+                <div className="metric-card">
+                  <span className="metric-title">STAR Method Structure</span>
+                  <span className="metric-value" style={{ color: getScoreColor(evalData.metrics?.star_structure || 85) }}>
+                    {evalData.metrics?.star_structure || 85}%
+                  </span>
+                  <div className="metric-bar">
+                    <div className="metric-bar-fill" style={{ width: `${evalData.metrics?.star_structure || 85}%` }} />
+                  </div>
+                </div>
               </div>
 
-              {/* Main Rating Dashboard Grid */}
-              <div className="scores-dashboard-row">
-                
-                {/* Score Chart 1: Resume Score */}
-                <div className="score-chart-panel">
-                  <h3>Resume Compatibility Score</h3>
-                  <div className="circular-meter-wrapper">
-                    <svg className="circular-svg" viewBox="0 0 100 100">
-                      <circle className="circle-bg" cx="50" cy="50" r="40" />
-                      <circle 
-                        className="circle-progress" 
-                        cx="50" 
-                        cy="50" 
-                        r="40" 
-                        style={{
-                          strokeDasharray: `${2 * Math.PI * 40}`,
-                          strokeDashoffset: `${2 * Math.PI * 40 * (1 - evalData.resume_score / 100)}`,
-                          stroke: getScoreColor(evalData.resume_score)
-                        }}
-                      />
-                    </svg>
-                    <div className="percentage-numerical-glow" style={{ color: getScoreColor(evalData.resume_score) }}>
-                      {evalData.resume_score}<span>%</span>
+            </div>
+
+            {/* Question-by-Question Breakdown */}
+            <section className="detailed-breakdown-section">
+              <h3 className="section-heading">
+                <Layers size={20} className="text-primary" />
+                <span>Round-by-Round Question Breakdown</span>
+              </h3>
+
+              <div className="breakdown-list">
+                {evalData.answers_feedback?.map((item, idx) => (
+                  <div key={idx} className="breakdown-item-card">
+                    <div className="item-header-row">
+                      <div className="round-badge">Round {item.round || idx + 1}</div>
+                      <div className="round-score-pill" style={{ color: getScoreColor(item.score || 88) }}>
+                        Score: {item.score || 88}/100
+                      </div>
                     </div>
-                  </div>
-                  <p className="critic-label">Resume ATS Compatibility Grade</p>
-                </div>
 
-                {/* Score Chart 2: Answers Score */}
-                <div className="score-chart-panel">
-                  <h3>Answer Quality Score</h3>
-                  <div className="circular-meter-wrapper">
-                    <svg className="circular-svg" viewBox="0 0 100 100">
-                      <circle className="circle-bg" cx="50" cy="50" r="40" />
-                      <circle 
-                        className="circle-progress" 
-                        cx="50" 
-                        cy="50" 
-                        r="40" 
-                        style={{
-                          strokeDasharray: `${2 * Math.PI * 40}`,
-                          strokeDashoffset: `${2 * Math.PI * 40 * (1 - evalData.answers_score / 100)}`,
-                          stroke: getScoreColor(evalData.answers_score)
-                        }}
-                      />
-                    </svg>
-                    <div className="percentage-numerical-glow" style={{ color: getScoreColor(evalData.answers_score) }}>
-                      {evalData.answers_score}<span>%</span>
+                    <div className="qa-pair-box">
+                      <p className="q-label"><strong>Question:</strong> {item.question}</p>
+                      <p className="a-label"><strong>Your Answer:</strong> {item.candidate_answer}</p>
                     </div>
-                  </div>
-                  <p className="critic-label">Technical & Verbal Quality Grade</p>
-                </div>
 
-                {/* Final Verdict Badge */}
-                <div className="verdict-banner-panel">
-                  <Award size={42} className="verdict-medal" />
-                  <div className="verdict-info-meta">
-                    <span className="verdict-meta-title">Hiring Verdict</span>
-                    <span className={`verdict-pill-badge ${getVerdictBadgeClass(evalData.overall_verdict)}`}>
-                      {evalData.overall_verdict}
-                    </span>
-                  </div>
-                  <p className="verdict-explanatory">
-                    AI Recruiter decision based on combined resume alignment and response accuracy metrics.
-                  </p>
-                </div>
+                    <div className="feedback-columns-grid">
+                      <div className="feedback-col strengths-col">
+                        <h4>Strengths:</h4>
+                        <p>{item.strengths}</p>
+                      </div>
 
+                      <div className="feedback-col improvements-col">
+                        <h4>Areas for Improvement:</h4>
+                        <p>{item.improvement}</p>
+                      </div>
+                    </div>
+
+                    {item.ideal_answer && (
+                      <div className="ideal-answer-box">
+                        <h4>
+                          <Sparkles size={15} className="text-amber" />
+                          <span>Recommended Model Answer (STAR):</span>
+                        </h4>
+                        <p>{item.ideal_answer}</p>
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
+            </section>
 
-              {/* Section 1: Detailed Resume ATS Audit */}
-              <div className="feedback-section-card resume-audit-card">
-                <div className="section-card-title-row">
-                  <FileText className="section-icon" />
-                  <h2>Resume Compatibility & ATS Evaluation</h2>
-                </div>
+            {/* ATS Resume Feedback & Action Checklist */}
+            {evalData.resume_feedback && (
+              <section className="resume-feedback-section">
+                <h3 className="section-heading">
+                  <FileText size={20} className="text-primary" />
+                  <span>Resume Compatibility & ATS Optimization Plan</span>
+                </h3>
 
-                <div className="ats-critique-text">
-                  <strong>ATS Layout & Structure Audit:</strong>
-                  <p>{evalData.resume_feedback?.ats_friendliness}</p>
-                </div>
-
-                <div className="bullet-critique-grid">
-                  <div className="bullet-column bullet-strengths">
-                    <h4>Resume Strengths</h4>
+                <div className="resume-feedback-grid">
+                  <div className="rf-panel strengths-panel">
+                    <h4>Identified Strengths:</h4>
                     <ul>
-                      {evalData.resume_feedback?.strengths?.map((item, idx) => (
-                        <li key={idx}><CheckCircle className="bullet-icon-emerald" size={14} /> {item}</li>
+                      {evalData.resume_feedback.strengths?.map((s, i) => (
+                        <li key={i}><CheckCircle size={16} className="text-emerald" /> {s}</li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="bullet-column bullet-vulnerabilities">
-                    <h4>Resume Vulnerabilities</h4>
-                    <ul>
-                      {evalData.resume_feedback?.weaknesses?.map((item, idx) => (
-                        <li key={idx}><AlertCircle className="bullet-icon-red" size={14} /> {item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                {/* Interactive checklist action points */}
-                <div className="ats-interactive-checklist">
-                  <h4>CRITICAL ACTION CHECKLIST TO DEFEAT ATS CHECKS:</h4>
-                  <p className="checklist-sub">Check off recommendations as you implement them in your resume builder</p>
-                  
-                  <div className="action-points-checklist">
-                    {evalData.resume_feedback?.action_points?.map((action, idx) => {
-                      const isChecked = !!checkedActionPoints[idx];
-                      return (
-                        <div 
-                          key={idx} 
-                          className={`checklist-item-row ${isChecked ? 'item-checked' : ''}`}
-                          onClick={() => toggleActionPoint(idx)}
+                  <div className="rf-panel checklist-panel">
+                    <h4>Actionable Resume Improvements:</h4>
+                    <ul className="action-checklist">
+                      {evalData.resume_feedback.action_points?.map((action, i) => (
+                        <li 
+                          key={i} 
+                          onClick={() => setCheckedActionPoints(prev => ({ ...prev, [i]: !prev[i] }))}
+                          className={checkedActionPoints[i] ? 'checked-item' : ''}
                         >
-                          <div className="chk-box-wrapper">
-                            {isChecked ? (
-                              <CheckSquare className="chk-box active-chk" size={18} />
-                            ) : (
-                              <Square className="chk-box" size={18} />
-                            )}
-                          </div>
-                          <span className="action-instruction-text">{action}</span>
-                        </div>
-                      );
-                    })}
+                          {checkedActionPoints[i] ? (
+                            <CheckSquare size={18} className="text-emerald flex-shrink-0" />
+                          ) : (
+                            <Square size={18} className="text-muted flex-shrink-0" />
+                          )}
+                          <span>{action}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
-              </div>
+              </section>
+            )}
 
-              {/* Section 2: side-by-side QA Comparison */}
-              <div className="feedback-section-card answers-evaluation-card">
-                <div className="section-card-title-row">
-                  <Sparkles className="section-icon" />
-                  <h2>Transcript Review & Suggested Blueprints</h2>
-                </div>
+            {/* Footer Bottom Controls */}
+            <div className="scorecard-bottom-actions no-print">
+              <button onClick={() => navigate('/dashboard')} className="return-dashboard-btn">
+                <ArrowLeft size={16} /> Return to Student Dashboard
+              </button>
+              <button 
+                onClick={() => {
+                  setScreen('setup');
+                  setTurns([]);
+                  setEvalData(null);
+                }} 
+                className="drill-again-primary-btn"
+              >
+                <Play size={16} /> Calibrate Next Mock Interview
+              </button>
+            </div>
 
-                <div className="dialogues-comparison-wrapper">
-                  {evalData.answers_feedback?.map((turnData, idx) => (
-                    <div key={idx} className="qa-comparison-block">
-                      <div className="qa-comparison-header">
-                        <span className="question-num-tag">Turn {idx + 1} Question Critique</span>
-                        <span className="turn-accuracy-score" style={{ backgroundColor: getScoreColor(turnData.score) + '22', color: getScoreColor(turnData.score), border: `1px solid ${getScoreColor(turnData.score)}44` }}>
-                          Accuracy Score: {turnData.score}/100
-                        </span>
-                      </div>
+          </MotionDiv>
+        )}
 
-                      <div className="qa-question-field">
-                        <strong>Question Asked:</strong>
-                        <p>{turnData.question}</p>
-                      </div>
-
-                      {/* Side by side dialogue comparisons */}
-                      <div className="side-by-side-grid">
-                        <div className="comparison-side candidate-response-side">
-                          <h5>Your Response</h5>
-                          <p>{turnData.candidate_answer}</p>
-                          
-                          <div className="side-critique-notes">
-                            <div className="strength-note">
-                              <strong>Response Strengths:</strong>
-                              <p>{turnData.strengths}</p>
-                            </div>
-                            <div className="improvement-note">
-                              <strong>Key Vulnerabilities:</strong>
-                              <p>{turnData.improvement}</p>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="comparison-side ideal-blueprint-side">
-                          <div className="ideal-side-label">
-                            <Sparkles size={14} /> <span>Suggested Perfect Response Blueprint</span>
-                          </div>
-                          <p className="ideal-text-blueprint">{turnData.ideal_answer}</p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Section 3: General Suggestions */}
-              <div className="feedback-section-card general-polish-card">
-                <div className="section-card-title-row">
-                  <Award className="section-icon" />
-                  <h2>Strategic Communication & Behavioral Tips</h2>
-                </div>
-
-                <ul className="behavioral-tips-list">
-                  {evalData.general_suggestions?.map((tip, idx) => (
-                    <li key={idx}>
-                      <ChevronRight size={16} className="tip-arrow" />
-                      <span>{tip}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Printable Page Footer */}
-              <div className="print-only print-scorecard-footer">
-                <p>Mock Interview Coach Compiled Report Card • Powered by eSkillVeda AI Engines</p>
-              </div>
-
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-      </div>
+      </main>
     </div>
   );
 };

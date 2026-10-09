@@ -8,6 +8,7 @@ import MentorProfileSlider from './components/Mentors/MentorProfileSlider';
 import AIToolsSlider from './components/AIToolsSlider';
 import FeaturedJobsSection from './components/FeaturedJobsSection';
 import CombinedSections from './components/CombinedSections';
+import AICourseVideoSlider from './components/AICourseVideoSlider';
 import { ottCoursesData } from './components/OTT/ottCoursesData';
 import toast from 'react-hot-toast';
 
@@ -71,6 +72,14 @@ const HomePage = () => {
   const webCourses = ottCoursesData.filter((c) => c.category === 'Web Development' || c.category === 'Programming');
   const designCourses = ottCoursesData.filter((c) => c.category === 'Design');
   const cloudCourses = ottCoursesData.filter((c) => c.category === 'Cloud & DevOps');
+  
+  // Combined single-course specialized domains for clean OTT slider
+  const specializedInnovations = [
+    ...lifeScienceCourses,
+    ...roboticsCourses,
+    ...quantumCourses,
+    ...designCourses,
+  ];
 
   return (
     <div className="relative w-full overflow-x-clip bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] transition-colors duration-200">
@@ -93,6 +102,12 @@ const HomePage = () => {
 
       {/* Main Content Sections */}
       <div className="relative z-10 py-4 space-y-2">
+        {/* Top Spotlight: Book 1:1 with Mentor */}
+        <MentorProfileSlider />
+
+        {/* AI Courses YouTube Video Slider */}
+        <AICourseVideoSlider />
+
         {/* 3. Top Masterclasses with Mentor Profiles in Thumbnail */}
         {(activeCategory === 'all' || activeCategory === 'trending') && (
           <OTTCourseRow
@@ -112,45 +127,12 @@ const HomePage = () => {
         {/* 5. Featured Jobs & Hiring Opportunities */}
         <FeaturedJobsSection />
 
-        {/* Life Science Spotlight */}
-        {(activeCategory === 'all' || activeCategory === 'life-science') && (
-          <OTTCourseRow
-            title="Life Science & Clinical Domains"
-            subtitle="Cosmetics Science Formulation & Clinical Trial Phases for Pharma MNCs"
-            courses={lifeScienceCourses}
-            enrolledCourseIds={enrolledCourseIds}
-            onSelectPreview={(course) => setSelectedPreviewCourse(course)}
-            onEnroll={handleEnrollCourse}
-          />
-        )}
-
+        {/* Multi-course Primary Rows */}
         {(activeCategory === 'all' || activeCategory === 'ai') && (
           <OTTCourseRow
             title="AI, LLMs & Machine Learning Originals"
             subtitle="Next-Gen Intelligent Systems"
             courses={aiCourses}
-            enrolledCourseIds={enrolledCourseIds}
-            onSelectPreview={(course) => setSelectedPreviewCourse(course)}
-            onEnroll={handleEnrollCourse}
-          />
-        )}
-
-        {(activeCategory === 'all' || activeCategory === 'robotics') && (
-          <OTTCourseRow
-            title="Autonomous Robotics & Embedded AI"
-            subtitle="ROS 2, SLAM & Sensor-Driven Robotics Systems"
-            courses={roboticsCourses}
-            enrolledCourseIds={enrolledCourseIds}
-            onSelectPreview={(course) => setSelectedPreviewCourse(course)}
-            onEnroll={handleEnrollCourse}
-          />
-        )}
-
-        {(activeCategory === 'all' || activeCategory === 'quantum') && (
-          <OTTCourseRow
-            title="Quantum Computing & Next-Gen Algorithms"
-            subtitle="Qiskit, Superposition & Quantum Cryptography"
-            courses={quantumCourses}
             enrolledCourseIds={enrolledCourseIds}
             onSelectPreview={(course) => setSelectedPreviewCourse(course)}
             onEnroll={handleEnrollCourse}
@@ -168,17 +150,6 @@ const HomePage = () => {
           />
         )}
 
-        {(activeCategory === 'all' || activeCategory === 'design') && (
-          <OTTCourseRow
-            title="UI/UX & Product Design Masterclasses"
-            subtitle="Figma, Design Systems & User Research"
-            courses={designCourses}
-            enrolledCourseIds={enrolledCourseIds}
-            onSelectPreview={(course) => setSelectedPreviewCourse(course)}
-            onEnroll={handleEnrollCourse}
-          />
-        )}
-
         {(activeCategory === 'all' || activeCategory === 'cloud') && (
           <OTTCourseRow
             title="Cloud Architecture, DevOps & Distributed Systems"
@@ -190,10 +161,64 @@ const HomePage = () => {
           />
         )}
 
-        {/* 6. Interactive Mentor Profile Slider */}
-        <MentorProfileSlider />
+        {/* Combined Emerging Technologies & Specialized Sciences Slider (Eliminates single-course rows) */}
+        {activeCategory === 'all' && (
+          <OTTCourseRow
+            title="Specialized Innovations & Emerging Tech Tracks"
+            subtitle="Cosmetics Formulation, Autonomous Robotics, Quantum Algorithms & UX Architecture"
+            courses={specializedInnovations}
+            enrolledCourseIds={enrolledCourseIds}
+            onSelectPreview={(course) => setSelectedPreviewCourse(course)}
+            onEnroll={handleEnrollCourse}
+          />
+        )}
 
-        {/* 7. Ecosystem & Community Showcase */}
+        {/* Filtered Single Category Views (When specifically clicked in filter bar) */}
+        {activeCategory === 'life-science' && (
+          <OTTCourseRow
+            title="Life Science & Clinical Domains"
+            subtitle="Cosmetics Science Formulation & Clinical Trial Phases for Pharma MNCs"
+            courses={lifeScienceCourses}
+            enrolledCourseIds={enrolledCourseIds}
+            onSelectPreview={(course) => setSelectedPreviewCourse(course)}
+            onEnroll={handleEnrollCourse}
+          />
+        )}
+
+        {activeCategory === 'robotics' && (
+          <OTTCourseRow
+            title="Autonomous Robotics & Embedded AI"
+            subtitle="ROS 2, SLAM & Sensor-Driven Robotics Systems"
+            courses={roboticsCourses}
+            enrolledCourseIds={enrolledCourseIds}
+            onSelectPreview={(course) => setSelectedPreviewCourse(course)}
+            onEnroll={handleEnrollCourse}
+          />
+        )}
+
+        {activeCategory === 'quantum' && (
+          <OTTCourseRow
+            title="Quantum Computing & Next-Gen Algorithms"
+            subtitle="Qiskit, Superposition & Quantum Cryptography"
+            courses={quantumCourses}
+            enrolledCourseIds={enrolledCourseIds}
+            onSelectPreview={(course) => setSelectedPreviewCourse(course)}
+            onEnroll={handleEnrollCourse}
+          />
+        )}
+
+        {activeCategory === 'design' && (
+          <OTTCourseRow
+            title="UI/UX & Product Design Masterclasses"
+            subtitle="Figma, Design Systems & User Research"
+            courses={designCourses}
+            enrolledCourseIds={enrolledCourseIds}
+            onSelectPreview={(course) => setSelectedPreviewCourse(course)}
+            onEnroll={handleEnrollCourse}
+          />
+        )}
+
+        {/* Ecosystem & Community Showcase */}
         <CombinedSections />
       </div>
 
