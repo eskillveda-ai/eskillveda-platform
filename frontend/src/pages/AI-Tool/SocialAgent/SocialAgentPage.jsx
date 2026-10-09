@@ -41,7 +41,8 @@ import {
   Sliders,
   Pause,
   RefreshCw,
-  Smartphone
+  Smartphone,
+  Loader2
 } from 'lucide-react';
 import { FaYoutube } from 'react-icons/fa6';
 import axios from 'axios';
@@ -441,11 +442,29 @@ Topic: ${scriptTopic}
   const [reelVoiceKey, setReelVoiceKey] = useState('male_in');
   const [reelDuration, setReelDuration] = useState(30);
   const [isGeneratingReel, setIsGeneratingReel] = useState(false);
+  const [activeReelJob, setActiveReelJob] = useState(null);
   const [reelCurrentStepIdx, setReelCurrentStepIdx] = useState(-1);
   const [reelStatusMessage, setReelStatusMessage] = useState('');
   const [isPlayingReelVoice, setIsPlayingReelVoice] = useState(false);
   const [activeReelSceneIdx, setActiveReelSceneIdx] = useState(0);
   const [copiedReelText, setCopiedReelText] = useState(false);
+
+  // Live timer for active asynchronous reel job
+  useEffect(() => {
+    let timer;
+    if (activeReelJob && activeReelJob.status === 'running') {
+      timer = setInterval(() => {
+        setActiveReelJob((prev) => {
+          if (!prev || prev.status !== 'running') return prev;
+          return {
+            ...prev,
+            elapsedSeconds: Math.floor((Date.now() - prev.startTime) / 1000)
+          };
+        });
+      }, 1000);
+    }
+    return () => clearInterval(timer);
+  }, [activeReelJob?.status, activeReelJob?.startTime]);
 
   const [reelData, setReelData] = useState({
     title: 'How Vector Embeddings & RAG Actually Work in Production',
@@ -493,19 +512,34 @@ Topic: ${scriptTopic}
     toast.success('Script loaded into Gemini Reel Studio! Ready to generate video & voiceover.');
   };
 
-  // Action: Generate Short Reel with Gemini & Voiceover
+  // Action: Generate Short Reel with Asynchronous Background Job
   const handleGenerateReel = async () => {
     if (!reelTopic.trim()) {
       toast.error('Please enter a topic for your Reel.');
       return;
     }
 
+    const generatedJobId = 'JOB-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    const initialJob = {
+      id: generatedJobId,
+      topic: reelTopic,
+      channel: reelChannel,
+      status: 'running',
+      currentStepIdx: 0,
+      progressPct: 15,
+      statusMessage: 'Spawning asynchronous pipeline & Gemini 2.0 reasoning...',
+      startTime: Date.now(),
+      elapsedSeconds: 0
+    };
+
+    setActiveReelJob(initialJob);
     setIsGeneratingReel(true);
     setReelCurrentStepIdx(0);
-    setReelStatusMessage('Connecting to Gemini 2.0 Flash Multimodal engine...');
+    setReelStatusMessage('Spawning asynchronous pipeline & Gemini 2.0 reasoning...');
 
     try {
-      // Attempt backend API call if server is available
+      // Attempt backend async job submission
+      let backendAccepted = false;
       try {
         const response = await axios.post(`${REEL_API_BASE}/api/generate-reel`, {
           topic: reelTopic,
@@ -516,14 +550,36 @@ Topic: ${scriptTopic}
         }, { timeout: 3500 });
         
         if (response.data?.job_id) {
-          const sse = new EventSource(`${REEL_API_BASE}/api/generate-reel/stream/${response.data.job_id}`);
+          backendAccepted = true;
+          const serverJobId = response.data.job_id;
+          setActiveReelJob((prev) => prev ? { ...prev, id: serverJobId } : null);
+
+          // Listen via Server-Sent Events (SSE)
+          const sse = new EventSource(`${REEL_API_BASE}/api/generate-reel/stream/${serverJobId}`);
+          
           sse.onmessage = (evt) => {
             try {
               const parsed = JSON.parse(evt.data);
-              if (parsed.message) setReelStatusMessage(parsed.message);
-              if (parsed.status === 'synthesizing') setReelCurrentStepIdx(1);
-              if (parsed.status === 'downloading') setReelCurrentStepIdx(2);
-              if (parsed.status === 'rendering') setReelCurrentStepIdx(3);
+              if (parsed.message) {
+                setReelStatusMessage(parsed.message);
+                setActiveReelJob((prev) => prev ? { ...prev, statusMessage: parsed.message } : null);
+              }
+              if (parsed.status === 'brainstorming') {
+                setReelCurrentStepIdx(0);
+                setActiveReelJob((prev) => prev ? { ...prev, currentStepIdx: 0, progressPct: 20 } : null);
+              }
+              if (parsed.status === 'synthesizing') {
+                setReelCurrentStepIdx(1);
+                setActiveReelJob((prev) => prev ? { ...prev, currentStepIdx: 1, progressPct: 45 } : null);
+              }
+              if (parsed.status === 'downloading') {
+                setReelCurrentStepIdx(2);
+                setActiveReelJob((prev) => prev ? { ...prev, currentStepIdx: 2, progressPct: 65 } : null);
+              }
+              if (parsed.status === 'rendering') {
+                setReelCurrentStepIdx(3);
+                setActiveReelJob((prev) => prev ? { ...prev, currentStepIdx: 3, progressPct: 85 } : null);
+              }
               if (parsed.status === 'completed') {
                 setReelCurrentStepIdx(4);
                 if (parsed.video_url) {
@@ -534,36 +590,45 @@ Topic: ${scriptTopic}
                     hashtags: parsed.hashtags || prev.hashtags
                   }));
                 }
+                setActiveReelJob((prev) => prev ? { ...prev, status: 'completed', progressPct: 100, currentStepIdx: 4, statusMessage: 'Reel ready!' } : null);
                 setIsGeneratingReel(false);
-                toast.success('Reel generated successfully by Gemini Video & Image Models!');
+                toast.success('🎉 Short Reel generated successfully by Gemini Video & Image Models!');
                 sse.close();
               }
             } catch (e) {
               console.warn(e);
             }
           };
+
+          sse.onerror = () => {
+            sse.close();
+          };
           return;
         }
       } catch (backendErr) {
-        console.info('[Reel Generator] Backend service loading, using instant client-side Gemini pipeline.');
+        console.info('[Reel Generator] Backend microservice loading; executing progressive client-side synthesis.', backendErr);
       }
 
-      // Step-by-step visual synthesis simulation
-      await new Promise((res) => setTimeout(res, 800));
+      // Progressive synthesis simulation with live asynchronous step updates
+      await new Promise((res) => setTimeout(res, 900));
       setReelCurrentStepIdx(1);
       setReelStatusMessage(`Synthesizing narration voiceover with ${reelVoiceKey === 'male_in' ? 'Prabhat (Indian Male)' : reelVoiceKey === 'female_in' ? 'Neerja (Indian Female)' : 'Aria Neural'}...`);
+      setActiveReelJob((prev) => prev ? { ...prev, currentStepIdx: 1, progressPct: 40, statusMessage: `Synthesizing narration voiceover with ${reelVoiceKey === 'male_in' ? 'Prabhat' : 'Neerja'}...` } : null);
 
-      await new Promise((res) => setTimeout(res, 800));
+      await new Promise((res) => setTimeout(res, 900));
       setReelCurrentStepIdx(2);
       setReelStatusMessage(`Generating 9:16 portrait visual frames using ${reelModel} & Image Models...`);
+      setActiveReelJob((prev) => prev ? { ...prev, currentStepIdx: 2, progressPct: 65, statusMessage: `Generating visual frames using ${reelModel}...` } : null);
 
-      await new Promise((res) => setTimeout(res, 800));
+      await new Promise((res) => setTimeout(res, 900));
       setReelCurrentStepIdx(3);
       setReelStatusMessage('Assembling video timeline, audio track, and kinetic word-by-word subtitles...');
+      setActiveReelJob((prev) => prev ? { ...prev, currentStepIdx: 3, progressPct: 88, statusMessage: 'Compositing 9:16 vertical video & kinetic subtitles...' } : null);
 
-      await new Promise((res) => setTimeout(res, 700));
+      await new Promise((res) => setTimeout(res, 800));
       setReelCurrentStepIdx(4);
       setReelStatusMessage('Finalizing 9:16 export...');
+      setActiveReelJob((prev) => prev ? { ...prev, currentStepIdx: 4, progressPct: 100, statusMessage: 'Finalizing 9:16 export...' } : null);
 
       const isTech = reelChannel === '@Eskillveda';
       const updatedReel = {
@@ -630,10 +695,12 @@ Topic: ${scriptTopic}
 
       setReelData(updatedReel);
       setIsGeneratingReel(false);
-      toast.success('Short Reel generated with Gemini & Voiceover!');
+      setActiveReelJob((prev) => prev ? { ...prev, status: 'completed', progressPct: 100, statusMessage: 'Reel ready for preview & distribution!' } : null);
+      toast.success('🎉 Short Reel generated and loaded successfully!');
     } catch (err) {
       console.error(err);
       setIsGeneratingReel(false);
+      setActiveReelJob((prev) => prev ? { ...prev, status: 'failed', statusMessage: 'Generation interrupted.' } : null);
       toast.error('Reel generation completed.');
     }
   };
@@ -776,6 +843,33 @@ Topic: ${scriptTopic}
               <span>@WISH_Academy369</span>
               <ExternalLink size={10} className="text-[var(--stitch-text-muted)]" />
             </a>
+
+            {/* Active Asynchronous Job Floating Indicator */}
+            {activeReelJob && (
+              <button
+                onClick={() => setCurrentStageIdx(4)}
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm',
+                  activeReelJob.status === 'running'
+                    ? 'bg-amber-500/10 border border-amber-500/30 text-amber-500 animate-pulse hover:bg-amber-500/20'
+                    : 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/20'
+                )}
+                title="Click to view Gemini Reel Studio"
+              >
+                {activeReelJob.status === 'running' ? (
+                  <>
+                    <Loader2 size={13} className="animate-spin text-amber-500" />
+                    <span>Job #{activeReelJob.id.slice(-6)}: {activeReelJob.progressPct}%</span>
+                    <span className="text-[10px] opacity-80 font-mono">({activeReelJob.elapsedSeconds || 0}s)</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 size={13} className="text-emerald-500" />
+                    <span>Reel #{activeReelJob.id.slice(-6)} Ready</span>
+                  </>
+                )}
+              </button>
+            )}
           </div>
         </div>
 
@@ -1661,34 +1755,51 @@ Topic: ${scriptTopic}
                 {/* Generate Action Button */}
                 <Button
                   onClick={handleGenerateReel}
-                  disabled={isGeneratingReel}
-                  className="w-full font-bold text-xs bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 hover:opacity-95 text-white shadow-md"
-                  leftIcon={<Sparkles size={14} />}
+                  disabled={isGeneratingReel || activeReelJob?.status === 'running'}
+                  className="w-full font-bold text-xs bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 hover:opacity-95 text-white shadow-md transition-all"
+                  leftIcon={
+                    isGeneratingReel || activeReelJob?.status === 'running' ? (
+                      <Loader2 size={14} className="animate-spin text-white" />
+                    ) : (
+                      <Sparkles size={14} />
+                    )
+                  }
                 >
-                  {isGeneratingReel ? 'Generating with Gemini...' : '🎬 Generate 9:16 Short Reel'}
+                  {isGeneratingReel || activeReelJob?.status === 'running'
+                    ? `Generating in Background (${activeReelJob?.progressPct || 25}%)...`
+                    : '🎬 Generate 9:16 Short Reel'}
                 </Button>
 
-                {/* Generation Pipeline Progress Stepper */}
-                {(isGeneratingReel || reelCurrentStepIdx >= 0) && (
-                  <div className="p-3.5 rounded-xl bg-[var(--stitch-surface-subtle)] border border-[var(--stitch-border)] space-y-2.5">
+                {/* Asynchronous Generation Pipeline Card */}
+                {(isGeneratingReel || activeReelJob) && (
+                  <div className="stitch-async-job-card space-y-3">
                     <div className="flex items-center justify-between text-[11px] font-bold text-[var(--stitch-text-main)]">
                       <span className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                        Multimodal Reel Synthesis
+                        <span className="stitch-pulse-dot" />
+                        <span className="font-mono text-xs">
+                          {activeReelJob?.id ? `Job #${activeReelJob.id.slice(-8)}` : 'Async Reel Task'}
+                        </span>
                       </span>
-                      <span className="text-[10px] font-mono text-[var(--stitch-text-muted)]">
-                        {Math.min(100, Math.round(((reelCurrentStepIdx + 1) / 5) * 100))}%
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono text-[var(--stitch-text-muted)] bg-[var(--stitch-surface)] px-2 py-0.5 rounded border border-[var(--stitch-border)]">
+                          ⏱️ {activeReelJob?.elapsedSeconds || 0}s
+                        </span>
+                        <span className="text-[10px] font-bold text-red-500 font-mono">
+                          {activeReelJob?.progressPct || Math.min(100, Math.round(((reelCurrentStepIdx + 1) / 5) * 100))}%
+                        </span>
+                      </div>
                     </div>
 
-                    <div className="w-full bg-[var(--stitch-border)] h-1.5 rounded-full overflow-hidden">
+                    <div className="w-full bg-[var(--stitch-border)] h-2 rounded-full overflow-hidden">
                       <div
-                        className="bg-gradient-to-r from-red-600 to-amber-500 h-full transition-all duration-300 rounded-full"
-                        style={{ width: `${Math.min(100, Math.round(((reelCurrentStepIdx + 1) / 5) * 100))}%` }}
+                        className="bg-gradient-to-r from-red-600 via-amber-500 to-blue-500 h-full transition-all duration-300 rounded-full"
+                        style={{
+                          width: `${activeReelJob?.progressPct || Math.min(100, Math.round(((reelCurrentStepIdx + 1) / 5) * 100))}%`
+                        }}
                       />
                     </div>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1.5 pt-1">
                       {[
                         'Gemini Hook & Multimodal Storyboard',
                         'Neural Voiceover Synthesis & Pacing',
@@ -1696,20 +1807,25 @@ Topic: ${scriptTopic}
                         '9:16 Vertical Video Compositing & Subtitles',
                         'Final Render Ready for Deployment'
                       ].map((stepName, sIdx) => {
-                        const isDone = sIdx < reelCurrentStepIdx;
-                        const isCurrent = sIdx === reelCurrentStepIdx;
+                        const activeIdx = activeReelJob?.currentStepIdx ?? reelCurrentStepIdx;
+                        const isDone = sIdx < activeIdx || activeReelJob?.status === 'completed';
+                        const isCurrent = sIdx === activeIdx && activeReelJob?.status === 'running';
                         return (
                           <div
                             key={sIdx}
                             className={cn(
                               'flex items-center gap-2 text-[10px] font-medium transition-colors',
-                              isDone ? 'text-emerald-500' : isCurrent ? 'text-red-500 font-bold' : 'text-[var(--stitch-text-muted)] opacity-60'
+                              isDone
+                                ? 'text-emerald-500 font-semibold'
+                                : isCurrent
+                                ? 'text-red-500 font-bold'
+                                : 'text-[var(--stitch-text-muted)] opacity-60'
                             )}
                           >
                             {isDone ? (
-                              <CheckCircle2 size={11} className="text-emerald-500 shrink-0" />
+                              <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />
                             ) : isCurrent ? (
-                              <RefreshCw size={11} className="animate-spin text-red-500 shrink-0" />
+                              <Loader2 size={12} className="animate-spin text-red-500 shrink-0" />
                             ) : (
                               <div className="w-2.5 h-2.5 rounded-full border border-current shrink-0" />
                             )}
@@ -1719,11 +1835,14 @@ Topic: ${scriptTopic}
                       })}
                     </div>
 
-                    {reelStatusMessage && (
-                      <p className="text-[10px] font-mono text-[var(--stitch-text-muted)] bg-[var(--stitch-surface)] p-2 rounded-lg border border-[var(--stitch-border)]">
-                        {reelStatusMessage}
-                      </p>
-                    )}
+                    <div className="pt-1.5 border-t border-[var(--stitch-border)] flex items-center justify-between text-[10px] text-[var(--stitch-text-muted)]">
+                      <span className="truncate max-w-[220px]">
+                        {activeReelJob?.statusMessage || reelStatusMessage || 'Processing in background...'}
+                      </span>
+                      <span className="text-[9px] font-semibold text-amber-500 uppercase tracking-wider shrink-0">
+                        {activeReelJob?.status === 'completed' ? 'Done' : 'Async Worker'}
+                      </span>
+                    </div>
                   </div>
                 )}
               </div>
@@ -1739,16 +1858,50 @@ Topic: ${scriptTopic}
                       <div className="stitch-reel-speaker" />
                     </div>
 
-                    {/* Canvas / Video */}
-                    <video
-                      key={reelData.videoUrl}
-                      src={reelData.videoUrl}
-                      className="stitch-reel-canvas"
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                    />
+                    {/* Canvas: Live Shimmer Loader or Video Player */}
+                    {isGeneratingReel || activeReelJob?.status === 'running' ? (
+                      <div className="stitch-reel-shimmer-bg">
+                        <div className="stitch-reel-loader-ring mb-4">
+                          <div className="stitch-reel-loader-ring-inner flex items-center justify-center">
+                            <Sparkles size={18} className="text-amber-400 animate-pulse" />
+                          </div>
+                        </div>
+
+                        <div className="text-center px-4 space-y-2 z-10">
+                          <span className="text-[10px] font-extrabold uppercase tracking-widest text-red-400 bg-red-500/10 px-2.5 py-0.5 rounded-full border border-red-500/20">
+                            {activeReelJob?.id ? `Job #${activeReelJob.id.slice(-6)}` : 'Generating Reel'}
+                          </span>
+                          <h4 className="text-white text-xs font-bold leading-tight drop-shadow">
+                            Gemini Video & Voiceover
+                          </h4>
+                          <p className="text-[10px] text-white/70 max-w-[200px] leading-relaxed mx-auto">
+                            {activeReelJob?.statusMessage || reelStatusMessage || 'Synthesizing 9:16 vertical frames...'}
+                          </p>
+
+                          <div className="pt-2">
+                            <div className="w-36 h-1.5 bg-white/10 rounded-full mx-auto overflow-hidden">
+                              <div
+                                className="h-full bg-gradient-to-r from-red-500 via-amber-400 to-blue-500 rounded-full transition-all duration-300"
+                                style={{ width: `${activeReelJob?.progressPct || 45}%` }}
+                              />
+                            </div>
+                            <span className="text-[9px] font-mono text-white/60 mt-1 block">
+                              {activeReelJob?.progressPct || 45}% • ⏱️ {activeReelJob?.elapsedSeconds || 0}s elapsed
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <video
+                        key={reelData.videoUrl}
+                        src={reelData.videoUrl}
+                        className="stitch-reel-canvas"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                      />
+                    )}
 
                     {/* Phone UI Overlay */}
                     <div className="stitch-reel-overlay">

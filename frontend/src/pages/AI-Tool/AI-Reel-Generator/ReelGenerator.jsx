@@ -11,7 +11,7 @@ import { Select } from '../../../components/ui';
 import './ReelGenerator.css';
 
 // API base URL matching our backend server config
-const BACKEND_URL = import.meta.env.VITE_REEL_API_BASE || 'http://127.0.0.1:8002';
+const BACKEND_URL = import.meta.env.VITE_REEL_API_BASE || 'http://127.0.0.1:8005';
 
 const STEPS = [
   { key: 'brainstorming', label: 'Brainstorming Script (Gemini AI)' },

@@ -161,5 +161,22 @@ async def route_reel_service(request: Request, path: str = ""):
     except Exception as e:
         return Response(content=f'{{"error": "Reel generator service unreachable: {str(e)}"}}', status_code=503, media_type="application/json")
 
+@app.api_route("/api/download/{path:path}", methods=["GET", "OPTIONS"])
+async def route_reel_download(request: Request, path: str = ""):
+    target_url = f"{REEL_SERVICE_URL}/api/download/{path}"
+    headers = dict(request.headers)
+    headers.pop("host", None)
+    try:
+        req = client.build_request(
+            method=request.method,
+            url=target_url,
+            headers=headers,
+            params=request.query_params
+        )
+        resp = await client.send(req)
+        return Response(content=resp.content, status_code=resp.status_code, headers=dict(resp.headers))
+    except Exception as e:
+        return Response(content=f'{{"error": "Reel download unreachable: {str(e)}"}}', status_code=503, media_type="application/json")
+
 if __name__ == "__main__":
     uvicorn.run("gateway:app", host="0.0.0.0", port=8000, reload=True)
