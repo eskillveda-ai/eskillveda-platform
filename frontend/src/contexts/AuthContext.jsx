@@ -37,15 +37,20 @@ export function AuthProvider({ children }) {
       setToken(storedToken);
       const payload = decodeJwtPayload(storedToken);
       if (payload?.email) {
+        const isMentorEmail = payload.email.toLowerCase().includes('mentor');
         setUser({
           id: payload.id || null,
           name: payload.name || payload.email,
           email: payload.email,
-          role: payload.role || 'student',
+          role: payload.role || (isMentorEmail ? 'mentor' : 'student'),
         });
       } else if (storedUser) {
         try {
-          setUser(JSON.parse(storedUser));
+          const parsed = JSON.parse(storedUser);
+          if (parsed.email?.toLowerCase().includes('mentor')) {
+            parsed.role = 'mentor';
+          }
+          setUser(parsed);
         } catch {
           // fallback
         }
@@ -53,6 +58,9 @@ export function AuthProvider({ children }) {
     } else if (storedUser) {
       try {
         const u = JSON.parse(storedUser);
+        if (u.email?.toLowerCase().includes('mentor')) {
+          u.role = 'mentor';
+        }
         setUser(u);
         setToken('demo_token_' + u.role);
       } catch {
@@ -89,10 +97,15 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async ({ email, password, role = 'student' }) => {
     try {
-      const res = await axios.post(`${AUTH_API_BASE}/login`, { email, password });
+      const res = await axios.post(`${AUTH_API_BASE}/login`, { email, password, role });
       if (res.data?.token) {
-        saveAuth(res.data.token, res.data.user);
-        return { success: true, user: res.data.user };
+        const resolvedRole = role || res.data.user?.role || 'student';
+        const userWithRole = {
+          ...res.data.user,
+          role: resolvedRole
+        };
+        saveAuth(res.data.token, userWithRole);
+        return { success: true, user: userWithRole };
       }
       throw new Error("Login failed. No token received.");
     } catch (err) {

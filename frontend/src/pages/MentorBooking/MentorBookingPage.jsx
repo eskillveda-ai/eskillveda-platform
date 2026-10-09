@@ -382,150 +382,145 @@ const MentorBookingPage = () => {
           VIEW 1: VERIFIED MENTORS DIRECTORY & PROFILE SHOWCASE
          ══════════════════════════════════════════════════════════════ */}
       {currentView === 'mentor-list' && !bookingConfirmed && (
-        <div>
-          {/* Hero Banner */}
-          <div className="mentor-dir-hero">
-            <div className="mentor-hero-badge">
-              <Sparkles size={14} />
-              <span>Verified Industry Council</span>
+        <div className="mentors-directory-wrapper">
+          {/* ── Compact Space-Efficient Header & Toolbar ──────────── */}
+          <div className="mentor-compact-header">
+            <div className="mentor-header-info">
+              <div className="mentor-header-title-row">
+                <h1 className="mentor-header-title">1:1 Technical & Career Mentors</h1>
+                <span className="mentor-count-badge">
+                  <ShieldCheck size={13} />
+                  <span>{filteredMentors.length} Verified Mentors</span>
+                </span>
+              </div>
+              <p className="mentor-header-sub">
+                Book direct 1:1 architecture reviews, system design, mock interviews, and career guidance via Google Meet.
+              </p>
             </div>
-            <h1 className="mentor-hero-title">
-              Connect with Top Academic & Tech Mentors
-            </h1>
-            <p className="mentor-hero-desc">
-              Browse verified leaders across Generative AI, Cloud Systems, Distributed Architecture, Big Data, and Computational Biology. Select a mentor to configure your custom session goals, pick an available slot, and launch direct Google Meet mentorship.
-            </p>
 
-            {/* Domain Filter Pills */}
-            <div className="mentor-filters-bar">
-              <button
-                onClick={() => setSelectedDomainFilter('all')}
-                className={`domain-filter-pill ${selectedDomainFilter === 'all' ? 'active' : ''}`}
-              >
-                All Mentors ({mentorData.length})
-              </button>
-              <button
-                onClick={() => setSelectedDomainFilter('ai')}
-                className={`domain-filter-pill ${selectedDomainFilter === 'ai' ? 'active' : ''}`}
-              >
-                AI & Deep Learning
-              </button>
-              <button
-                onClick={() => setSelectedDomainFilter('cloud')}
-                className={`domain-filter-pill ${selectedDomainFilter === 'cloud' ? 'active' : ''}`}
-              >
-                Cloud & DevOps
-              </button>
-              <button
-                onClick={() => setSelectedDomainFilter('data')}
-                className={`domain-filter-pill ${selectedDomainFilter === 'data' ? 'active' : ''}`}
-              >
-                Big Data & Analytics
-              </button>
-              <button
-                onClick={() => setSelectedDomainFilter('fullstack')}
-                className={`domain-filter-pill ${selectedDomainFilter === 'fullstack' ? 'active' : ''}`}
-              >
-                Full-Stack Architecture
-              </button>
-              <button
-                onClick={() => setSelectedDomainFilter('bio')}
-                className={`domain-filter-pill ${selectedDomainFilter === 'bio' ? 'active' : ''}`}
-              >
-                Life Sciences & Biotech
-              </button>
+            {/* Inline Search & Filter Toolbar */}
+            <div className="mentor-header-toolbar">
+              <div className="mentor-search-input-wrap">
+                <Search size={14} />
+                <input
+                  type="text"
+                  placeholder="Search mentors or skills..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                {searchQuery && (
+                  <button onClick={() => setSearchQuery('')} className="search-clear-btn">×</button>
+                )}
+              </div>
+
+              {/* Compact Domain Filter Pills */}
+              <div className="mentor-domain-filter-scroll">
+                {[
+                  { id: 'all', label: 'All' },
+                  { id: 'ai', label: 'AI & ML' },
+                  { id: 'cloud', label: 'Cloud' },
+                  { id: 'data', label: 'Data' },
+                  { id: 'fullstack', label: 'Fullstack' },
+                  { id: 'bio', label: 'Life Sciences' }
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() => setSelectedDomainFilter(f.id)}
+                    className={`domain-filter-pill-compact ${selectedDomainFilter === f.id ? 'active' : ''}`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Mentors Showcase Grid */}
-          <div className="mentors-showcase-grid">
+          {/* ── Space-Efficient Mentors Grid ──────────────────────── */}
+          <div className="mentors-showcase-grid-compact">
             {filteredMentors.map((mentor) => (
-              <div key={mentor.id} className="mentor-profile-card">
-                <div>
-                  <div className="mentor-card-top">
-                    <div className="mentor-photo-frame">
-                      <img 
-                        src={mentor.image} 
-                        alt={mentor.name} 
-                        onError={(e) => {
-                          e.target.src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80";
-                        }}
-                      />
-                      <span className="mentor-online-tag" title="Available for 1:1 Booking" />
-                    </div>
+              <div key={mentor.id} className="mentor-compact-card">
+                {/* Card Top: Mentor Avatar, Name, Verified Badge & LinkedIn */}
+                <div className="mentor-card-head">
+                  <div className="mentor-card-avatar-wrap">
+                    <img 
+                      src={mentor.image} 
+                      alt={mentor.name} 
+                      className="mentor-card-avatar-img"
+                      onError={(e) => {
+                        e.target.src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80";
+                      }}
+                    />
+                    <span className="mentor-online-dot-sm" title="Available for 1:1 Booking" />
+                  </div>
 
-                    <div className="mentor-card-info">
-                      <h3>
-                        <span>{mentor.name}</span>
-                        <ShieldCheck size={16} color="#0c53a0" />
-                      </h3>
-                      <p className="mentor-card-role">{mentor.role}</p>
-                      <div className="mentor-card-company">{mentor.company}</div>
-                      
-                      {/* Direct LinkedIn Profile Link */}
+                  <div className="mentor-card-head-info">
+                    <div className="mentor-name-row">
+                      <h3 className="mentor-card-name">{mentor.name}</h3>
+                      <ShieldCheck size={14} className="text-[#0c53a0] shrink-0" />
                       {mentor.socials?.linkedin && (
                         <a 
                           href={mentor.socials.linkedin} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="btn-card-linkedin"
-                          title={`Open ${mentor.name}'s verified LinkedIn profile`}
+                          className="mentor-linkedin-icon-btn"
+                          title={`View ${mentor.name}'s verified LinkedIn profile`}
                         >
-                          <Linkedin size={13} />
-                          <span>View Verified LinkedIn Profile</span>
-                          <ExternalLink size={10} />
+                          <Linkedin size={12} />
                         </a>
                       )}
                     </div>
-                  </div>
-
-                  {/* Rating & Stats Bar */}
-                  <div className="mentor-card-stats">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: '#b45309', fontWeight: 800 }}>
-                      <Star size={14} fill="#fcd00f" color="#fcd00f" />
-                      <span>{mentor.rating}</span>
-                    </div>
-                    <div style={{ color: 'var(--color-text-muted)' }}>
-                      <strong>{mentor.students}</strong> mentees
-                    </div>
-                    <div style={{ color: 'var(--color-text-muted)' }}>
-                      <strong>{mentor.experience}</strong> exp
-                    </div>
-                  </div>
-
-                  {/* Bio */}
-                  <p className="mentor-card-bio">{mentor.bio}</p>
-
-                  {/* Technical Skills */}
-                  <div className="mentor-skills-tags">
-                    {mentor.skills.map((skill, idx) => (
-                      <span key={idx} className="skill-tag-pill">{skill}</span>
-                    ))}
+                    <p className="mentor-card-role-title">{mentor.role}</p>
+                    <span className="mentor-card-company-name">{mentor.company}</span>
                   </div>
                 </div>
 
-                {/* Bottom Fee & Actions */}
-                <div className="mentor-card-bottom">
-                  <div className="mentor-fee-block">
-                    <span className="mentor-fee-label">Consultation Fee</span>
-                    <span className="mentor-fee-amount">₹{mentor.sessionFee} <small style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', fontWeight: 600 }}>/ 45m</small></span>
+                {/* Card Stats Strip */}
+                <div className="mentor-card-stats-strip">
+                  <div className="stat-pill-rating">
+                    <Star size={12} fill="#fcd00f" color="#fcd00f" />
+                    <span>{mentor.rating}</span>
+                  </div>
+                  <span className="stat-sep">•</span>
+                  <span className="stat-text"><strong>{mentor.students}</strong> mentees</span>
+                  <span className="stat-sep">•</span>
+                  <span className="stat-text"><strong>{mentor.experience}</strong> exp</span>
+                </div>
+
+                {/* Concise Bio */}
+                <p className="mentor-card-concise-bio">{mentor.bio}</p>
+
+                {/* Top Skills Badges (Single Row) */}
+                <div className="mentor-skills-row-compact">
+                  {mentor.skills.slice(0, 4).map((skill, idx) => (
+                    <span key={idx} className="skill-pill-compact">{skill}</span>
+                  ))}
+                  {mentor.skills.length > 4 && (
+                    <span className="skill-pill-more">+{mentor.skills.length - 4}</span>
+                  )}
+                </div>
+
+                {/* Card Bottom: Fee & Action Buttons */}
+                <div className="mentor-card-bottom-compact">
+                  <div className="mentor-fee-compact">
+                    <span className="fee-amount">₹{mentor.sessionFee}</span>
+                    <span className="fee-sub">/ 45m</span>
                   </div>
 
-                  <div className="mentor-actions-row">
+                  <div className="mentor-actions-compact">
                     <button
                       type="button"
                       onClick={() => setProfilePreviewMentor(mentor)}
-                      className="btn-card-profile"
+                      className="btn-profile-compact"
                     >
-                      View Profile
+                      Profile
                     </button>
                     <button
                       type="button"
                       onClick={() => handleSelectMentorForBooking(mentor)}
-                      className="btn-card-book"
+                      className="btn-book-compact"
                     >
                       <span>Book 1:1</span>
-                      <ChevronRight size={15} />
+                      <ChevronRight size={14} />
                     </button>
                   </div>
                 </div>
@@ -541,10 +536,10 @@ const MentorBookingPage = () => {
       {currentView === 'questionnaire' && !bookingConfirmed && (
         <div style={{ maxWidth: '1040px', margin: '0 auto' }}>
           
-          {/* Top Banner: Selected Mentor & Switch Link */}
-          <div className="selected-mentor-banner">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1.15rem' }}>
-              <div className="mentor-photo-frame" style={{ width: '58px', height: '58px' }}>
+          {/* Top Banner: Selected Mentor & Switch Link (Compact Strip) */}
+          <div className="selected-mentor-banner-compact">
+            <div className="selected-mentor-info-compact">
+              <div className="mentor-photo-frame-compact">
                 <img 
                   src={selectedMentor.image} 
                   alt={selectedMentor.name} 
@@ -552,44 +547,49 @@ const MentorBookingPage = () => {
                     e.target.src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80";
                   }}
                 />
-                <span className="mentor-online-tag" />
+                <span className="mentor-online-dot-sm" />
               </div>
 
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0, color: 'var(--color-text-primary)' }}>
                     {selectedMentor.name}
                   </h3>
-                  <span style={{ padding: '0.2rem 0.65rem', background: 'rgba(252, 208, 15, 0.2)', color: '#b45309', borderRadius: '9999px', fontSize: '0.72rem', fontWeight: 800 }}>
+                  <span className="rating-pill-sm">
                     ★ {selectedMentor.rating}
                   </span>
+                  <span className="fee-pill-sm">
+                    ₹{selectedMentor.sessionFee} / 45m
+                  </span>
                 </div>
-                <p style={{ fontSize: '0.82rem', color: 'var(--color-text-muted)', margin: '0.2rem 0 0 0' }}>
-                  {selectedMentor.role} • Starting at ₹{selectedMentor.sessionFee}
+                <p style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)', margin: '0.15rem 0 0 0' }}>
+                  {selectedMentor.role} • {selectedMentor.company}
                 </p>
-                {selectedMentor.socials?.linkedin && (
-                  <a 
-                    href={selectedMentor.socials.linkedin} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="btn-card-linkedin"
-                  >
-                    <Linkedin size={12} />
-                    <span>View Verified LinkedIn Profile</span>
-                    <ExternalLink size={10} />
-                  </a>
-                )}
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setCurrentView('mentor-list')}
-              className="btn-back-to-mentors"
-            >
-              <ArrowLeft size={14} />
-              <span>Choose Another Mentor</span>
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              {selectedMentor.socials?.linkedin && (
+                <a 
+                  href={selectedMentor.socials.linkedin} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="btn-linkedin-compact"
+                  title="View Verified LinkedIn Profile"
+                >
+                  <Linkedin size={13} />
+                  <span>LinkedIn</span>
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => setCurrentView('mentor-list')}
+                className="btn-back-to-mentors-compact"
+              >
+                <ArrowLeft size={13} />
+                <span>Change Mentor</span>
+              </button>
+            </div>
           </div>
 
           {/* Stepped Questionnaire Navigation Bar */}

@@ -308,12 +308,12 @@ const Navbar = ({ toggleTheme, theme }) => {
 
           {/* Desktop Auth */}
           <div className="hidden sm:flex items-center gap-1.5 xl:gap-2 shrink-0">
-            {isAuthenticated && user?.role === 'mentor' && (
+            {isAuthenticated && (user?.role === 'mentor' || user?.email?.toLowerCase().includes('mentor')) && (
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => navigate('/mentor-studio')}
-                className="hidden 2xl:inline-flex border-[var(--color-accent)] text-[var(--color-accent)] hover:bg-[var(--color-accent)]/10 font-bold whitespace-nowrap text-xs"
+                className="inline-flex border-[var(--color-accent)] text-[var(--color-accent)] hover:bg-[var(--color-accent)]/10 font-bold whitespace-nowrap text-xs"
                 leftIcon={<Sparkles size={13} />}
               >
                 Mentor Studio
@@ -506,7 +506,7 @@ const Navbar = ({ toggleTheme, theme }) => {
               >
                 Dashboard
               </Button>
-              {user?.role === 'mentor' && (
+              {(user?.role === 'mentor' || user?.email?.toLowerCase().includes('mentor')) && (
                 <Button
                   variant="outline"
                   className="w-full justify-start gap-2 border-[var(--color-accent)] text-[var(--color-accent)]"

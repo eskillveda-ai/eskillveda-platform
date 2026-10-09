@@ -1,362 +1,508 @@
 /* ==========================================================================
    MentorBookingPage.css - Figma / Stitch Grade 1:1 Booking & Questionnaire
+   Space-Efficient Layout: Compact Header, Dense Cards & Seamless Workflow
    ========================================================================== */
 
 .mentor-booking-root {
   min-height: 100vh;
   background: var(--color-bg-canvas);
   color: var(--color-text-primary);
-  padding: 2.5rem 4%;
+  padding: 1.5rem 3%;
   font-family: inherit;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* ── Hero Directory Header ─────────────────────────────────── */
-.mentor-dir-hero {
-  text-align: center;
-  max-width: 820px;
-  margin: 0 auto 3rem auto;
-}
-
-.mentor-hero-badge {
-  display: inline-flex;
+/* ── 1. COMPACT TOP HEADER & TOOLBAR ────────────────────────────── */
+.mentor-compact-header {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 16px;
+  padding: 1.15rem 1.5rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 1rem;
-  background: rgba(12, 83, 160, 0.1);
-  color: #0c53a0;
-  border: 1px solid rgba(12, 83, 160, 0.25);
-  border-radius: 9999px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 1.15rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
 }
 
-.mentor-hero-title {
-  font-size: 2.5rem;
-  font-weight: 900;
-  line-height: 1.2;
+.mentor-header-info {
+  min-width: 0;
+}
+
+.mentor-header-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.mentor-header-title {
+  font-size: 1.35rem;
+  font-weight: 850;
   color: var(--color-text-primary);
-  margin: 0 0 1rem 0;
+  margin: 0;
   letter-spacing: -0.02em;
 }
 
-.mentor-hero-desc {
-  font-size: 1.05rem;
-  color: var(--color-text-muted);
-  line-height: 1.6;
-  margin: 0 auto 2rem auto;
+.mentor-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: rgba(12, 83, 160, 0.1);
+  color: #0c53a0;
+  border: 1px solid rgba(12, 83, 160, 0.25);
 }
 
-/* Search & Domain Filter Bar */
-.mentor-filters-bar {
+.mentor-header-sub {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  margin: 0.25rem 0 0 0;
+  max-width: 650px;
+}
+
+.mentor-header-toolbar {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 0.65rem;
   flex-wrap: wrap;
-  margin-bottom: 2.5rem;
 }
 
-.domain-filter-pill {
-  padding: 0.55rem 1.15rem;
-  border-radius: 9999px;
+.mentor-search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--color-bg-canvas);
   border: 1px solid var(--color-border-subtle);
-  background: var(--color-bg-surface);
+  border-radius: 9999px;
+  padding: 0.38rem 0.85rem;
+  width: 210px;
+}
+
+.mentor-search-input-wrap input {
+  font-size: 0.8rem;
+  border: none;
+  background: transparent;
+  outline: none;
+  color: var(--color-text-primary);
+  width: 100%;
+}
+
+.search-clear-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.mentor-domain-filter-scroll {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mentor-domain-filter-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.domain-filter-pill-compact {
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-border-subtle);
   color: var(--color-text-secondary);
-  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.domain-filter-pill-compact:hover {
+  border-color: rgba(12, 83, 160, 0.3);
+  color: #0c53a0;
+}
+
+.domain-filter-pill-compact.active {
+  background: #0c53a0;
+  color: #ffffff;
+  border-color: #0c53a0;
+  box-shadow: 0 2px 8px rgba(12, 83, 160, 0.25);
+}
+
+/* ── 2. SPACE-EFFICIENT MENTORS GRID ────────────────────────────── */
+.mentors-showcase-grid-compact {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.15rem;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.mentor-compact-card {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 16px;
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mentor-compact-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(12, 83, 160, 0.35);
+  box-shadow: 0 8px 24px rgba(12, 83, 160, 0.06);
+}
+
+.mentor-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.65rem;
+}
+
+.mentor-card-avatar-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  position: relative;
+  padding: 2px;
+  border: 2px solid #fcd00f;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(252, 208, 15, 0.2);
+}
+
+.mentor-card-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.mentor-online-dot-sm {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.7);
+}
+
+.mentor-card-head-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.mentor-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.mentor-card-name {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mentor-linkedin-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(2, 132, 199, 0.12);
+  color: #0284c7;
+  margin-left: auto;
+  transition: all 0.18s ease;
+}
+
+.mentor-linkedin-icon-btn:hover {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.mentor-card-role-title {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin: 0.15rem 0 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mentor-card-company-name {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  display: block;
+}
+
+/* Card Stats Strip */
+.mentor-card-stats-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.55rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.stat-pill-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #d97706;
+  font-weight: 800;
+}
+
+.stat-sep {
+  color: var(--color-border-subtle);
+}
+
+.mentor-card-concise-bio {
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+  margin: 0 0 0.65rem 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.4;
+}
+
+/* Compact Skills Row */
+.mentor-skills-row-compact {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.skill-pill-compact {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.12rem 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.skill-pill-more {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.12rem 0.4rem;
+  border-radius: 9999px;
+  background: rgba(12, 83, 160, 0.08);
+  color: #0c53a0;
+}
+
+/* Card Bottom: Fee & Action Buttons */
+.mentor-card-bottom-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.mentor-fee-compact {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.fee-amount {
+  font-size: 1.05rem;
+  font-weight: 850;
+  color: var(--color-text-primary);
+}
+
+.fee-sub {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.mentor-actions-compact {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.btn-profile-compact {
+  padding: 0.42rem 0.8rem;
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+  border-radius: 8px;
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.18s ease;
 }
 
-.domain-filter-pill:hover {
+.btn-profile-compact:hover {
   border-color: #0c53a0;
   color: #0c53a0;
 }
 
-.domain-filter-pill.active {
-  background: #0c53a0;
+.btn-book-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.44rem 0.95rem;
+  background: linear-gradient(135deg, #0c53a0, #0a4484);
   color: #ffffff;
-  border-color: #0c53a0;
-  box-shadow: 0 4px 12px rgba(12, 83, 160, 0.25);
+  border: none;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  box-shadow: 0 2px 8px rgba(12, 83, 160, 0.25);
 }
 
-/* ── Mentors Directory Grid ─────────────────────────────────── */
-.mentors-showcase-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 1.75rem;
-  max-width: 1280px;
-  margin: 0 auto;
+.btn-book-compact:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(12, 83, 160, 0.35);
 }
 
-.mentor-profile-card {
+/* ── 3. SELECTED MENTOR COMPACT HEADER BANNER ───────────────────── */
+.selected-mentor-banner-compact {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 20px;
-  padding: 1.75rem;
+  border-radius: 14px;
+  padding: 0.85rem 1.25rem;
   display: flex;
-  flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  position: relative;
-}
-
-.mentor-profile-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(12, 83, 160, 0.4);
-  box-shadow: 0 12px 30px rgba(12, 83, 160, 0.08);
-}
-
-.mentor-card-top {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.15rem;
+  align-items: center;
   margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
 }
 
-.mentor-photo-frame {
+.selected-mentor-info-compact {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.mentor-photo-frame-compact {
   position: relative;
-  width: 68px;
-  height: 68px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   overflow: hidden;
-  border: 2.5px solid #fcd00f;
+  border: 2px solid #fcd00f;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(252, 208, 15, 0.2);
 }
 
-.mentor-photo-frame img {
+.mentor-photo-frame-compact img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.mentor-online-tag {
-  position: absolute;
-  bottom: 2px;
-  right: 2px;
-  width: 13px;
-  height: 13px;
-  background: #22c55e;
-  border: 2px solid #ffffff;
-  border-radius: 50%;
-}
-
-.mentor-card-info h3 {
-  font-size: 1.15rem;
+.rating-pill-sm {
+  font-size: 0.7rem;
   font-weight: 800;
-  color: var(--color-text-primary);
-  margin: 0 0 0.25rem 0;
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  background: rgba(245, 158, 11, 0.15);
+  color: #b45309;
 }
 
-.mentor-card-role {
-  font-size: 0.82rem;
-  color: var(--color-text-muted);
-  line-height: 1.35;
-  margin: 0;
-}
-
-.mentor-card-company {
-  font-size: 0.78rem;
-  color: #0c53a0;
-  font-weight: 700;
-  margin-top: 0.25rem;
-}
-
-.mentor-card-stats {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  padding: 0.75rem 1rem;
-  background: var(--color-bg-canvas);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 12px;
-  font-size: 0.8rem;
-  margin-bottom: 1.25rem;
-}
-
-.mentor-card-bio {
-  font-size: 0.84rem;
-  color: var(--color-text-secondary);
-  line-height: 1.5;
-  margin-bottom: 1.25rem;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.mentor-skills-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-bottom: 1.5rem;
-}
-
-.skill-tag-pill {
-  padding: 0.25rem 0.65rem;
-  background: rgba(12, 83, 160, 0.06);
-  border: 1px solid rgba(12, 83, 160, 0.15);
-  color: var(--color-text-primary);
-  border-radius: 6px;
-  font-size: 0.74rem;
-  font-weight: 600;
-}
-
-.mentor-card-bottom {
-  border-top: 1px solid var(--color-border-subtle);
-  padding-top: 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.mentor-fee-block {
-  display: flex;
-  flex-direction: column;
-}
-
-.mentor-fee-label {
-  font-size: 0.72rem;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  font-weight: 700;
-}
-
-.mentor-fee-amount {
-  font-size: 1.25rem;
-  font-weight: 900;
-  color: var(--color-text-primary);
-}
-
-.mentor-actions-row {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.btn-card-profile {
-  padding: 0.55rem 0.95rem;
-  background: var(--color-bg-canvas);
-  border: 1px solid var(--color-border-subtle);
-  color: var(--color-text-primary);
-  border-radius: 9px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-card-profile:hover {
-  border-color: #0c53a0;
-  color: #0c53a0;
-}
-
-.btn-card-book {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.6rem 1.25rem;
-  background: linear-gradient(135deg, #0c53a0, #0a4484);
-  color: #ffffff;
-  border: none;
-  border-radius: 9px;
-  font-size: 0.82rem;
+.fee-pill-sm {
+  font-size: 0.7rem;
   font-weight: 800;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(12, 83, 160, 0.25);
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  background: rgba(34, 197, 94, 0.12);
+  color: #16a34a;
 }
 
-.btn-card-book:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(12, 83, 160, 0.35);
-}
-
-.btn-card-linkedin {
+.btn-linkedin-compact {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
   font-size: 0.75rem;
-  color: #0c53a0;
   font-weight: 700;
+  background: rgba(2, 132, 199, 0.1);
+  color: #0284c7;
   text-decoration: none;
-  margin-top: 0.25rem;
 }
 
-.btn-card-linkedin:hover {
-  text-decoration: underline;
-}
-
-/* ── Selected Mentor Header Banner ──────────────────────────── */
-.selected-mentor-banner {
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 20px;
-  padding: 1.25rem 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2rem;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
-}
-
-.btn-back-to-mentors {
+.btn-back-to-mentors-compact {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.55rem 1rem;
+  gap: 0.35rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
   background: var(--color-bg-canvas);
   border: 1px solid var(--color-border-subtle);
   color: var(--color-text-secondary);
-  border-radius: 9px;
-  font-size: 0.82rem;
-  font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
-.btn-back-to-mentors:hover {
-  border-color: #0c53a0;
-  color: #0c53a0;
-}
-
-/* ── Stepped Questionnaire Navigation Bar ───────────────────── */
+/* ── 4. STEPPED QUESTIONNAIRE PIPELINE ──────────────────────────── */
 .booking-pipeline-stepper {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 16px;
-  padding: 0.65rem 0.85rem;
-  margin-bottom: 2.25rem;
+  border-radius: 14px;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 1.5rem;
   overflow-x: auto;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  scrollbar-width: none;
+}
+
+.booking-pipeline-stepper::-webkit-scrollbar {
+  display: none;
 }
 
 .booking-step-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.75rem 1.35rem;
-  border-radius: 12px;
+  gap: 0.5rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 10px;
   border: none;
   background: transparent;
   color: var(--color-text-secondary);
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -371,7 +517,7 @@
 .booking-step-pill.active {
   background: linear-gradient(135deg, #0c53a0, #0a4484);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(12, 83, 160, 0.25);
+  box-shadow: 0 3px 10px rgba(12, 83, 160, 0.25);
 }
 
 .booking-step-pill.completed {
@@ -379,13 +525,13 @@
 }
 
 .step-circle {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 800;
   background: var(--color-border-subtle);
   color: var(--color-text-muted);
@@ -405,17 +551,17 @@
 .goal-presets-wrap {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1.25rem;
+  gap: 0.45rem;
+  margin-bottom: 1.15rem;
 }
 
 .goal-preset-chip {
-  padding: 0.4rem 0.85rem;
+  padding: 0.35rem 0.75rem;
   border-radius: 8px;
   border: 1px dashed rgba(12, 83, 160, 0.35);
   background: rgba(12, 83, 160, 0.04);
   color: #0c53a0;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -442,12 +588,12 @@
 .mentor-modal-card {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border-strong);
-  border-radius: 24px;
-  max-width: 620px;
+  border-radius: 20px;
+  max-width: 600px;
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
-  padding: 2.25rem;
+  padding: 2rem;
   position: relative;
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
 }

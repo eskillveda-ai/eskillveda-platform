@@ -40,7 +40,7 @@ const AuthPage = () => {
     }
   });
 
-  const { isAuthenticated, login, signup, socialLogin } = useAuth();
+  const { isAuthenticated, login, loginAsDemo, signup, socialLogin } = useAuth();
   const navigate = useNavigate();
 
   // Redirect if already logged in
@@ -326,6 +326,41 @@ const AuthPage = () => {
                 >
                   <Users size={14} className="shrink-0" />
                   <span>Instructor / Mentor</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Quick 1-Click Demo Login Bar */}
+            <div className="mb-5 p-2.5 rounded-[var(--radius-md)] bg-[var(--color-bg-canvas)] border border-[var(--color-border-subtle)]">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] block mb-1.5">
+                ⚡ 1-Click Instant Demo Login
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    loginAsDemo('mentor');
+                    setSuccessMessage('Logged in as Verified Academic Mentor! Redirecting to Mentor Studio...');
+                    setTimeout(() => navigate('/dashboard', { replace: true }), 500);
+                  }}
+                  className="py-1.5 px-2 rounded-lg text-xs font-bold bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+                  title="Directly enter Mentor Studio as Dr. Sujeet Pandey"
+                >
+                  <Users size={13} className="shrink-0" />
+                  <span>Demo Mentor</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    loginAsDemo('student');
+                    setSuccessMessage('Logged in as Student Scholar! Redirecting to Student Dashboard...');
+                    setTimeout(() => navigate('/dashboard', { replace: true }), 500);
+                  }}
+                  className="py-1.5 px-2 rounded-lg text-xs font-bold bg-sky-500/15 border border-sky-500/30 text-sky-700 dark:text-sky-300 hover:bg-sky-500/25 flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+                  title="Directly enter Student Portal as Alex Sharma"
+                >
+                  <GraduationCap size={13} className="shrink-0" />
+                  <span>Demo Student</span>
                 </button>
               </div>
             </div>

@@ -108,5 +108,15 @@
     "avatar": "https://lh3.googleusercontent.com/a/ACg8ocK_CRI5VRCrtMOr6PctNH6dAp6JyPOeO1CzGbMhxtlkEisekg=s96-c",
     "provider": "Google",
     "createdAt": "2026-10-09T06:11:06.044Z"
+  },
+  {
+    "_id": "usr-7dyq28c7r",
+    "name": "Eskillveda",
+    "email": "eskillveda.ai@gmail.com",
+    "password": "$2b$10$slKilIc6qPvOSlVQMtV5xuudNlD16hHeI.RYqCKzOYM514qCSZx22",
+    "role": "student",
+    "avatar": "https://lh3.googleusercontent.com/a/ACg8ocI5RIU3NLtAHsJepXYKI-CISdKcOIzDcfimJTOk3kmUobKF_io=s96-c",
+    "provider": "Google",
+    "createdAt": "2026-10-09T08:59:20.637Z"
   }
 ]

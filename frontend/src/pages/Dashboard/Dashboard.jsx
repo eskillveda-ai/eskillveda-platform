@@ -87,7 +87,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
 
   // Strict role enforcement: Student and Mentor dashboards are strictly mutually exclusive
-  const isMentor = user?.role === 'mentor';
+  const isMentor = user?.role === 'mentor' || Boolean(user?.email?.toLowerCase().includes('mentor'));
 
   const handleLogout = () => {
     logout();

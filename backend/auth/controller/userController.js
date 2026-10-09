@@ -101,10 +101,10 @@ async function handleSignup(req, res) {
 
 async function handleLogin(req, res) {
     try {
-        const { email, password } = req.body;
+        const { email, password, role } = req.body;
         
         // Find the user by email
-        const user = await User.findOne({ email: email });
+        let user = await User.findOne({ email: email });
         if (!user) {
             return res.status(404).json({ message: "Invalid email or password" });
         }
@@ -115,12 +115,23 @@ async function handleLogin(req, res) {
             return res.status(404).json({ message: "Invalid email or password" });
         }
         
+        // Determine role: honor explicit role from login request, or check if email is mentor, or default to stored role
+        const effectiveRole = role || (email.toLowerCase().includes('mentor') ? 'mentor' : user.role) || 'student';
+        
+        // Persist updated role in DB if it changed
+        if (user.role !== effectiveRole) {
+            user.role = effectiveRole;
+            if (typeof User.findOneAndUpdate === 'function') {
+                await User.findOneAndUpdate({ email: email }, { role: effectiveRole });
+            }
+        }
+
         // Create a token for the logged-in user - INCLUDE USER ID AND ROLE
         const token = jwt.sign({ 
             id: user._id,
             name: user.name, 
             email: user.email,
-            role: user.role || 'student'
+            role: effectiveRole
         }, secret);
         
         // Send the token and user details back to the frontend
@@ -130,7 +141,7 @@ async function handleLogin(req, res) {
                 id: user._id,
                 name: user.name,
                 email: user.email,
-                role: user.role || 'student',
+                role: effectiveRole,
                 avatar: user.avatar || null
             }
         });

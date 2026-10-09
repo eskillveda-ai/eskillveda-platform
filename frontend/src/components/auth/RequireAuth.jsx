@@ -22,7 +22,7 @@ export default function RequireAuth({ children, allowedRoles }) {
 
   // 2. Strict Role-Based Authorization
   if (allowedRoles && Array.isArray(allowedRoles) && allowedRoles.length > 0) {
-    const userRole = user?.role || 'student';
+    const userRole = user?.role || (user?.email?.toLowerCase().includes('mentor') ? 'mentor' : 'student');
     if (!allowedRoles.includes(userRole)) {
       toast.error(
         `Access Restricted: This section is for authorized ${allowedRoles.join(', ')} accounts only.`,
