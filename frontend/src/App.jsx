@@ -62,7 +62,7 @@ function App() {
             <Route 
               path="/mentor-studio" 
               element={
-                <RequireAuth>
+                <RequireAuth allowedRoles={['mentor']}>
                   <Dashboard />
                 </RequireAuth>
               } 

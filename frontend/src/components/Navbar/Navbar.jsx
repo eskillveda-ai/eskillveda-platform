@@ -308,15 +308,17 @@ const Navbar = ({ toggleTheme, theme }) => {
 
           {/* Desktop Auth */}
           <div className="hidden sm:flex items-center gap-1.5 xl:gap-2 shrink-0">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate('/mentor-onboarding')}
-              className="hidden 2xl:inline-flex border-[var(--color-accent)] text-[var(--color-accent)] hover:bg-[var(--color-accent)]/10 font-bold whitespace-nowrap text-xs"
-              leftIcon={<Sparkles size={13} />}
-            >
-              Mentor Studio
-            </Button>
+            {isAuthenticated && user?.role === 'mentor' && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate('/mentor-studio')}
+                className="hidden 2xl:inline-flex border-[var(--color-accent)] text-[var(--color-accent)] hover:bg-[var(--color-accent)]/10 font-bold whitespace-nowrap text-xs"
+                leftIcon={<Sparkles size={13} />}
+              >
+                Mentor Studio
+              </Button>
+            )}
             {isAuthenticated ? (
               <Button
                 variant="secondary"
@@ -504,6 +506,16 @@ const Navbar = ({ toggleTheme, theme }) => {
               >
                 Dashboard
               </Button>
+              {user?.role === 'mentor' && (
+                <Button
+                  variant="outline"
+                  className="w-full justify-start gap-2 border-[var(--color-accent)] text-[var(--color-accent)]"
+                  onClick={() => handleMobileNavClick('/mentor-studio')}
+                  leftIcon={<Sparkles size={16} />}
+                >
+                  Mentor Studio
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 className="w-full justify-start gap-2 text-[var(--color-error)] hover:text-red-700"

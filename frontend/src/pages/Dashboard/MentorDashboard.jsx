@@ -24,7 +24,13 @@ import {
   Check,
   RefreshCw,
   FileCode,
-  Bot
+  Bot,
+  Search,
+  Filter,
+  CheckCircle,
+  HelpCircle,
+  BarChart3,
+  CreditCard
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { mentorService } from '../../services/mentorService';
@@ -98,45 +104,26 @@ const DEFAULT_COURSES = [
       { num: 1, title: 'Foundations of Modern LLM Architectures', completion: 100 },
       { num: 2, title: 'Vector DBs & Semantic Search (Pinecone/Milvus)', completion: 92 },
       { num: 3, title: 'Multi-Agent Orchestration with LangGraph', completion: 78 },
-      { num: 4, title: 'Autonomous Tool Calling & Structured Outputs', completion: 54 },
-      { num: 5, title: 'Production Guardrails & Evaluation Benchmarks', completion: 32 }
+      { num: 4, title: 'Production Guardrails, Eval & Observability', completion: 45 }
     ]
   },
   {
     id: 'crs-102',
     title: 'Full-Stack React 19 & Next.js 15 Masterclass',
-    tier: 'Mid Tier',
+    tier: 'Foundation',
     price: '₹1,999',
-    studentsEnrolled: 65,
+    studentsEnrolled: 24,
     completionRate: 91,
-    avgRating: 4.90,
-    revenue: '₹1,29,935',
+    avgRating: 4.98,
+    revenue: '₹47,976',
     published: true,
     episodes: 4,
-    currentPacing: 'Module 4: Deployment & CDN Edge Caching',
+    currentPacing: 'Module 3: Server Actions & Optimistic UI',
     modules: [
-      { num: 1, title: 'React 19 Server Actions & Compiler Deep Dive', completion: 100 },
-      { num: 2, title: 'Next.js 15 App Router Architecture', completion: 95 },
-      { num: 3, title: 'State Management & High-Velocity UI', completion: 88 },
-      { num: 4, title: 'Edge Deployment, CDN Caching & Docker', completion: 82 }
-    ]
-  },
-  {
-    id: 'crs-103',
-    title: 'Foundational Python for Data & AI (Open Access)',
-    tier: 'Free Tier',
-    price: '₹0',
-    studentsEnrolled: 210,
-    completionRate: 84,
-    avgRating: 4.88,
-    revenue: '₹0',
-    published: true,
-    episodes: 3,
-    currentPacing: 'Module 3: NumPy & Pandas Foundations',
-    modules: [
-      { num: 1, title: 'Python 3.12 Core Syntax & Data Structures', completion: 98 },
-      { num: 2, title: 'NumPy Vectorized Computing & Pandas Analytics', completion: 86 },
-      { num: 3, title: 'Data Cleaning & REST APIs Integration', completion: 74 }
+      { num: 1, title: 'React 19 Compiler, Actions & useActionState', completion: 100 },
+      { num: 2, title: 'Streaming SSR & Server Components (RSC)', completion: 100 },
+      { num: 3, title: 'Next.js 15 App Router Architecture', completion: 85 },
+      { num: 4, title: 'Fullstack Microservices & Prisma Deployment', completion: 60 }
     ]
   }
 ];
@@ -173,85 +160,94 @@ const DEFAULT_STUDENT_REVIEWS = [
   }
 ];
 
-const MentorDashboard = ({ user, onLogout, onSwitchToStudent }) => {
-  // Navigation Pipeline Steps: 'calls' | 'courses' | 'students' | 'creator'
+const MentorDashboard = ({ user, onLogout }) => {
+  // Navigation Pipeline Steps: 'calls' | 'courses' | 'students' | 'creator' | 'earnings'
   const [activeWorkflowStep, setActiveWorkflowStep] = useState('calls');
 
   // 1:1 Calls State
   const [calls, setCalls] = useState(DEFAULT_CALLS);
   const [callFilter, setCallFilter] = useState('all'); // 'all' | 'upcoming' | 'completed'
+  const [callSearchQuery, setCallSearchQuery] = useState('');
   const [loadingCalls, setLoadingCalls] = useState(false);
 
   // Courses Progress State
   const [courses, setCourses] = useState(DEFAULT_COURSES);
-  const [selectedCourseForDetail, setSelectedCourseForDetail] = useState(null);
 
   // Student Progress & Code Reviews State
   const [studentReviews, setStudentReviews] = useState(DEFAULT_STUDENT_REVIEWS);
+  const [reviewFilter, setReviewFilter] = useState('all'); // 'all' | 'pending' | 'approved'
   const [analyzingReviewId, setAnalyzingReviewId] = useState(null);
-  const [mentorNotes, setMentorNotes] = useState({});
+  const [feedbackInputs, setFeedbackInputs] = useState({});
 
   // Fetch backend data & merge with localStorage dynamic bookings
-  useEffect(() => {
-    const loadMentorData = async () => {
-      setLoadingCalls(true);
-      try {
-        // Fetch from backend mentor service
-        const backendCallsRes = await mentorService.getCalls().catch(() => null);
-        const backendCoursesRes = await mentorService.getCourses().catch(() => null);
+  const loadMentorData = async () => {
+    setLoadingCalls(true);
+    try {
+      const backendCallsRes = await mentorService.getCalls().catch(() => null);
+      const backendCoursesRes = await mentorService.getCourses().catch(() => null);
 
-        let mergedCalls = DEFAULT_CALLS;
-        if (backendCallsRes?.data && Array.isArray(backendCallsRes.data)) {
-          mergedCalls = backendCallsRes.data;
-        }
-
-        // Merge live bookings placed via Mentor Booking Page in this session!
-        try {
-          const storedLocalBookings = JSON.parse(localStorage.getItem('bookedMentorSessions') || '[]');
-          if (Array.isArray(storedLocalBookings) && storedLocalBookings.length > 0) {
-            const formattedLocal = storedLocalBookings.map((b, idx) => ({
-              id: `local-book-${idx}-${Date.now()}`,
-              studentName: b.studentName || 'Student Learner',
-              studentEmail: b.studentEmail || 'learner@eskillveda.com',
-              studentAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
-              studentLinkedin: 'https://www.linkedin.com/in/student-learner/',
-              topic: b.sessionTopic || '1:1 Career Consultation & Code Mentorship',
-              description: b.sessionAgenda || 'Personal consultation booked on eSkillVeda platform.',
-              date: b.sessionDate || 'Upcoming',
-              timeSlot: b.sessionTime || 'Flexible Slot',
-              duration: b.duration ? `${b.duration} mins` : '45 mins',
-              amount: b.totalFee ? `₹${b.totalFee}` : '₹2,500',
-              status: 'Scheduled',
-              meetingLink: b.meetingLink || 'https://meet.google.com/esk-veda-live'
-            }));
-
-            // Prepend new bookings so mentor sees them immediately
-            mergedCalls = [...formattedLocal, ...mergedCalls];
-          }
-        } catch {
-          // ignore parsing error
-        }
-
-        setCalls(mergedCalls);
-
-        if (backendCoursesRes?.data && Array.isArray(backendCoursesRes.data)) {
-          setCourses(backendCoursesRes.data);
-        }
-      } catch (err) {
-        console.warn("[Mentor Dashboard] Load warning:", err.message);
-      } finally {
-        setLoadingCalls(false);
+      let mergedCalls = DEFAULT_CALLS;
+      if (backendCallsRes?.data && Array.isArray(backendCallsRes.data)) {
+        mergedCalls = backendCallsRes.data;
       }
-    };
 
+      // Merge live bookings placed via Mentor Booking Page in this session
+      try {
+        const storedLocalBookings = JSON.parse(localStorage.getItem('bookedMentorSessions') || '[]');
+        if (Array.isArray(storedLocalBookings) && storedLocalBookings.length > 0) {
+          const formattedLocal = storedLocalBookings.map((b, idx) => ({
+            id: `local-book-${idx}-${Date.now()}`,
+            studentName: b.studentName || 'Student Learner',
+            studentEmail: b.studentEmail || 'learner@eskillveda.com',
+            studentAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
+            studentLinkedin: 'https://www.linkedin.com/in/student-learner/',
+            topic: b.sessionTopic || '1:1 Career Consultation & Code Mentorship',
+            description: b.sessionAgenda || 'Personal consultation booked on eSkillVeda platform.',
+            date: b.sessionDate || 'Upcoming',
+            timeSlot: b.sessionTime || 'Flexible Slot',
+            duration: b.duration ? `${b.duration} mins` : '45 mins',
+            amount: b.totalFee ? `₹${b.totalFee}` : '₹2,500',
+            status: 'Scheduled',
+            meetingLink: b.meetingLink || 'https://meet.google.com/esk-veda-live'
+          }));
+
+          // Prepend new bookings so mentor sees them immediately
+          mergedCalls = [...formattedLocal, ...mergedCalls];
+        }
+      } catch {
+        // ignore parsing error
+      }
+
+      setCalls(mergedCalls);
+
+      if (backendCoursesRes?.data && Array.isArray(backendCoursesRes.data)) {
+        setCourses(backendCoursesRes.data);
+      }
+    } catch (err) {
+      console.warn("[Mentor Dashboard] Load warning:", err.message);
+    } finally {
+      setLoadingCalls(false);
+    }
+  };
+
+  useEffect(() => {
     loadMentorData();
   }, []);
 
   // Filtered Calls list
   const filteredCalls = calls.filter((c) => {
-    if (callFilter === 'upcoming') return c.status === 'Scheduled';
-    if (callFilter === 'completed') return c.status === 'Completed';
-    return true;
+    const matchesFilter = 
+      callFilter === 'all' ||
+      (callFilter === 'upcoming' && c.status === 'Scheduled') ||
+      (callFilter === 'completed' && c.status === 'Completed');
+    
+    const matchesSearch = 
+      !callSearchQuery ||
+      c.studentName?.toLowerCase().includes(callSearchQuery.toLowerCase()) ||
+      c.topic?.toLowerCase().includes(callSearchQuery.toLowerCase()) ||
+      c.studentEmail?.toLowerCase().includes(callSearchQuery.toLowerCase());
+
+    return matchesFilter && matchesSearch;
   });
 
   // Calculate Key Mentor Metrics
@@ -262,6 +258,8 @@ const MentorDashboard = ({ user, onLogout, onSwitchToStudent }) => {
     const numeric = parseInt((c.amount || '0').replace(/[^0-9]/g, ''), 10) || 0;
     return acc + numeric;
   }, 0);
+  const totalStudentsEnrolled = courses.reduce((acc, c) => acc + (c.studentsEnrolled || 0), 0);
+  const pendingReviewsCount = studentReviews.filter((r) => r.status === 'Pending Review').length;
 
   // Mark Call as Completed
   const handleMarkCallCompleted = (callId) => {
@@ -313,710 +311,785 @@ const MentorDashboard = ({ user, onLogout, onSwitchToStudent }) => {
     }
   };
 
+  const handleSendFeedback = (reviewId, studentName) => {
+    const note = feedbackInputs[reviewId] || 'Code review completed with high excellence! Keep up the momentum.';
+    setStudentReviews((prev) =>
+      prev.map((r) =>
+        r.id === reviewId ? { ...r, status: 'Reviewed & Approved' } : r
+      )
+    );
+    toast.success(`Personal feedback dispatched to ${studentName}!`, { icon: '📨' });
+    setFeedbackInputs(prev => ({ ...prev, [reviewId]: '' }));
+  };
+
+  // Stepper pipeline stages
+  const pipelineSteps = [
+    { id: 'calls', label: '1:1 Calls Pipeline', icon: Video, badge: `${upcomingCallsCount} Active` },
+    { id: 'courses', label: 'Courses Progress', icon: BookOpen, badge: `${courses.length} Active` },
+    { id: 'students', label: 'Student Reviews', icon: Users, badge: `${pendingReviewsCount} Queue` },
+    { id: 'creator', label: 'AI Course Studio', icon: Sparkles, badge: 'Gemini Pro' },
+    { id: 'earnings', label: 'Earnings & Analytics', icon: TrendingUp, badge: '₹ Payouts' }
+  ];
+
   return (
-    <div className="mentor-studio-container">
-      {/* ── 1. TOP HEADER / IDENTITY CARD ──────────────────────────── */}
-      <div className="mentor-studio-header">
-        <div className="mentor-profile-group">
-          <div className="mentor-avatar-wrap">
-            <img 
-              src={user?.avatar || "/mentors/mentor2.jpg"} 
-              alt={user?.name || "Mentor"} 
-              className="mentor-avatar-img"
-              onError={(e) => {
-                e.target.src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80";
-              }}
-            />
-            <span className="mentor-online-dot" title="Online & Active" />
-          </div>
-
-          <div className="mentor-meta-info">
-            <h2>
-              {user?.name || "Dr. Sujeet Pandey"}
-              <span className="mentor-role-badge">
-                <ShieldCheck size={13} />
-                Verified Academic Mentor
-              </span>
-            </h2>
-            <p className="mentor-subtitle">
-              {user?.title || "Lead AI Architect & Academic Mentor"} • {user?.email || "mentor@eskillveda.com"}
-            </p>
-          </div>
-        </div>
-
-        {/* Quick Highlights Bar */}
-        <div className="mentor-quick-metrics">
-          <div className="metric-pill">
-            <Star size={15} fill="#fcd00f" color="#fcd00f" />
-            <div>
-              <strong>4.96 / 5.0</strong> <span>Rating</span>
-            </div>
-          </div>
-          <div className="metric-pill">
-            <Video size={15} color="#0c53a0" />
-            <div>
-              <strong>{totalCallsCount}</strong> <span>Calls Handled</span>
-            </div>
-          </div>
-          <div className="metric-pill">
-            <Users size={15} color="#22c55e" />
-            <div>
-              <strong>317</strong> <span>Total Students</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Actions Bar */}
-        <div className="mentor-header-actions">
-          {onSwitchToStudent && (
-            <button 
-              onClick={onSwitchToStudent}
-              className="btn-switch-role"
-              title="Preview Student Portal Experience"
-            >
-              <User size={14} />
-              <span>Switch to Student View</span>
-            </button>
-          )}
-
-          <button 
-            onClick={onLogout}
-            className="btn-studio-logout"
-          >
-            <LogOut size={15} />
-            <span>Sign Out</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ── 2. PIPELINE STEPPER WORKFLOW NAVIGATION ───────────────── */}
-      <div className="mentor-pipeline-nav">
-        {/* Step 1: 1:1 Calls Pipeline */}
-        <button
-          onClick={() => setActiveWorkflowStep('calls')}
-          className={`pipeline-step-btn ${activeWorkflowStep === 'calls' ? 'active' : ''}`}
-        >
-          <span className="step-num-pill">1</span>
-          <Video size={16} />
-          <span>1:1 Consultation Calls</span>
-          <span className="step-badge-count">{upcomingCallsCount} Upcoming</span>
-        </button>
-
-        {/* Step 2: Courses Progress */}
-        <button
-          onClick={() => setActiveWorkflowStep('courses')}
-          className={`pipeline-step-btn ${activeWorkflowStep === 'courses' ? 'active' : ''}`}
-        >
-          <span className="step-num-pill">2</span>
-          <BookOpen size={16} />
-          <span>Courses Progress & Syllabus</span>
-          <span className="step-badge-count">{courses.length} Active</span>
-        </button>
-
-        {/* Step 3: Student Progress Tracking */}
-        <button
-          onClick={() => setActiveWorkflowStep('students')}
-          className={`pipeline-step-btn ${activeWorkflowStep === 'students' ? 'active' : ''}`}
-        >
-          <span className="step-num-pill">3</span>
-          <Users size={16} />
-          <span>Student Progress & Code Reviews</span>
-          <span className="step-badge-count">{studentReviews.length} Submissions</span>
-        </button>
-
-        {/* Step 4: AI Course Creator Studio */}
-        <button
-          onClick={() => setActiveWorkflowStep('creator')}
-          className={`pipeline-step-btn ${activeWorkflowStep === 'creator' ? 'active' : ''}`}
-        >
-          <span className="step-num-pill">4</span>
-          <Sparkles size={16} />
-          <span>AI Course Creator Agent</span>
-          <span className="step-badge-count">Gemini 3-Tier</span>
-        </button>
-      </div>
-
-      {/* ── 3. WORKFLOW STEP 1: 1:1 CALLS PIPELINE ────────────────── */}
-      {activeWorkflowStep === 'calls' && (
-        <div>
-          {/* Metrics summary cards */}
-          <div className="mentor-stats-grid">
-            <div className="mentor-stat-card">
-              <div>
-                <div className="stat-card-title">Total Consultations</div>
-                <h3 className="stat-card-value">{totalCallsCount}</h3>
-                <div className="stat-card-sub">All-time bookings</div>
-              </div>
-              <div className="stat-icon-wrap stat-icon-blue">
-                <Video size={22} />
-              </div>
-            </div>
-
-            <div className="mentor-stat-card">
-              <div>
-                <div className="stat-card-title">Upcoming Calls</div>
-                <h3 className="stat-card-value" style={{ color: '#0c53a0' }}>{upcomingCallsCount}</h3>
-                <div className="stat-card-sub">Ready to launch on Google Meet</div>
-              </div>
-              <div className="stat-icon-wrap stat-icon-amber">
-                <Calendar size={22} />
-              </div>
-            </div>
-
-            <div className="mentor-stat-card">
-              <div>
-                <div className="stat-card-title">Completed Sessions</div>
-                <h3 className="stat-card-value" style={{ color: '#16a34a' }}>{completedCallsCount}</h3>
-                <div className="stat-card-sub">100% attendance rate</div>
-              </div>
-              <div className="stat-icon-wrap stat-icon-green">
-                <CheckCircle2 size={22} />
-              </div>
-            </div>
-
-            <div className="mentor-stat-card">
-              <div>
-                <div className="stat-card-title">Total Consultation Earnings</div>
-                <h3 className="stat-card-value">₹{totalConsultationEarnings.toLocaleString('en-IN')}</h3>
-                <div className="stat-card-sub">Direct deposit ready</div>
-              </div>
-              <div className="stat-icon-wrap stat-icon-purple">
-                <DollarSign size={22} />
-              </div>
-            </div>
-          </div>
-
-          {/* Calls List Card */}
-          <div className="calls-pipeline-card">
-            <div className="calls-header-row">
-              <div>
-                <h3 style={{ fontSize: '1.3rem', fontWeight: 800, margin: '0 0 0.25rem 0' }}>
-                  Scheduled 1:1 Consultation Calls Pipeline
-                </h3>
-                <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', margin: 0 }}>
-                  Manage student appointments, review agendas, launch Google Meet, and view student LinkedIn profiles.
-                </p>
-              </div>
-
-              {/* Filter Tabs */}
-              <div className="calls-filter-tabs">
-                <button
-                  onClick={() => setCallFilter('all')}
-                  className={`filter-tab-btn ${callFilter === 'all' ? 'active' : ''}`}
-                >
-                  All Calls ({calls.length})
-                </button>
-                <button
-                  onClick={() => setCallFilter('upcoming')}
-                  className={`filter-tab-btn ${callFilter === 'upcoming' ? 'active' : ''}`}
-                >
-                  Upcoming ({upcomingCallsCount})
-                </button>
-                <button
-                  onClick={() => setCallFilter('completed')}
-                  className={`filter-tab-btn ${callFilter === 'completed' ? 'active' : ''}`}
-                >
-                  Completed ({completedCallsCount})
-                </button>
-              </div>
-            </div>
-
-            {/* List of Calls */}
-            {filteredCalls.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--color-text-muted)' }}>
-                <Calendar size={36} style={{ margin: '0 auto 1rem auto', opacity: 0.5 }} />
-                <p style={{ fontWeight: 700 }}>No calls found matching this filter.</p>
-              </div>
-            ) : (
-              filteredCalls.map((call) => (
-                <div key={call.id} className="call-item-row">
-                  {/* Col 1: Student info */}
-                  <div className="student-identity-col">
-                    <img 
-                      src={call.studentAvatar} 
-                      alt={call.studentName} 
-                      className="student-avatar"
-                      onError={(e) => {
-                        e.target.src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80";
-                      }}
-                    />
-                    <div className="student-info">
-                      <h4>{call.studentName}</h4>
-                      <p>{call.studentEmail}</p>
-                      {call.studentLinkedin && (
-                        <a 
-                          href={call.studentLinkedin} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="student-linkedin-link"
-                        >
-                          <span>View Verified LinkedIn Profile</span>
-                          <ExternalLink size={11} />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Col 2: Topic & Agenda */}
-                  <div className="call-topic-col">
-                    <h5>{call.topic}</h5>
-                    <p>{call.description}</p>
-                  </div>
-
-                  {/* Col 3: Date, Time & Status */}
-                  <div className="call-time-col">
-                    <div>
-                      <strong style={{ color: 'var(--color-text-primary)' }}>{call.date}</strong>
-                    </div>
-                    <div>
-                      <Clock size={12} style={{ display: 'inline', marginRight: '4px' }} />
-                      <span>{call.timeSlot} ({call.duration})</span>
-                    </div>
-                    <div>
-                      <span className={`call-badge-status ${call.status === 'Completed' ? 'completed' : 'scheduled'}`}>
-                        {call.status} • {call.amount}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Col 4: Action Buttons */}
-                  <div className="call-actions-col">
-                    {call.status === 'Scheduled' ? (
-                      <>
-                        <a 
-                          href={call.meetingLink} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="btn-launch-meet"
-                          title="Open Google Meet session in a new tab"
-                        >
-                          <Video size={14} />
-                          <span>Launch Google Meet</span>
-                        </a>
-                        <button 
-                          onClick={() => handleMarkCallCompleted(call.id)}
-                          className="btn-complete-call"
-                          title="Mark call finished"
-                        >
-                          <Check size={13} />
-                          <span>Mark Done</span>
-                        </button>
-                      </>
-                    ) : (
-                      <span style={{ fontSize: '0.82rem', color: '#16a34a', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                        <CheckCircle2 size={16} /> Completed & Paid
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* ── 4. WORKFLOW STEP 2: COURSES PROGRESS & SYLLABUS ──────── */}
-      {activeWorkflowStep === 'courses' && (
-        <div>
-          <div className="mentor-stats-grid">
-            <div className="mentor-stat-card">
-              <div>
-                <div className="stat-card-title">Published Masterclasses</div>
-                <h3 className="stat-card-value">{courses.length}</h3>
-                <div className="stat-card-sub">Active in catalog</div>
-              </div>
-              <div className="stat-icon-wrap stat-icon-blue">
-                <BookOpen size={22} />
-              </div>
-            </div>
-
-            <div className="mentor-stat-card">
-              <div>
-                <div className="stat-card-title">Total Enrolled Students</div>
-                <h3 className="stat-card-value">
-                  {courses.reduce((acc, c) => acc + (c.studentsEnrolled || 0), 0)}
-                </h3>
-                <div className="stat-card-sub">Active learners across all tiers</div>
-              </div>
-              <div className="stat-icon-wrap stat-icon-amber">
-                <Users size={22} />
-              </div>
-            </div>
-
-            <div className="mentor-stat-card">
-              <div>
-                <div className="stat-card-title">Avg Course Completion Rate</div>
-                <h3 className="stat-card-value" style={{ color: '#16a34a' }}>84.3%</h3>
-                <div className="stat-card-sub">Industry benchmark: 32%</div>
-              </div>
-              <div className="stat-icon-wrap stat-icon-green">
-                <TrendingUp size={22} />
-              </div>
-            </div>
-
-            <div className="mentor-stat-card">
-              <div>
-                <div className="stat-card-title">Total Course Revenue</div>
-                <h3 className="stat-card-value">₹2,97,893</h3>
-                <div className="stat-card-sub">Cumulative gross revenue</div>
-              </div>
-              <div className="stat-icon-wrap stat-icon-purple">
-                <DollarSign size={22} />
-              </div>
-            </div>
-          </div>
-
-          <div className="courses-progress-card">
-            <div className="calls-header-row">
-              <div>
-                <h3 style={{ fontSize: '1.3rem', fontWeight: 800, margin: '0 0 0.25rem 0' }}>
-                  Courses Delivery & Syllabus Progression Tracking
-                </h3>
-                <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', margin: 0 }}>
-                  Track student cohort pacing, module completion percentages, and syllabus milestone delivery.
-                </p>
-              </div>
-
-              <button
-                onClick={() => setActiveWorkflowStep('creator')}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  padding: '0.65rem 1.25rem',
-                  background: 'linear-gradient(135deg, #0c53a0, #0a4484)',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '10px',
-                  fontWeight: 800,
-                  fontSize: '0.85rem',
-                  cursor: 'pointer'
+    <div className="mentor-dashboard-root">
+      <div className="mentor-dashboard-layout">
+        
+        {/* ══════════════════════════════════════════════════════════════
+            1. LEFT PANEL (SIDEBAR NAVIGATION & MENTOR PROFILE)
+           ══════════════════════════════════════════════════════════════ */}
+        <aside className="mentor-sidebar">
+          
+          {/* Mentor Profile Identity Card */}
+          <div className="mentor-profile-summary">
+            <div className="mentor-avatar-badge">
+              <img 
+                src={user?.avatar || "/mentors/mentor2.jpg"} 
+                alt={user?.name || "Mentor"} 
+                className="mentor-avatar-img"
+                onError={(e) => {
+                  e.target.src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80";
                 }}
+              />
+              <span className="mentor-online-pulse" title="Online & Accepting Calls" />
+            </div>
+
+            <div className="mentor-name-meta">
+              <h3 className="mentor-name-title">
+                {user?.name || "Dr. Sujeet Pandey"}
+              </h3>
+              <div className="mentor-academic-badge">
+                <ShieldCheck size={12} />
+                <span>Verified Academic Mentor</span>
+              </div>
+              <span className="mentor-spec-pill">
+                {user?.title || "Senior AI Architect & Mentor"}
+              </span>
+              <div className="mentor-rating-pill">
+                <Star size={11} fill="#fcd00f" color="#fcd00f" />
+                <span>4.96 • 128 Reviews</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Pipeline Navigation Menu */}
+          <nav className="mentor-sidebar-nav">
+            <div className="mentor-nav-label">PIPELINE WORKFLOW</div>
+            
+            {pipelineSteps.map((step, idx) => {
+              const StepIcon = step.icon;
+              const isActive = activeWorkflowStep === step.id;
+              return (
+                <button
+                  key={step.id}
+                  onClick={() => setActiveWorkflowStep(step.id)}
+                  className={`mentor-nav-item ${isActive ? 'active' : ''}`}
+                >
+                  <div className="mentor-nav-item-left">
+                    <span className="mentor-step-num">{idx + 1}</span>
+                    <StepIcon size={16} />
+                    <span>{step.label}</span>
+                  </div>
+                  <span className="mentor-nav-badge">{step.badge}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Quick 2x2 KPI Matrix inside Sidebar */}
+          <div className="mentor-sidebar-kpi-matrix">
+            <div className="kpi-mini-card">
+              <span className="kpi-mini-label">Total Calls</span>
+              <strong className="kpi-mini-val text-brand-blue">{totalCallsCount}</strong>
+            </div>
+            <div className="kpi-mini-card">
+              <span className="kpi-mini-label">Mentees</span>
+              <strong className="kpi-mini-val text-brand-green">317</strong>
+            </div>
+            <div className="kpi-mini-card">
+              <span className="kpi-mini-label">Pacing Rate</span>
+              <strong className="kpi-mini-val text-brand-amber">84.3%</strong>
+            </div>
+            <div className="kpi-mini-card">
+              <span className="kpi-mini-label">Revenue</span>
+              <strong className="kpi-mini-val text-brand-purple">₹{(totalConsultationEarnings / 1000).toFixed(1)}k</strong>
+            </div>
+          </div>
+
+          {/* Sidebar Footer & Actions */}
+          <div className="mentor-sidebar-footer">
+            <button
+              onClick={() => setActiveWorkflowStep('creator')}
+              className="btn-accent-creator w-full"
+            >
+              <Sparkles size={15} />
+              <span>Launch AI Course Creator</span>
+            </button>
+
+            <button 
+              onClick={onLogout}
+              className="mentor-logout-btn w-full"
+            >
+              <LogOut size={15} />
+              <span>Sign Out Studio</span>
+            </button>
+          </div>
+        </aside>
+
+        {/* ══════════════════════════════════════════════════════════════
+            2. RIGHT PANEL (DYNAMIC WORKSPACE & PIPELINE VIEWS)
+           ══════════════════════════════════════════════════════════════ */}
+        <main className="mentor-workspace">
+          
+          {/* Top Breadcrumbs & Header Strip */}
+          <header className="mentor-workspace-header">
+            <div>
+              <div className="mentor-breadcrumb">
+                <span>Mentor Studio</span>
+                <ChevronRight size={13} />
+                <span className="current">
+                  {pipelineSteps.find(s => s.id === activeWorkflowStep)?.label}
+                </span>
+              </div>
+              <h2 className="mentor-section-title">
+                {activeWorkflowStep === 'calls' && '1:1 Mentorship Consultation Pipeline'}
+                {activeWorkflowStep === 'courses' && 'Course Delivery & Syllabus Pacing Tracker'}
+                {activeWorkflowStep === 'students' && 'Mentee Submissions & AI Code Review Queue'}
+                {activeWorkflowStep === 'creator' && 'Gemini 3-Tier AI Course Creator Studio'}
+                {activeWorkflowStep === 'earnings' && 'Financial Settlements & Performance Metrics'}
+              </h2>
+              <p className="mentor-section-desc">
+                {activeWorkflowStep === 'calls' && 'Manage video consultation sessions, inspect mentee backgrounds, launch Google Meet, and record feedback.'}
+                {activeWorkflowStep === 'courses' && 'Monitor syllabus completion pacing, track student cohorts, and verify milestone mastery across active courses.'}
+                {activeWorkflowStep === 'students' && 'Inspect student capstones with automated Gemini AI code evaluations and dispatch structured feedback notes.'}
+                {activeWorkflowStep === 'creator' && 'Synthesize 3-tier masterclass curriculums (Free, Low, High tier) with Gemini AI based on industry requirements.'}
+                {activeWorkflowStep === 'earnings' && 'Review consultation fees, course royalties, payout schedules, and verified mentee satisfaction ratings.'}
+              </p>
+            </div>
+
+            <div className="mentor-header-controls">
+              <div className="mentor-status-indicator" title="Active on platform">
+                <span className="pulse-dot-green" />
+                <span>Live Available</span>
+              </div>
+              <button 
+                onClick={loadMentorData}
+                disabled={loadingCalls}
+                className="btn-refresh-sync"
+                title="Refresh booking slots and submissions"
               >
-                <Sparkles size={15} />
-                <span>Create New Course with AI</span>
+                <RefreshCw size={14} className={loadingCalls ? 'animate-spin' : ''} />
+                <span>Sync</span>
               </button>
             </div>
+          </header>
 
-            {/* Courses List */}
-            {courses.map((course) => (
-              <div key={course.id} className="course-item-row">
-                <div className="course-meta-header">
-                  <div className="course-title-wrap">
-                    <h4>{course.title}</h4>
-                    <div className="course-pills-row">
-                      <span className="course-pill-tier">{course.tier}</span>
-                      <span className="course-pill-price">{course.price}</span>
-                      <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>
-                        {course.episodes} Modules • Pacing: <strong>{course.currentPacing}</strong>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="course-stat-tags">
-                    <div>
-                      <strong>{course.studentsEnrolled}</strong> <span style={{ color: 'var(--color-text-muted)' }}>Students</span>
-                    </div>
-                    <div>
-                      <strong style={{ color: '#16a34a' }}>{course.completionRate}%</strong> <span style={{ color: 'var(--color-text-muted)' }}>Completion</span>
-                    </div>
-                    <div>
-                      <strong style={{ color: '#b45309' }}>★ {course.avgRating}</strong>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Progress bar */}
-                <div className="progress-track-bar">
-                  <div 
-                    className="progress-track-fill" 
-                    style={{ 
-                      width: `${course.completionRate}%`,
-                      background: course.completionRate > 80 ? 'linear-gradient(90deg, #0c53a0, #22c55e)' : 'linear-gradient(90deg, #0c53a0, #fcd00f)'
-                    }} 
-                  />
-                </div>
-
-                {/* Module breakdown accordion */}
-                {course.modules && (
-                  <div style={{ marginTop: '1rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.65rem' }}>
-                    {course.modules.map((m) => (
-                      <div 
-                        key={m.num}
-                        style={{
-                          background: 'var(--color-bg-surface)',
-                          border: '1px solid var(--color-border-subtle)',
-                          borderRadius: '8px',
-                          padding: '0.65rem 0.85rem',
-                          fontSize: '0.78rem'
-                        }}
-                      >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem', fontWeight: 700 }}>
-                          <span>Module {m.num}</span>
-                          <span style={{ color: m.completion === 100 ? '#16a34a' : '#0c53a0' }}>{m.completion}%</span>
-                        </div>
-                        <div style={{ color: 'var(--color-text-muted)', fontSize: '0.72rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {m.title}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ── 5. WORKFLOW STEP 3: STUDENT PROGRESS & CODE REVIEWS ──── */}
-      {activeWorkflowStep === 'students' && (
-        <div>
-          <div className="mentor-stats-grid">
-            <div className="mentor-stat-card">
-              <div>
-                <div className="stat-card-title">Pending Code Reviews</div>
-                <h3 className="stat-card-value" style={{ color: '#0c53a0' }}>
-                  {studentReviews.filter((r) => r.status === 'Pending Review').length}
-                </h3>
-                <div className="stat-card-sub">Awaiting mentor feedback</div>
-              </div>
-              <div className="stat-icon-wrap stat-icon-amber">
-                <FileCode size={22} />
-              </div>
-            </div>
-
-            <div className="mentor-stat-card">
-              <div>
-                <div className="stat-card-title">Reviewed Projects</div>
-                <h3 className="stat-card-value" style={{ color: '#16a34a' }}>
-                  {studentReviews.filter((r) => r.status.includes('Approved')).length}
-                </h3>
-                <div className="stat-card-sub">Milestones signed off</div>
-              </div>
-              <div className="stat-icon-wrap stat-icon-green">
-                <CheckCircle2 size={22} />
-              </div>
-            </div>
-
-            <div className="mentor-stat-card">
-              <div>
-                <div className="stat-card-title">Avg Feedback Turnaround</div>
-                <h3 className="stat-card-value">3.2 hrs</h3>
-                <div className="stat-card-sub">Accelerated with AI Review Assistant</div>
-              </div>
-              <div className="stat-icon-wrap stat-icon-blue">
-                <Clock size={22} />
-              </div>
-            </div>
-
-            <div className="mentor-stat-card">
-              <div>
-                <div className="stat-card-title">Student Satisfaction</div>
-                <h3 className="stat-card-value">99.4%</h3>
-                <div className="stat-card-sub">Verified mentor reviews</div>
-              </div>
-              <div className="stat-icon-wrap stat-icon-purple">
-                <Star size={22} />
-              </div>
-            </div>
+          {/* Interactive Pipeline Stepper Navigator */}
+          <div className="mentor-pipeline-stepper" role="navigation" aria-label="Pipeline Steps">
+            {pipelineSteps.map((step, idx) => {
+              const StepIcon = step.icon;
+              const isActive = activeWorkflowStep === step.id;
+              return (
+                <button
+                  key={step.id}
+                  onClick={() => setActiveWorkflowStep(step.id)}
+                  className={`pipeline-stepper-btn ${isActive ? 'active' : ''}`}
+                >
+                  <span className="stepper-num">{idx + 1}</span>
+                  <StepIcon size={14} />
+                  <span className="stepper-label">{step.label}</span>
+                  <span className="stepper-pill">{step.badge}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="calls-pipeline-card">
-            <div className="calls-header-row">
-              <div>
-                <h3 style={{ fontSize: '1.3rem', fontWeight: 800, margin: '0 0 0.25rem 0' }}>
-                  Student Capstone & Code Review Queue
-                </h3>
-                <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', margin: 0 }}>
-                  Review code submissions, inspect git repositories, and leverage the Gemini AI Review Assistant for instant rubric evaluation.
-                </p>
+          {/* ────────────────────────────────────────────────────────────
+              VIEW 1: 1:1 CALLS PIPELINE
+             ──────────────────────────────────────────────────────────── */}
+          {activeWorkflowStep === 'calls' && (
+            <div className="pipeline-view-container animate-fade-in">
+              {/* Top Compact KPI Strip */}
+              <div className="compact-kpi-strip">
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-blue-subtle text-brand-blue">
+                    <Video size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Upcoming Sessions</span>
+                    <strong className="kpi-strip-val">{upcomingCallsCount}</strong>
+                  </div>
+                </div>
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-green-subtle text-brand-green">
+                    <CheckCircle2 size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Completed Calls</span>
+                    <strong className="kpi-strip-val">{completedCallsCount}</strong>
+                  </div>
+                </div>
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-purple-subtle text-brand-purple">
+                    <DollarSign size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Consultation Revenue</span>
+                    <strong className="kpi-strip-val">₹{totalConsultationEarnings.toLocaleString('en-IN')}</strong>
+                  </div>
+                </div>
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-amber-subtle text-brand-amber">
+                    <Star size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Satisfaction Index</span>
+                    <strong className="kpi-strip-val">4.98 / 5.0</strong>
+                  </div>
+                </div>
               </div>
-            </div>
 
-            {studentReviews.map((review) => (
-              <div 
-                key={review.id}
-                style={{
-                  background: 'var(--color-bg-canvas)',
-                  border: '1px solid var(--color-border-subtle)',
-                  borderRadius: '14px',
-                  padding: '1.5rem',
-                  marginBottom: '1.25rem'
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <img 
-                      src={review.avatar} 
-                      alt={review.studentName} 
-                      style={{ width: '46px', height: '46px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #0c53a0' }} 
-                    />
-                    <div>
-                      <h4 style={{ fontSize: '1rem', fontWeight: 800, margin: '0 0 0.2rem 0' }}>{review.studentName}</h4>
-                      <p style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem', margin: 0 }}>
-                        {review.courseTitle} • Submitted {review.submittedAt}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span 
-                      style={{
-                        padding: '0.25rem 0.75rem',
-                        borderRadius: '9999px',
-                        fontSize: '0.75rem',
-                        fontWeight: 800,
-                        background: review.status.includes('Approved') ? 'rgba(34, 197, 94, 0.12)' : 'rgba(252, 208, 15, 0.2)',
-                        color: review.status.includes('Approved') ? '#16a34a' : '#b45309'
-                      }}
-                    >
-                      {review.status}
-                    </span>
-                    <a 
-                      href={review.repoLink} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        padding: '0.45rem 0.85rem',
-                        background: 'var(--color-bg-surface)',
-                        border: '1px solid var(--color-border-subtle)',
-                        borderRadius: '8px',
-                        fontSize: '0.8rem',
-                        fontWeight: 700,
-                        color: 'var(--color-text-primary)',
-                        textDecoration: 'none'
-                      }}
-                    >
-                      <ExternalLink size={13} />
-                      <span>Inspect Repo</span>
-                    </a>
-                  </div>
-                </div>
-
-                <div style={{ marginBottom: '1rem' }}>
-                  <h5 style={{ fontSize: '0.92rem', fontWeight: 700, margin: '0 0 0.5rem 0' }}>{review.projectTitle}</h5>
-                  <pre 
-                    style={{
-                      background: '#0a0e17',
-                      color: '#e2e8f0',
-                      padding: '1rem',
-                      borderRadius: '8px',
-                      fontSize: '0.8rem',
-                      overflowX: 'auto',
-                      fontFamily: 'monospace',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      margin: 0
-                    }}
-                  >
-                    <code>{review.codeSnippet}</code>
-                  </pre>
-                </div>
-
-                {/* AI Analysis Result */}
-                {review.aiAnalysis && (
-                  <div className="ai-review-box">
-                    <div className="ai-review-header">
-                      <Bot size={16} />
-                      <span>Gemini AI Automated Evaluation (Score: {review.aiAnalysis.rating || 9.2}/10)</span>
-                    </div>
-                    <div className="ai-review-content">
-                      <p style={{ margin: '0 0 0.35rem 0' }}><strong>Strengths:</strong></p>
-                      <ul style={{ margin: '0 0 0.5rem 0', paddingLeft: '1.25rem' }}>
-                        {review.aiAnalysis.highlights?.map((h, i) => (
-                          <li key={i}>{h}</li>
-                        ))}
-                      </ul>
-                      <p style={{ margin: '0 0 0.35rem 0' }}><strong>Recommendations for Mentee:</strong></p>
-                      <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
-                        {review.aiAnalysis.improvements?.map((imp, i) => (
-                          <li key={i}>{imp}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                )}
-
-                {/* Review Action Controls */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1rem' }}>
-                  {!review.aiAnalysis && (
-                    <button
-                      onClick={() => handleTriggerAIReview(review)}
-                      disabled={analyzingReviewId === review.id}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.45rem',
-                        padding: '0.6rem 1.15rem',
-                        background: 'rgba(12, 83, 160, 0.1)',
-                        border: '1px solid rgba(12, 83, 160, 0.3)',
-                        color: '#0c53a0',
-                        borderRadius: '8px',
-                        fontSize: '0.82rem',
-                        fontWeight: 800,
-                        cursor: 'pointer'
-                      }}
-                    >
-                      {analyzingReviewId === review.id ? (
-                        <>
-                          <Loader2 size={14} className="animate-spin" />
-                          <span>Analyzing Code...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles size={14} />
-                          <span>AI Review Assistant</span>
-                        </>
-                      )}
-                    </button>
-                  )}
-
+              {/* Filter & Search Toolbar */}
+              <div className="pipeline-toolbar">
+                <div className="pipeline-filter-pills">
                   <button
-                    onClick={() => {
-                      toast.success(`Feedback note dispatched to ${review.studentName}!`, { icon: '📨' });
-                    }}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      padding: '0.6rem 1.25rem',
-                      background: '#0c53a0',
-                      color: '#ffffff',
-                      border: 'none',
-                      borderRadius: '8px',
-                      fontSize: '0.82rem',
-                      fontWeight: 800,
-                      cursor: 'pointer'
-                    }}
+                    onClick={() => setCallFilter('all')}
+                    className={`filter-pill-btn ${callFilter === 'all' ? 'active' : ''}`}
                   >
-                    <Send size={13} />
-                    <span>Send Mentor Note</span>
+                    All Sessions ({totalCallsCount})
+                  </button>
+                  <button
+                    onClick={() => setCallFilter('upcoming')}
+                    className={`filter-pill-btn ${callFilter === 'upcoming' ? 'active' : ''}`}
+                  >
+                    Upcoming ({upcomingCallsCount})
+                  </button>
+                  <button
+                    onClick={() => setCallFilter('completed')}
+                    className={`filter-pill-btn ${callFilter === 'completed' ? 'active' : ''}`}
+                  >
+                    Completed ({completedCallsCount})
                   </button>
                 </div>
+
+                <div className="pipeline-search-box">
+                  <Search size={14} />
+                  <input
+                    type="text"
+                    placeholder="Search by mentee or topic..."
+                    value={callSearchQuery}
+                    onChange={(e) => setCallSearchQuery(e.target.value)}
+                  />
+                  {callSearchQuery && (
+                    <button 
+                      onClick={() => setCallSearchQuery('')}
+                      className="clear-search-btn"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
 
-      {/* ── 6. WORKFLOW STEP 4: AI COURSE CREATOR STUDIO ─────────── */}
-      {activeWorkflowStep === 'creator' && (
-        <div>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <h3 style={{ fontSize: '1.4rem', fontWeight: 800, margin: '0 0 0.35rem 0' }}>
-              Gemini 3-Tier Course Creator Studio
-            </h3>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', margin: 0 }}>
-              Specify your subject area or target skills. Gemini AI will synthesize 3 structured masterclasses (Free, Low-Price, High-Price) with dynamic market pricing anchors.
-            </p>
-          </div>
+              {/* Calls Cards List */}
+              <div className="calls-list-grid">
+                {filteredCalls.length === 0 ? (
+                  <div className="empty-pipeline-box">
+                    <Video size={40} className="text-slate-400 mb-2" />
+                    <h4>No consultation calls matching your filter</h4>
+                    <p>New bookings placed by students will automatically appear in your active pipeline.</p>
+                  </div>
+                ) : (
+                  filteredCalls.map((call) => (
+                    <div 
+                      key={call.id} 
+                      className={`mentor-call-card ${call.status === 'Completed' ? 'call-completed' : 'call-scheduled'}`}
+                    >
+                      {/* Left: Mentee Meta */}
+                      <div className="call-card-mentee">
+                        <div className="mentee-avatar-wrap">
+                          <img 
+                            src={call.studentAvatar} 
+                            alt={call.studentName} 
+                            className="mentee-avatar-img"
+                            onError={(e) => {
+                              e.target.src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80";
+                            }}
+                          />
+                        </div>
+                        <div className="mentee-info">
+                          <h4 className="mentee-name">{call.studentName}</h4>
+                          <span className="mentee-email">{call.studentEmail}</span>
+                          {call.studentLinkedin && (
+                            <a 
+                              href={call.studentLinkedin}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mentee-linkedin-link"
+                              title="Inspect verified mentee LinkedIn profile"
+                            >
+                              <span>LinkedIn Profile</span>
+                              <ExternalLink size={11} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
 
-          {/* Embed the rich MentorCourseCreator */}
-          <MentorCourseCreator />
-        </div>
-      )}
+                      {/* Middle: Session Agenda */}
+                      <div className="call-card-agenda">
+                        <h5 className="agenda-topic">{call.topic}</h5>
+                        <p className="agenda-desc">{call.description}</p>
+                      </div>
+
+                      {/* Right Top: Date & Timing */}
+                      <div className="call-card-timing">
+                        <div className="timing-badge">
+                          <Calendar size={13} />
+                          <span>{call.date}</span>
+                        </div>
+                        <div className="timing-slot">
+                          <Clock size={12} />
+                          <span>{call.timeSlot}</span>
+                        </div>
+                        <div className="timing-pills-row">
+                          <span className="duration-pill">{call.duration}</span>
+                          <span className="fee-pill">{call.amount}</span>
+                        </div>
+                      </div>
+
+                      {/* Right Bottom: Actions */}
+                      <div className="call-card-actions">
+                        {call.status === 'Scheduled' ? (
+                          <>
+                            <a 
+                              href={call.meetingLink} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="btn-launch-meet"
+                              title="Open Google Meet session in a new tab"
+                            >
+                              <Video size={14} />
+                              <span>Join Meet</span>
+                            </a>
+                            <button 
+                              onClick={() => handleMarkCallCompleted(call.id)}
+                              className="btn-complete-call"
+                              title="Mark call completed to queue payment"
+                            >
+                              <Check size={13} />
+                              <span>Done</span>
+                            </button>
+                          </>
+                        ) : (
+                          <div className="completed-status-tag">
+                            <CheckCircle2 size={16} />
+                            <span>Completed & Settled</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ────────────────────────────────────────────────────────────
+              VIEW 2: COURSES PROGRESS & SYLLABUS TRACKING
+             ──────────────────────────────────────────────────────────── */}
+          {activeWorkflowStep === 'courses' && (
+            <div className="pipeline-view-container animate-fade-in">
+              {/* Compact Metrics Strip */}
+              <div className="compact-kpi-strip">
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-blue-subtle text-brand-blue">
+                    <BookOpen size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Active Masterclasses</span>
+                    <strong className="kpi-strip-val">{courses.length}</strong>
+                  </div>
+                </div>
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-green-subtle text-brand-green">
+                    <Users size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Active Learners</span>
+                    <strong className="kpi-strip-val">{totalStudentsEnrolled}</strong>
+                  </div>
+                </div>
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-amber-subtle text-brand-amber">
+                    <TrendingUp size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Avg Pacing Completion</span>
+                    <strong className="kpi-strip-val text-brand-green">84.3%</strong>
+                  </div>
+                </div>
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-purple-subtle text-brand-purple">
+                    <DollarSign size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Course Royalties</span>
+                    <strong className="kpi-strip-val">₹2,97,893</strong>
+                  </div>
+                </div>
+              </div>
+
+              {/* Course Progression Cards */}
+              <div className="courses-progress-wrapper">
+                <div className="courses-header-bar">
+                  <div>
+                    <h3 className="courses-title">Active Curriculum Delivery & Milestone Tracking</h3>
+                    <p className="courses-sub">Monitor cohort completion rates, module pacing, and syllabus milestones in real-time.</p>
+                  </div>
+                  <button 
+                    onClick={() => setActiveWorkflowStep('creator')}
+                    className="btn-create-course-header"
+                  >
+                    <Sparkles size={14} />
+                    <span>Create New Course with AI</span>
+                  </button>
+                </div>
+
+                <div className="courses-list-stack">
+                  {courses.map((course) => (
+                    <div key={course.id} className="course-progress-card">
+                      <div className="course-card-top">
+                        <div className="course-title-group">
+                          <h4 className="course-title">{course.title}</h4>
+                          <div className="course-meta-pills">
+                            <span className="pill-tier">{course.tier}</span>
+                            <span className="pill-price">{course.price}</span>
+                            <span className="pill-pacing">
+                              Pacing: <strong>{course.currentPacing}</strong>
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="course-stats-cluster">
+                          <div className="stat-cluster-item">
+                            <strong>{course.studentsEnrolled}</strong>
+                            <span>Students</span>
+                          </div>
+                          <div className="stat-cluster-item">
+                            <strong className="text-brand-green">{course.completionRate}%</strong>
+                            <span>Completion</span>
+                          </div>
+                          <div className="stat-cluster-item">
+                            <strong className="text-brand-amber">★ {course.avgRating}</strong>
+                            <span>Rating</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Progress Bar */}
+                      <div className="course-progress-track">
+                        <div 
+                          className="course-progress-fill"
+                          style={{ width: `${course.completionRate}%` }}
+                        />
+                      </div>
+
+                      {/* Modules Syllabus Breakdown */}
+                      {course.modules && (
+                        <div className="course-modules-grid">
+                          {course.modules.map((m) => (
+                            <div key={m.num} className="module-item-box">
+                              <div className="module-header">
+                                <span className="module-tag">Module {m.num}</span>
+                                <span className={`module-pct ${m.completion === 100 ? 'text-brand-green' : 'text-brand-blue'}`}>
+                                  {m.completion}%
+                                </span>
+                              </div>
+                              <span className="module-title" title={m.title}>{m.title}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ────────────────────────────────────────────────────────────
+              VIEW 3: STUDENT PROGRESS & AI CODE REVIEWS
+             ──────────────────────────────────────────────────────────── */}
+          {activeWorkflowStep === 'students' && (
+            <div className="pipeline-view-container animate-fade-in">
+              {/* Compact Metrics Strip */}
+              <div className="compact-kpi-strip">
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-amber-subtle text-brand-amber">
+                    <FileCode size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Pending Reviews</span>
+                    <strong className="kpi-strip-val text-brand-amber">{pendingReviewsCount}</strong>
+                  </div>
+                </div>
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-green-subtle text-brand-green">
+                    <CheckCircle2 size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Approved Milestones</span>
+                    <strong className="kpi-strip-val text-brand-green">
+                      {studentReviews.filter((r) => r.status.includes('Approved')).length}
+                    </strong>
+                  </div>
+                </div>
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-blue-subtle text-brand-blue">
+                    <Clock size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Avg Turnaround</span>
+                    <strong className="kpi-strip-val">3.2 hrs</strong>
+                  </div>
+                </div>
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-purple-subtle text-brand-purple">
+                    <Star size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Mentee Satisfaction</span>
+                    <strong className="kpi-strip-val">99.4%</strong>
+                  </div>
+                </div>
+              </div>
+
+              {/* Review Queue Cards */}
+              <div className="reviews-queue-wrapper">
+                <div className="courses-header-bar">
+                  <div>
+                    <h3 className="courses-title">Student Capstone & Code Evaluation Queue</h3>
+                    <p className="courses-sub">Inspect git repositories and execute Gemini AI Code Evaluator for automated rubric scoring.</p>
+                  </div>
+                </div>
+
+                <div className="reviews-cards-stack">
+                  {studentReviews.map((review) => (
+                    <div key={review.id} className="student-review-card">
+                      {/* Review Card Header */}
+                      <div className="review-card-top">
+                        <div className="review-student-info">
+                          <img 
+                            src={review.avatar} 
+                            alt={review.studentName} 
+                            className="review-student-avatar"
+                          />
+                          <div>
+                            <h4 className="review-student-name">{review.studentName}</h4>
+                            <span className="review-course-name">
+                              {review.courseTitle} • Submitted {review.submittedAt}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="review-top-actions">
+                          <span className={`review-status-badge ${review.status.includes('Approved') ? 'approved' : 'pending'}`}>
+                            {review.status}
+                          </span>
+                          <a 
+                            href={review.repoLink} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="btn-inspect-repo"
+                          >
+                            <ExternalLink size={13} />
+                            <span>Inspect Git Repo</span>
+                          </a>
+                        </div>
+                      </div>
+
+                      {/* Project Submission Details */}
+                      <div className="review-project-details">
+                        <h5 className="review-project-title">{review.projectTitle}</h5>
+                        <div className="code-viewer-container">
+                          <pre className="code-viewer-pre">
+                            <code>{review.codeSnippet}</code>
+                          </pre>
+                        </div>
+                      </div>
+
+                      {/* Gemini AI Evaluation Result */}
+                      {review.aiAnalysis && (
+                        <div className="ai-eval-box animate-fade-in">
+                          <div className="ai-eval-header">
+                            <Bot size={16} className="text-brand-blue" />
+                            <span>Gemini AI Code Evaluation (Score: {review.aiAnalysis.rating || 9.4}/10)</span>
+                          </div>
+                          <div className="ai-eval-body">
+                            <div className="ai-eval-section">
+                              <strong>Key Highlights:</strong>
+                              <ul>
+                                {review.aiAnalysis.highlights?.map((h, i) => (
+                                  <li key={i}>{h}</li>
+                                ))}
+                              </ul>
+                            </div>
+                            <div className="ai-eval-section">
+                              <strong>Recommended Mentee Improvements:</strong>
+                              <ul>
+                                {review.aiAnalysis.improvements?.map((imp, i) => (
+                                  <li key={i}>{imp}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Mentor Action Toolbar */}
+                      <div className="review-action-toolbar">
+                        {!review.aiAnalysis && (
+                          <button
+                            onClick={() => handleTriggerAIReview(review)}
+                            disabled={analyzingReviewId === review.id}
+                            className="btn-run-ai-review"
+                          >
+                            {analyzingReviewId === review.id ? (
+                              <>
+                                <Loader2 size={14} className="animate-spin" />
+                                <span>Analyzing Code with Gemini...</span>
+                              </>
+                            ) : (
+                              <>
+                                <Sparkles size={14} />
+                                <span>Analyze with Gemini AI</span>
+                              </>
+                            )}
+                          </button>
+                        )}
+
+                        <div className="review-feedback-input-group">
+                          <input
+                            type="text"
+                            placeholder="Add personalized mentor note..."
+                            value={feedbackInputs[review.id] || ''}
+                            onChange={(e) => setFeedbackInputs(prev => ({ ...prev, [review.id]: e.target.value }))}
+                            className="mentor-feedback-input"
+                          />
+                          <button
+                            onClick={() => handleSendFeedback(review.id, review.studentName)}
+                            className="btn-send-feedback"
+                          >
+                            <Send size={13} />
+                            <span>Sign Off & Send</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ────────────────────────────────────────────────────────────
+              VIEW 4: AI COURSE CREATOR STUDIO
+             ──────────────────────────────────────────────────────────── */}
+          {activeWorkflowStep === 'creator' && (
+            <div className="pipeline-view-container animate-fade-in">
+              <div className="creator-view-wrapper">
+                <MentorCourseCreator />
+              </div>
+            </div>
+          )}
+
+          {/* ────────────────────────────────────────────────────────────
+              VIEW 5: EARNINGS & PERFORMANCE ANALYTICS
+             ──────────────────────────────────────────────────────────── */}
+          {activeWorkflowStep === 'earnings' && (
+            <div className="pipeline-view-container animate-fade-in">
+              <div className="compact-kpi-strip">
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-purple-subtle text-brand-purple">
+                    <DollarSign size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Gross Revenue</span>
+                    <strong className="kpi-strip-val">₹{(totalConsultationEarnings + 297893).toLocaleString('en-IN')}</strong>
+                  </div>
+                </div>
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-blue-subtle text-brand-blue">
+                    <CreditCard size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Next Payout Cycle</span>
+                    <strong className="kpi-strip-val">Oct 15, 2026</strong>
+                  </div>
+                </div>
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-green-subtle text-brand-green">
+                    <CheckCircle2 size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Settlement Status</span>
+                    <strong className="kpi-strip-val text-brand-green">Verified Direct Deposit</strong>
+                  </div>
+                </div>
+                <div className="kpi-strip-item">
+                  <div className="kpi-strip-icon bg-amber-subtle text-brand-amber">
+                    <Star size={18} />
+                  </div>
+                  <div>
+                    <span className="kpi-strip-label">Reputation Tier</span>
+                    <strong className="kpi-strip-val text-brand-amber">Elite Master Tier</strong>
+                  </div>
+                </div>
+              </div>
+
+              {/* Breakdown Cards */}
+              <div className="earnings-grid-container">
+                <div className="earnings-card">
+                  <h4 className="earnings-card-title">Consultation Earnings Breakdown</h4>
+                  <div className="earnings-rows-list">
+                    <div className="earnings-row">
+                      <span>Completed 1:1 Sessions ({completedCallsCount})</span>
+                      <strong>₹{(completedCallsCount * 2500).toLocaleString('en-IN')}</strong>
+                    </div>
+                    <div className="earnings-row">
+                      <span>Scheduled Consultations In-Escrow ({upcomingCallsCount})</span>
+                      <strong>₹{(upcomingCallsCount * 2500).toLocaleString('en-IN')}</strong>
+                    </div>
+                    <div className="earnings-row highlight">
+                      <span>Total 1:1 Consultation Revenue</span>
+                      <strong>₹{totalConsultationEarnings.toLocaleString('en-IN')}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="earnings-card">
+                  <h4 className="earnings-card-title">Course Royalties & Distribution</h4>
+                  <div className="earnings-rows-list">
+                    <div className="earnings-row">
+                      <span>Generative AI Masterclass (42 Mentees)</span>
+                      <strong>₹1,67,958</strong>
+                    </div>
+                    <div className="earnings-row">
+                      <span>React 19 & Next.js 15 Masterclass (24 Mentees)</span>
+                      <strong>₹47,976</strong>
+                    </div>
+                    <div className="earnings-row highlight">
+                      <span>Cumulative Course Royalties</span>
+                      <strong>₹2,97,893</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </main>
+      </div>
     </div>
   );
 };

@@ -83,7 +83,7 @@ const curatedJobPostings = [
 ];
 
 const Dashboard = () => {
-  const { user, logout, updateUser } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   // Strict role enforcement: Student and Mentor dashboards are strictly mutually exclusive
@@ -95,39 +95,23 @@ const Dashboard = () => {
     toast.success('Logged out successfully');
   };
 
-  const handleSwitchRole = (newRole) => {
-    if (updateUser) {
-      updateUser({ ...user, role: newRole });
-    } else {
-      localStorage.setItem('auth_user', JSON.stringify({ ...user, role: newRole }));
-      window.location.reload();
-    }
-    toast.success(`Switched to ${newRole === 'mentor' ? 'Mentor Studio' : 'Student Portal'} view`, {
-      icon: newRole === 'mentor' ? '🛡️' : '🎓'
-    });
-  };
-
   // 1. STRICT MENTOR ROLE AUTHORIZATION:
   // When a mentor logs in, they only see the dedicated Mentor Studio
-  // (1:1 Calls pipeline, Courses progress, Student progress tracking, and AI Course Creator)
   if (isMentor) {
     return (
       <MentorDashboard
         user={user}
         onLogout={handleLogout}
-        onSwitchToStudent={() => handleSwitchRole('student')}
       />
     );
   }
 
   // 2. STRICT STUDENT ROLE AUTHORIZATION:
   // When a student logs in, they only see the personal Student Dashboard
-  // (Enrolled courses, AI Resume builder, Mock interviews, Job postings, Applications)
   return (
     <StudentDashboard
       user={user}
       onApplyMentor={() => navigate('/mentor-onboarding')}
-      onSwitchToMentor={() => handleSwitchRole('mentor')}
       curatedJobPostings={curatedJobPostings}
       onLogout={handleLogout}
     />
