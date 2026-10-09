@@ -390,7 +390,7 @@ const MentorBookingPage = () => {
               <span>Verified Industry Council</span>
             </div>
             <h1 className="mentor-hero-title">
-              Connect 1:1 with Top Academic & Tech Mentors
+              Connect with Top Academic & Tech Mentors
             </h1>
             <p className="mentor-hero-desc">
               Browse verified leaders across Generative AI, Cloud Systems, Distributed Architecture, Big Data, and Computational Biology. Select a mentor to configure your custom session goals, pick an available slot, and launch direct Google Meet mentorship.

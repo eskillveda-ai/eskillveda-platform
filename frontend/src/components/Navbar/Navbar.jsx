@@ -77,7 +77,7 @@ const Navbar = ({ toggleTheme, theme }) => {
     { label: 'Home', url: '/' },
     { label: 'AI School', url: '/ai-school', badge: 'VidyAI', badgeVariant: 'ai' },
     { label: 'Courses', url: '/courses', hasDropdown: true },
-    { label: '1:1 Mentors', url: '/book-mentor', badge: '1:1', badgeVariant: 'pro' },
+    { label: 'Mentors', url: '/book-mentor', badge: '1:1', badgeVariant: 'pro' },
     { label: 'Hiring Platform', url: '/hiring-platform', badge: 'PRO', badgeVariant: 'pro' },
     { label: 'AI Tools', url: '/ai-tools', badgeVariant: 'default' },
     { label: 'Blogs', url: '/blogs' },

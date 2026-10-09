@@ -64,9 +64,9 @@ const CombinedSections = () => {
       onClick: () => navigate('/community'),
     },
     {
-      title: '1:1 Live Mock & Mentorship',
+      title: 'Live Technical Mock & Mentorship',
       description:
-        'Book customized resume reviews, technical mock interviews, and career navigation sessions.',
+        'Book customized resume reviews, technical mock interviews, and career navigation sessions with senior mentors.',
       icon: Calendar,
       badge: '1:1 Sessions',
       onClick: () => navigate('/book-mentor'),

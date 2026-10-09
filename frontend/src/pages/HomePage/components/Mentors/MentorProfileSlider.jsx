@@ -59,7 +59,7 @@ const MentorProfileSlider = () => {
           <div className="flex flex-col gap-1">
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)] flex items-center gap-1.5">
               <Sparkles size={13} />
-              Top Industry Guidance • 1:1 Private Mentorship
+              Top Industry Guidance • Verified Academic Council
             </span>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-text-primary)] m-0 flex items-center gap-2">
               <Users size={22} className="text-[var(--color-accent)]" />
