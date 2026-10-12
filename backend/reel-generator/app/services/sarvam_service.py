@@ -78,39 +78,87 @@ class SarvamService:
 
         logger.info(f"[Sarvam] Requesting Indian TTS (Language: {target_lang}, Speaker: {target_speaker}, Model: bulbul:v3)...")
 
-        payload = {
-            "inputs": [text[:990]],  # Sarvam character input limit
-            "target_language_code": target_lang,
-            "speaker": target_speaker,
-            "pitch": 0,
-            "pace": 1.05,
-            "loudness": 1.5,
-            "speech_sample_rate": 22050,
-            "enable_preprocessing": True,
-            "model": "bulbul:v3"
-        }
+        # Sarvam Bulbul v3 strict constraint: input string must be <= 500 characters.
+        # Split text into natural sentence chunks of max 450 chars.
+        def _split_into_chunks(full_text: str, max_len: int = 420) -> List[str]:
+            sentences = re.split(r'([.!?।\n]+)', full_text)
+            chunks = []
+            curr = ""
+            for s in sentences:
+                if len(curr) + len(s) <= max_len:
+                    curr += s
+                else:
+                    if curr.strip():
+                        chunks.append(curr.strip())
+                    curr = s
+            if curr.strip():
+                chunks.append(curr.strip())
+            return chunks if chunks else [full_text[:max_len]]
+
+        text_chunks = _split_into_chunks(text)
+        logger.info(f"[Sarvam] Split narration text ({len(text)} chars) into {len(text_chunks)} chunk(s).")
 
         headers = {
             "api-subscription-key": api_key,
             "Content-Type": "application/json"
         }
 
-        resp = requests.post("https://api.sarvam.ai/text-to-speech", json=payload, headers=headers, timeout=25)
-        if resp.status_code != 200:
-            raise Exception(f"[Sarvam] API returned {resp.status_code}: {resp.text}")
+        collected_audio_bytes = []
+        import wave
+        import io
 
-        data = resp.json()
-        audios = data.get("audios", [])
-        if not audios:
-            raise Exception("[Sarvam] API returned empty audio data.")
+        for c_idx, chunk in enumerate(text_chunks):
+            if not chunk.strip():
+                continue
+            payload = {
+                "inputs": [chunk.strip()],
+                "target_language_code": target_lang,
+                "speaker": target_speaker,
+                "pitch": 0,
+                "pace": 1.05,
+                "loudness": 1.5,
+                "speech_sample_rate": 22050,
+                "enable_preprocessing": True,
+                "model": "bulbul:v3"
+            }
 
-        audio_b64 = audios[0]
-        # Decode base64 audio and save
-        audio_bytes = base64.b64decode(audio_b64)
-        with open(audio_path, "wb") as f:
-            f.write(audio_bytes)
+            resp = requests.post("https://api.sarvam.ai/text-to-speech", json=payload, headers=headers, timeout=25)
+            if resp.status_code != 200:
+                raise Exception(f"[Sarvam] API returned {resp.status_code}: {resp.text}")
 
-        logger.info(f"[Sarvam] Audio generated successfully ({len(audio_bytes)} bytes) at {audio_path}")
+            data = resp.json()
+            audios = data.get("audios", [])
+            if not audios:
+                raise Exception("[Sarvam] API returned empty audio data.")
+
+            chunk_bytes = base64.b64decode(audios[0])
+            collected_audio_bytes.append(chunk_bytes)
+
+        if not collected_audio_bytes:
+            raise Exception("[Sarvam] No audio segments synthesized.")
+
+        # Stitch WAV audio segments together
+        if len(collected_audio_bytes) == 1:
+            final_audio_bytes = collected_audio_bytes[0]
+            with open(audio_path, "wb") as f:
+                f.write(final_audio_bytes)
+        else:
+            # Concatenate WAV files preserving audio header parameters
+            output_wav_io = io.BytesIO()
+            with wave.open(io.BytesIO(collected_audio_bytes[0]), 'rb') as first_wav:
+                params = first_wav.getparams()
+                with wave.open(output_wav_io, 'wb') as out_wav:
+                    out_wav.setparams(params)
+                    out_wav.writeframes(first_wav.readframes(first_wav.getnframes()))
+                    for extra_bytes in collected_audio_bytes[1:]:
+                        with wave.open(io.BytesIO(extra_bytes), 'rb') as next_wav:
+                            out_wav.writeframes(next_wav.readframes(next_wav.getnframes()))
+            final_audio_bytes = output_wav_io.getvalue()
+            with open(audio_path, "wb") as f:
+                f.write(final_audio_bytes)
+
+        audio_b64 = base64.b64encode(final_audio_bytes).decode('utf-8')
+        logger.info(f"[Sarvam] Audio generated successfully ({len(final_audio_bytes)} bytes) at {audio_path}")
 
         # Compute audio duration and distribute word timestamps for subtitles
         words_data = SarvamService._compute_word_boundaries(text, audio_path)

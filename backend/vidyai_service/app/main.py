@@ -36,10 +36,10 @@ GEMINI_API_KEY = os.environ.get("VITE_GEMINI_API_KEY", "AIzaSyAew19X0LjoaGN0vDXG
 SARVAM_API_KEY = os.environ.get("SARVAM_API_KEY", "sk_5ucb2imz_fEyUD1ASTFYENE7YrnrM25st")
 TAVILY_API_KEY = os.environ.get("TAVILY_API_KEY", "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")
 
-PRIMARY_MODEL = "gemini-3.7-flash"
+PRIMARY_MODEL = "gemini-3.8-flash"
 IMAGE_MODEL = "gemini-3.1-flash-lite-image"
 TRANSLATE_MODEL = "gemini-3.5-live-translate-preview"
-FALLBACK_MODELS = ["gemini-3.1-flash-lite", "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-2.5-flash"]
+FALLBACK_MODELS = ["gemini-3.7-flash", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-flash-latest"]
 
 app = FastAPI(
     title="VidyAI - AI School Agentic Service",
@@ -158,7 +158,10 @@ async def execute_gemini(
                 ],
                 "generationConfig": {
                     "temperature": temperature,
-                    "maxOutputTokens": 3000
+                    "maxOutputTokens": 3000,
+                    "thinkingConfig": {
+                        "thinkingLevel": "low"
+                    }
                 }
             }
             
@@ -836,6 +839,111 @@ Return ONLY the raw JSON without markdown code backticks."""
             "pdfMaterial": f"# {topic}\n\n## 📚 Comprehensive Study Handout\n\n### 1. Concept Overview\n\nSummary notes for {topic} in {ctx.board} Class {ctx.classLevel} {ctx.subject}.",
             "subtopics": ch.get("topics", [f"{topic} Fundamentals", f"{topic} Mechanism", f"{topic} Formulas", f"{topic} Applications"])
         }
+
+# --- 6. Tavily Educational Diagrams & Charts Search ---
+
+class DiagramSearchRequest(BaseModel):
+    query: str = Field(..., description="Topic or concept to search diagrams for")
+    subject: Optional[str] = "Science"
+    classLevel: Optional[str] = "10"
+    board: Optional[str] = "CBSE"
+    maxResults: Optional[int] = 6
+
+@app.post("/api/v1/vidyai/search-diagrams")
+async def search_diagrams_with_tavily(req: DiagramSearchRequest):
+    tavily_key = TAVILY_API_KEY
+    search_query = f"{req.query} educational diagram labeled chart process {req.subject} CBSE NCERT school"
+    images = []
+    results = []
+    
+    if tavily_key:
+        try:
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                tav_res = await client.post(
+                    "https://api.tavily.com/search",
+                    json={
+                        "api_key": tavily_key,
+                        "query": search_query,
+                        "include_images": True,
+                        "include_image_descriptions": True,
+                        "max_results": req.maxResults
+                    }
+                )
+                if tav_res.status_code == 200:
+                    data = tav_res.json()
+                    images = data.get("images", [])
+                    results = data.get("results", [])
+        except Exception as e:
+            print(f"[VidyAI Backend] Tavily diagram search error: {e}")
+            
+    return {
+        "query": req.query,
+        "images": images,
+        "results": results[:3],
+        "hasExistingDiagrams": len(images) > 0,
+        "source": "Tavily Educational Visual Search" if images else "Curriculum Visual Engine"
+    }
+
+# --- 7. Sarvam AI Neural Voiceover for Smartboard ---
+
+class SmartboardTTSRequest(BaseModel):
+    text: str = Field(..., description="Narration script text to speak")
+    language_code: Optional[str] = Field(default="hi-IN", description="Target Indian language code: hi-IN, en-IN, as-IN, bn-IN, etc.")
+    speaker: Optional[str] = Field(default="aditya", description="Bulbul speaker: aditya (Male), priya (Female), rahul (Male), ritu (Female)")
+
+@app.post("/api/v1/vidyai/sarvam-tts")
+async def generate_smartboard_sarvam_tts(req: SmartboardTTSRequest):
+    if not SARVAM_API_KEY:
+        return {"success": False, "error": "SARVAM_API_KEY is not configured", "audio_data_uri": None}
+    
+    speaker_name = req.speaker.lower() if req.speaker else "aditya"
+    if speaker_name in ["anushka", "vidya", "female", "priya"]:
+        speaker_name = "priya"
+    elif speaker_name in ["male", "master", "teacher", "aditya"]:
+        speaker_name = "aditya"
+    elif speaker_name in ["rahul", "abhilash"]:
+        speaker_name = "rahul"
+    elif speaker_name in ["ritu", "neha", "kavya"]:
+        speaker_name = "ritu"
+    else:
+        speaker_name = "aditya"
+        
+    lang = req.language_code or "hi-IN"
+    sarvam_valid_langs = ["hi-IN", "bn-IN", "kn-IN", "ml-IN", "mr-IN", "od-IN", "pa-IN", "ta-IN", "te-IN", "gu-IN", "en-IN"]
+    if lang not in sarvam_valid_langs:
+        lang = "hi-IN"
+        
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.post(
+                "https://api.sarvam.ai/text-to-speech",
+                headers={
+                    "api-subscription-key": SARVAM_API_KEY,
+                    "Content-Type": "application/json"
+                },
+                json={
+                    "inputs": [req.text[:900]],
+                    "target_language_code": lang,
+                    "speaker": speaker_name,
+                    "model": "bulbul:v3"
+                }
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                audios = data.get("audios", [])
+                if audios and len(audios) > 0:
+                    b64 = audios[0]
+                    return {
+                        "success": True,
+                        "audio_data_uri": f"data:audio/wav;base64,{b64}",
+                        "audio_base64": b64,
+                        "speaker": speaker_name,
+                        "language": lang,
+                        "engine": "Sarvam AI Bulbul v3"
+                    }
+            return {"success": False, "error": f"Sarvam TTS HTTP {resp.status_code}: {resp.text}"}
+    except Exception as e:
+        return {"success": False, "error": f"Sarvam TTS exception: {str(e)}"}
 
 @app.get("/")
 def health():

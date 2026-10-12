@@ -4,6 +4,11 @@ import asyncio
 import logging
 from app.config import settings
 
+try:
+    import edge_tts
+except ImportError:
+    edge_tts = None
+
 logger = logging.getLogger(__name__)
 
 # List of highly engaging and realistic voice choices
@@ -34,14 +39,25 @@ class TTSService:
         audio_path = os.path.join(settings.TEMP_DIR, f"{output_filename}.mp3")
         words_path = os.path.join(settings.TEMP_DIR, f"{output_filename}_words.json")
         
-        # Run async function synchronously
-        asyncio.run(TTSService._async_generate_speech(text, voice, audio_path, words_path))
+        # Run async function safely whether an event loop is running or not
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = None
+
+        if loop and loop.is_running():
+            import concurrent.futures
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                pool.submit(asyncio.run, TTSService._async_generate_speech(text, voice, audio_path, words_path)).result()
+        else:
+            asyncio.run(TTSService._async_generate_speech(text, voice, audio_path, words_path))
         
         return audio_path, words_path
 
     @staticmethod
     async def _async_generate_speech(text: str, voice: str, audio_path: str, words_path: str):
-        import edge_tts
+        if not edge_tts:
+            raise ImportError("edge_tts package is not installed. Please run: pip install edge-tts")
         
         logger.info(f"Generating TTS using voice '{voice}'...")
         communicate = edge_tts.Communicate(text, voice, boundary="WordBoundary")

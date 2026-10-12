@@ -27,6 +27,8 @@ dist-ssr
 **/.env*
 !**/.env.example
 *client_secret*.json
+*token*.json
+youtube_tokens_store.json
 
 # Python
 __pycache__/

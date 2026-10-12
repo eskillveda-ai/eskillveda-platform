@@ -13,7 +13,9 @@ const GATEWAY_URL =
 
 // Google Gemini Model Hierarchy
 export const GEMINI_MODELS = [
-  { id: "gemini-3.7-flash", label: "Gemini 3.7 Flash (Medium Reasoning)", type: "Reasoning & Socratic", isPrimary: true },
+  { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash (Low Reasoning)", type: "Reasoning & Socratic", isPrimary: true },
+  { id: "gemini-3.7-flash", label: "Gemini 3.7 Flash", type: "Reasoning & Socratic", isPrimary: false },
+  { id: "gemini-3.5-flash", label: "Gemini 3.5 Flash", type: "General Fast", isPrimary: false },
   { id: "gemini-3.1-flash-lite", label: "Gemini 3.1 Flash-Lite (Fast Live)", type: "General Fast", isPrimary: false },
   { id: "gemini-flash-latest", label: "Gemini Flash Latest", type: "General Fast", isPrimary: false },
   { id: "gemini-3.1-flash-lite-image", label: "Gemini 3.1 Flash-Lite Image (Vision & OCR)", type: "Image / Vision", isPrimary: false },
@@ -28,7 +30,7 @@ export const GEMINI_MODELS = [
 async function callGeminiDirect({
   prompt,
   systemInstruction = "",
-  model = "gemini-3.7-flash",
+  model = "gemini-3.8-flash",
   apiKey = null,
   temperature = 0.35,
   responseSchema = null,
@@ -71,6 +73,9 @@ async function callGeminiDirect({
         generationConfig: {
           temperature: temperature,
           maxOutputTokens: 3000,
+          thinkingConfig: {
+            thinkingLevel: "low"
+          }
         }
       };
 
@@ -162,21 +167,25 @@ $$F = m \\cdot a$$
  */
 export async function askSocraticTutor({
   message,
+  question,
   curriculumContext,
   language = "en",
   history = [],
   apiKey = null,
-  model = "gemini-3.7-flash"
+  model = "gemini-3.8-flash"
 }) {
   const { board = "CBSE", classLevel = "10", subject = "Science", chapter = null, topic = null } = curriculumContext;
+  const userQuery = message || question || "Explain this concept in simple words";
 
   const langDirective = language === "as" 
     ? "Respond primarily in clear, natural Assamese (অসমীয়া) script while maintaining standard scientific and mathematical English terms and LaTeX formulas in brackets for board exam clarity."
     : language === "hi"
     ? "Respond in natural Hindi (हिंदी) with standard scientific terms and LaTeX formulas."
+    : language === "bn"
+    ? "Respond in natural Bengali (বাংলা) with standard scientific terms and LaTeX formulas."
     : "Respond in engaging, clear, age-appropriate English.";
 
-  const systemInstruction = `You are "VidyAI", the premier Socratic AI Tutor on the eSkillVeda platform, powered by Google Gemini 3.7 Flash Medium.
+  const systemInstruction = `You are "VidyAI", the premier Socratic AI Tutor on the eSkillVeda platform, powered by Google Gemini 3.8 Flash with low thinking level.
 You are dedicated to teaching ${board} Class ${classLevel} students studying ${subject}.
 Current Active Context:
 - Board: ${board}
@@ -186,7 +195,7 @@ ${chapter ? `- Chapter: ${chapter.title} (Chapter ${chapter.number})` : ""}
 ${topic ? `- Current Topic: ${topic}` : ""}
 
 Pedagogical & Visual Learning Directives:
-1. Always teach using the SOCRATIC METHOD: break concepts into intuitive steps, provide relatable real-life analogies (e.g., cricket, cycling, daily weather in Assam/India), and ask engaging follow-up check questions.
+1. Always teach using the SOCRATIC METHOD: break concepts into intuitive steps, provide relatable real-life analogies (e.g., cricket, cycling, daily life), and ask engaging follow-up check questions.
 2. SUPPORT VISUAL LEARNERS:
    - Provide a visual ASCII / Box diagram or flowchart in a \`\`\`diagram code block whenever describing a process, reaction, circuit, biological pathway, or concept relationship (e.g. \`[Stage 1] ──▶ [Stage 2] ──▶ [Stage 3]\`).
    - Use clean Markdown comparison tables with headers (\`| Property | Concept A | Concept B |\`) when comparing topics.
@@ -208,7 +217,7 @@ Pedagogical & Visual Learning Directives:
       .join("\n\n");
   }
 
-  const fullPrompt = `${conversationHistoryText ? `Conversation History:\n${conversationHistoryText}\n\n` : ""}Student Query: "${message}"\n\nProvide your comprehensive, syllabus-grounded Socratic response with rich LaTeX math and visual learning aids.`;
+  const fullPrompt = `${conversationHistoryText ? `Conversation History:\n${conversationHistoryText}\n\n` : ""}Student Query: "${userQuery}"\n\nProvide your comprehensive, syllabus-grounded Socratic response with rich LaTeX math and visual learning aids.`;
 
   return await callGeminiDirect({
     prompt: fullPrompt,
@@ -542,6 +551,8 @@ Provide:
  * Tavily Live Syllabus & Chapter Explorer
  * Searches real-time NCERT/Board syllabus and synthesizes chapters dynamically
  */
+export const searchSyllabusChapters = searchChaptersWithTavily;
+
 export async function searchChaptersWithTavily({
   board = "CBSE",
   classLevel = "10",
@@ -593,7 +604,7 @@ Return ONLY raw JSON.`;
     const res = await callGeminiDirect({
       prompt,
       systemInstruction: "You are a curriculum synthesizer.",
-      model: "gemini-3.7-flash",
+      model: "gemini-3.8-flash",
       apiKey,
       temperature: 0.2,
       responseSchema: true
@@ -909,14 +920,24 @@ Return ONLY valid JSON.`;
 export async function prepareSmartClassroom({
   curriculumContext,
   topic = null,
+  language = "en",
   apiKey = null
 }) {
   const { board = "CBSE", classLevel = "10", subject = "Science", chapter = null } = curriculumContext;
   const activeTopic = topic || chapter?.title || "Key Curriculum Chapter";
 
-  const prompt = `Synthesize a complete Smart Classroom multimedia lesson for ${board} Class ${classLevel} ${subject}.
+  const langInstruction = language === "as"
+    ? "Generate the chalk notes, titles, analogies and cards primarily in natural Assamese (অসমীয়া) script with English technical terms in brackets."
+    : language === "hi"
+    ? "Generate the chalk notes, titles, analogies and cards in clear natural Hindi (हिंदी) with English technical terms."
+    : language === "bn"
+    ? "Generate the chalk notes, titles, analogies and cards in clear Bengali (বাংলা) with English technical terms."
+    : "Generate in clear, engaging, age-appropriate English.";
+
+  const prompt = `Synthesize an authentic Smart Classroom lesson for ${board} Class ${classLevel} ${subject}.
 Chapter: "${chapter?.title || activeTopic}"
 Topic: "${activeTopic}"
+Language Directive: ${langInstruction}
 
 Provide a rich JSON object matching this schema:
 {
@@ -952,8 +973,8 @@ Return ONLY valid JSON.`;
   try {
     const res = await callGeminiDirect({
       prompt,
-      systemInstruction: "You are a master curriculum slide and textbook learning material generator.",
-      model: "gemini-3.7-flash",
+      systemInstruction: `You are a master curriculum slide and textbook learning material generator powered by gemini-3.8-flash with thinking level low. ${langInstruction}`,
+      model: "gemini-3.8-flash",
       apiKey,
       temperature: 0.25,
       responseSchema: true
@@ -1013,3 +1034,222 @@ Return ONLY valid JSON.`;
     };
   }
 }
+
+/**
+ * Search authentic educational diagrams, charts and process illustrations using Tavily
+ */
+export async function searchDiagramsWithTavily({
+  topic,
+  subject = "Science",
+  classLevel = "10",
+  board = "CBSE",
+  maxResults = 5
+}) {
+  try {
+    const res = await fetch("http://localhost:8000/api/v1/vidyai/search-diagrams", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: topic,
+        subject,
+        classLevel,
+        board,
+        maxResults
+      })
+    });
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (err) {
+    console.warn("[VidyAI Frontend] Tavily gateway search fallback:", err);
+  }
+
+  // Fallback direct or simulated
+  return {
+    query: topic,
+    images: [],
+    results: [],
+    hasExistingDiagrams: false
+  };
+}
+
+/**
+ * Synthesize authentic Indian neural voiceover using Sarvam AI Bulbul v3
+ * Supports Male (Aditya, Rahul) and Female (Priya, Anushka, Ritu) teachers across Indic languages
+ */
+/**
+ * Synthesize authentic Indian neural voiceover using Sarvam AI Bulbul v3
+ * Supports Male (Aditya, Rahul) and Female (Priya, Anushka, Ritu) teachers across Indic languages
+ */
+export async function generateSarvamSmartboardVoice({
+  text,
+  language = "en-IN",
+  speaker = "aditya"
+}) {
+  try {
+    const res = await fetch("http://localhost:8000/api/v1/vidyai/sarvam-tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text,
+        language_code: language,
+        speaker
+      })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success && (data.audio_data_uri || data.audio_base64)) {
+        return data;
+      }
+    }
+  } catch (err) {
+    console.warn("[VidyAI Frontend] Sarvam TTS gateway fallback:", err);
+  }
+
+  return { success: false, audio_data_uri: null };
+}
+
+/**
+ * Synthesize an authentic AI Classroom Teacher explanation for the Smartboard
+ * Powered by Google Gemini 3.8 Flash (with low thinking level).
+ * Rather than merely reading out the static text on the smartboard, this AI Teacher Agent
+ * acts like an experienced offline classroom teacher pointing to the board, explaining the intuition,
+ * providing real-world analogies, and speaking warmly in the selected Indian language.
+ */
+export async function generateSmartboardTeacherSpeech({
+  smartboardContext,
+  activeScreen = 1,
+  language = "en",
+  teacherGender = "female",
+  subject = "Science",
+  classLevel = "10",
+  board = "CBSE",
+  chapter = null,
+  subtopic = null,
+  apiKey = null
+}) {
+  const teacherName = teacherGender === "female" ? "Anushka Ma'am" : "Master Aditya";
+  const langNames = {
+    hi: "Hindi (हिंदी)",
+    as: "Assamese (অসমীয়া)",
+    bn: "Bengali (বাংলা)",
+    en: "English"
+  };
+  const targetLangName = langNames[language] || "English";
+
+  const screenNames = {
+    1: "Screen 1: Core Concept, Formal Definition, and Blackboard Notes",
+    2: "Screen 2: Visual Flow Diagrams, Process Schematics, and Dynamic Concept GIF",
+    3: "Screen 3: Step-by-Step Derivation and Mathematical Problem Solving",
+    4: "Screen 4: Board Examination High-Yield Tips, Pitfalls, and Quick Revision"
+  };
+  const currentScreenName = screenNames[activeScreen] || `Screen ${activeScreen}`;
+
+  const prompt = `You are an inspiring, experienced Indian classroom school teacher named ${teacherName} teaching Class ${classLevel} ${subject} (${board} Board).
+You are standing in front of an interactive 4K smartboard in an offline classroom full of attentive students.
+
+CURRENT SMARTBOARD DISPLAY CONTEXT:
+- Topic / Subtopic: ${smartboardContext?.title || subtopic?.title || "Classroom Concept"}
+- Active Smartboard Screen: ${currentScreenName}
+- Core Concept on Board: ${smartboardContext?.concept || "Curriculum fundamentals"}
+- Chapter: ${chapter?.title || "Current Chapter"}
+
+CRITICAL RULES FOR AI TEACHER EXPLANATION:
+1. DO NOT merely recite or read out the text written on the smartboard word-for-word. Students are already looking at the smartboard.
+2. EXPLAIN the concept using the smartboard as visual context. Refer directly to elements on the board (e.g., "Look at the key definition on the board...", "Notice this formula in the chalk box...", "Observe the flow in the diagram...").
+3. GIVE A RELATABLE EVERYDAY ANALOGY that Indian students understand immediately (e.g., comparing food/calories to vehicle fuel, cells to busy factories, circuits to water pipes, cricket strategies).
+4. SPEAK in a warm, motivating, clear teacher voice in ${targetLangName}. Use natural spoken phrases (e.g. in Hindi: "नमस्ते बच्चों, ब्लैकबोर्ड पर ध्यान दीजिए...", in Assamese: "নমস্কাৰ মৰমৰ ছাত্ৰ-ছাত্ৰীসকল, ব্লেকবৰ্ডলৈ মন কৰক...", in Bengali: "নমস্কার ছাত্রছাত্রীরা, ব্ল্যাকবোর্ডের দিকে তাকাও...").
+5. LENGTH: 50 to 75 spoken words total (around 3 to 4 punchy sentences). Keep it crisp for voiceover audio synthesis.
+6. OUTPUT FORMAT: Output ONLY the spoken words directly. NO asterisks, NO markdown bolding, NO emojis, NO labels.`;
+
+  try {
+    const res = await callGeminiDirect({
+      prompt,
+      model: "gemini-3.8-flash",
+      temperature: 0.35,
+      apiKey
+    });
+
+    if (res?.text && res.text.trim().length > 15) {
+      const cleanSpokenText = res.text
+        .replace(/[*#_~`]/g, "")
+        .replace(/^["']|["']$/g, "")
+        .trim();
+      return {
+        speechText: cleanSpokenText,
+        modelUsed: res.modelUsed || "gemini-3.8-flash",
+        teacherName,
+        language
+      };
+    }
+  } catch (err) {
+    console.warn("[VidyAI Service] Teacher voice generation fallback:", err);
+  }
+
+  // Heuristic pedagogical fallback with real analogies (not mere reading)
+  return {
+    speechText: getFallbackTeacherSpeech({
+      screen: activeScreen,
+      language,
+      teacherGender,
+      title: smartboardContext?.title || subtopic?.title || "Components of Food",
+      concept: smartboardContext?.concept
+    }),
+    modelUsed: "offline-pedagogy-heuristic",
+    teacherName,
+    language
+  };
+}
+
+/**
+ * Fallback pedagogical teacher explanations with everyday analogies
+ */
+function getFallbackTeacherSpeech({ screen, language, teacherGender, title, concept }) {
+  const isFemale = teacherGender === "female";
+  const teacher = isFemale ? "Anushka Ma'am" : "Master Aditya";
+
+  if (language === "hi") {
+    if (screen === 1) {
+      return `नमस्ते विद्यार्थियों, मैं ${teacher}। ब्लैकबोर्ड पर लिखे मुख्य बिंदुओं को ध्यान से देखिए। जैसे किसी गाड़ी को चलाने के लिए पेट्रोल चाहिए और मजबूत ढांचे के लिए स्टील, ठीक वैसे ही हमारे शरीर के लिए कार्बोहाइड्रेट ऊर्जा का पेट्रोल है और प्रोटीन शरीर के विकास का आधार है। इन महत्वपूर्ण परिभाषाओं को अपनी कॉपी में नोट कर लीजिए।`;
+    } else if (screen === 2) {
+      return `बच्चों, स्क्रीन दो पर दिए गए आधिकारिक रेखाचित्र को देखिए। यहां ऊर्जा और पोषक तत्वों का पूरा प्रवाह दर्शाया गया है। जब आप इस प्रवाह को एक व्यवस्थित नक्शे की तरह समझेंगे, तो जीवविज्ञान का हर सिद्धांत आपकी उंगलियों पर होगा।`;
+    } else if (screen === 3) {
+      return `आइए अब स्क्रीन तीन पर गणितीय गणना को एक जासूस की तरह हल करते हैं। सबसे पहले दिए गए मानों को पहचानिए, फिर सही सूत्र का चयन कीजिए और चरण दर चरण गणना करके उत्तर को बॉक्स में लिखिए।`;
+    } else {
+      return `स्क्रीन चार पर दिए गए बोर्ड परीक्षा के विशेष सुझावों पर नजर डालिए। परीक्षा में पूरे अंक पाने के लिए हमेशा सूत्रों को बॉक्स में बंद करें और मुख्य वैज्ञानिक शब्दों को रेखांकित करें।`;
+    }
+  } else if (language === "as") {
+    if (screen === 1) {
+      return `নমস্কাৰ মৰমৰ ছাত্ৰ-ছাত্ৰীসকল, মই ${teacher}। ব্লেকবৰ্ডত লিখা মূল সংজ্ঞাটো মন কৰক। যিদৰে গাড়ী চলাবলৈ ইন্ধন লাগে আৰু মজবুত কৰিবলৈ লোহা লাগে, তেনেদৰে শৰীৰৰ বাবে কাৰ্ব'হাইড্ৰেট হ'ল শক্তি আৰু প্ৰ'টিন হ'ল নিৰ্মাণকাৰী উপাদান। এইবোৰ বহীত ভালদৰে টুকি ৰাখক।`;
+    } else if (screen === 2) {
+      return `স্ক্ৰীন দুইৰ চিত্ৰটোলৈ লক্ষ্য কৰক। ইয়াত বৈজ্ঞানিক প্ৰক্ৰিয়াটো স্পষ্টকৈ দেখুওৱা হৈছে। চিত্ৰ চাই শিকিলে ধাৰণাবোৰ সদায় মনত থাকে।`;
+    } else if (screen === 3) {
+      return `আহক আমি ব্লেকবৰ্ডৰ গাণিতিক প্ৰশ্নটো খোজ অনুসৰি সমাধান কৰোঁ। প্ৰথমে দিয়া মানবোৰ লিখক, সূত্ৰ প্ৰয়োগ কৰক আৰু শেষত শুদ্ধ উত্তৰটো বাকচত লিপিবদ্ধ কৰক।`;
+    } else {
+      return `স্ক্ৰীন চাৰিত ব'ৰ্ড পৰীক্ষাত সম্পূৰ্ণ নম্বৰ লাভ কৰাৰ বিশেষ কৌশলসমূহ দিয়া হৈছে। পৰীক্ষাত এই কৌশলসমূহ সততে অনুসৰণ কৰিব।`;
+    }
+  } else if (language === "bn") {
+    if (screen === 1) {
+      return `নমস্কার প্রিয় শিক্ষার্থীরা, আমি ${teacher}। ব্ল্যাকবোর্ডের মূল সংজ্ঞার দিকে লক্ষ্য করো। গাড়ির ইঞ্জিনের জন্য যেমন পেট্রোল ও ইস্পাত প্রয়োজন, ঠিক তেমনই মানবদেহের জন্য কার্বোহাইড্রেট হলো জ্বালানি আর প্রোটিন হলো শরীর গঠনের প্রধান স্তম্ভ। খাতার বিশেষ অংশে এটি লিখে নাও।`;
+    } else if (screen === 2) {
+      return `স্ক্রিন দুইয়ের ডায়াগ্রামটি দেখো। পুষ্টি ও শক্তির সম্পূর্ণ চক্রটি এখানে স্পষ্টভাবে তুলে ধরা হয়েছে। চিত্রভিত্তিক এই ধারণা তোমাদের পরীক্ষায় বিশেষ সাহায্য করবে।`;
+    } else if (screen === 3) {
+      return `এসো স্ক্রিন তিনের গাণিতিক সমস্যাটি সমাধান করি। প্রথমে দেওয়া মানগুলো চিহ্নিত করো, সঠিক সূত্র প্রয়োগ করে ধাপে ধাপে চূড়ান্ত উত্তর নির্ণয় করো।`;
+    } else {
+      return `স্ক্রিন চারে রয়েছে বোর্ড পরীক্ষার চূড়ান্ত রিভিশন টিপস। পূর্ণ নম্বর পাওয়ার জন্য মূল সূত্রগুলো সবসময় বক্সে লিখবে।`;
+    }
+  } else {
+    // English
+    if (screen === 1) {
+      return `Hello students, I am ${teacher}. Look at our classroom smartboard notes here. Think of your body like a high-performance vehicle: carbohydrates are the petrol providing instant fuel, while proteins are the solid steel rebuilding the engine. Take down these core definitions neatly in your notebook.`;
+    } else if (screen === 2) {
+      return `Observe Screen 2 carefully, class. We have mapped out the authentic curriculum diagram and flow mechanism. Notice how energy transfers seamlessly through each biological stage like a well-coordinated assembly line.`;
+    } else if (screen === 3) {
+      return `Now let us tackle this derivation step by step on the blackboard. First, identify your known variables. Second, state your governing principle. Third, calculate cleanly and box your final numerical solution with units.`;
+    } else {
+      return `On Screen 4, pay special attention to our board exam strategy guide. Examiners award top marks when you state the core law first and highlight your key technical terms clearly.`;
+    }
+  }
+}
+
+

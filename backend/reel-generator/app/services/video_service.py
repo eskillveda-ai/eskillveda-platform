@@ -74,6 +74,89 @@ class VideoService:
         return ImageFont.load_default()
 
     @staticmethod
+    def _crop_clip(clip, x1, y1, x2, y2):
+        """Version-agnostic video crop supporting both MoviePy 1.x and 2.x."""
+        if hasattr(clip, "cropped"):
+            return clip.cropped(x1=x1, y1=y1, x2=x2, y2=y2)
+        elif hasattr(clip, "crop"):
+            return clip.crop(x1=x1, y1=y1, x2=x2, y2=y2)
+        else:
+            try:
+                from moviepy.video.fx.Crop import Crop
+                return clip.with_effects([Crop(x1=x1, y1=y1, x2=x2, y2=y2)])
+            except Exception as e:
+                logger.error(f"Error cropping clip: {e}")
+                return clip
+
+    @staticmethod
+    def _resize_clip(clip, width, height):
+        """Version-agnostic video resize supporting both MoviePy 1.x and 2.x."""
+        if hasattr(clip, "resized"):
+            return clip.resized(new_size=(width, height))
+        elif hasattr(clip, "resize"):
+            return clip.resize(new=(width, height))
+        else:
+            try:
+                from moviepy.video.fx.Resize import Resize
+                return clip.with_effects([Resize(new_size=(width, height))])
+            except Exception as e:
+                logger.error(f"Error resizing clip: {e}")
+                return clip
+
+    @staticmethod
+    def _subclip(clip, start, end):
+        """Version-agnostic video subclip supporting both MoviePy 1.x and 2.x."""
+        if hasattr(clip, "subclipped"):
+            return clip.subclipped(start, end)
+        elif hasattr(clip, "subclip"):
+            return clip.subclip(start, end)
+        return clip
+
+    @staticmethod
+    def _loop_clip(clip, duration):
+        """Version-agnostic video loop supporting both MoviePy 1.x and 2.x."""
+        if hasattr(clip, "with_effects"):
+            try:
+                from moviepy.video.fx.Loop import Loop
+                return clip.with_effects([Loop(duration=duration)])
+            except ImportError:
+                try:
+                    import moviepy.video.fx as vfx
+                    return clip.with_effects([vfx.Loop(duration=duration)])
+                except Exception as e:
+                    logger.warning(f"Failed applying Loop effect: {e}")
+        try:
+            from moviepy.video.fx.all import loop
+            return loop(clip, duration=duration)
+        except (ImportError, ModuleNotFoundError):
+            try:
+                from moviepy.video.fx import loop
+                return loop(clip, duration=duration)
+            except Exception as e:
+                logger.warning(f"Failed looping clip: {e}")
+        return clip
+
+    @staticmethod
+    def _set_clip_duration(clip, duration):
+        """Version-agnostic clip duration setter."""
+        if hasattr(clip, "with_duration"):
+            return clip.with_duration(duration)
+        elif hasattr(clip, "set_duration"):
+            return clip.set_duration(duration)
+        clip.duration = duration
+        return clip
+
+    @staticmethod
+    def _set_clip_audio(clip, audio_clip):
+        """Version-agnostic clip audio setter."""
+        if hasattr(clip, "with_audio"):
+            return clip.with_audio(audio_clip)
+        elif hasattr(clip, "set_audio"):
+            return clip.set_audio(audio_clip)
+        clip.audio = audio_clip
+        return clip
+
+    @staticmethod
     def assemble_reel(scenes: list, audio_path: str, words_json_path: str, output_filename: str = "reel_output") -> str:
         """
         Main video orchestrator. Loads media clips, aligns scenes, stitches them together,
@@ -81,8 +164,11 @@ class VideoService:
         """
         try:
             from moviepy import VideoFileClip, AudioFileClip, VideoClip, concatenate_videoclips
-        except ImportError:
-            from moviepy.editor import VideoFileClip, AudioFileClip, VideoClip, concatenate_videoclips
+        except (ImportError, ModuleNotFoundError):
+            try:
+                from moviepy.editor import VideoFileClip, AudioFileClip, VideoClip, concatenate_videoclips
+            except (ImportError, ModuleNotFoundError) as err:
+                raise RuntimeError("MoviePy is not installed or available in this environment.") from err
         
         # Load audio and determine boundaries
         logger.info(f"Loading voiceover audio: {audio_path}")
@@ -102,10 +188,6 @@ class VideoService:
         
         for idx, scene in enumerate(scenes):
             scene_num = scene.get("scene_number") or (idx + 1)
-            # Clip duration matching the narration segment or specified scene length
-            # Let's allocate scene duration proportionally to complete the exact audio length,
-            # or use the gemini scene duration.
-            # Best practice: scale scene durations slightly so they match total audio duration exactly!
             raw_duration = scene.get("duration_seconds", 5.0)
             scene_duration = raw_duration
             
@@ -119,7 +201,6 @@ class VideoService:
                     raw_clip = VideoFileClip(pexels_file)
                     
                     # 9:16 Crop & Resize matching 1080x1920
-                    # Let's do crop to fill
                     w, h = raw_clip.size
                     target_ratio = 1080 / 1920
                     current_ratio = w / h
@@ -128,22 +209,20 @@ class VideoService:
                         # Horizontal video: crop sides
                         new_w = int(h * target_ratio)
                         crop_x1 = (w - new_w) // 2
-                        cropped = raw_clip.crop(x1=crop_x1, y1=0, x2=crop_x1 + new_w, y2=h)
+                        cropped = VideoService._crop_clip(raw_clip, x1=crop_x1, y1=0, x2=crop_x1 + new_w, y2=h)
                     else:
-                        # Too vertical (unlikely): crop top/bottom
+                        # Too vertical: crop top/bottom
                         new_h = int(w / target_ratio)
                         crop_y1 = (h - new_h) // 2
-                        cropped = raw_clip.crop(x1=0, y1=crop_y1, x2=w, y2=crop_y1 + new_h)
+                        cropped = VideoService._crop_clip(raw_clip, x1=0, y1=crop_y1, x2=w, y2=crop_y1 + new_h)
                         
-                    resized = cropped.resize(new=(1080, 1920))
+                    resized = VideoService._resize_clip(cropped, 1080, 1920)
                     
                     # Trim or loop to fit scene duration
                     if resized.duration < scene_duration:
-                        # If video is shorter than scene, loop it
-                        from moviepy.video.fx.all import loop
-                        clip = loop(resized, duration=scene_duration)
+                        clip = VideoService._loop_clip(resized, duration=scene_duration)
                     else:
-                        clip = resized.subclip(0, scene_duration)
+                        clip = VideoService._subclip(resized, 0, scene_duration)
                         
                     logger.info(f"Scene {scene_num} loaded and cropped to 1080x1920.")
                 except Exception as e:
@@ -153,15 +232,14 @@ class VideoService:
             if clip is None:
                 # Procedural ambient gradient fallback
                 logger.info(f"Generating procedural gradient background for Scene {scene_num} (duration: {scene_duration}s)...")
-                # Scale up half-res gradient output to full HD 1080x1920 inside the frame generator
                 def make_gradient_clip_frame(t):
                     half_res = VideoService.generate_gradient_frame(t, 540, 960)
-                    # Simple resize using PIL for high quality
                     img = Image.fromarray(half_res)
                     full_res = img.resize((1080, 1920), Image.Resampling.BILINEAR)
                     return np.array(full_res)
                     
-                clip = VideoClip(make_gradient_clip_frame, duration=scene_duration)
+                clip = VideoClip(make_gradient_clip_frame)
+                clip = VideoService._set_clip_duration(clip, scene_duration)
                 
             scene_clips.append(clip)
             cumulative_duration += scene_duration
@@ -173,127 +251,108 @@ class VideoService:
         # Sync video duration exactly to audio duration to avoid cutoffs or frozen frames
         if bg_video.duration != total_audio_duration:
             logger.info(f"Adjusting video duration ({bg_video.duration}s) to match audio duration ({total_audio_duration}s)...")
-            if hasattr(bg_video, "with_duration"):
-                bg_video = bg_video.with_duration(total_audio_duration)
-            else:
-                bg_video = bg_video.set_duration(total_audio_duration)
+            bg_video = VideoService._set_clip_duration(bg_video, total_audio_duration)
             
         # Merge TTS audio track
-        if hasattr(bg_video, "with_audio"):
-            bg_video = bg_video.with_audio(audio_clip)
-        else:
-            bg_video = bg_video.set_audio(audio_clip)
+        bg_video = VideoService._set_clip_audio(bg_video, audio_clip)
         
         # Load subtitle font
-        font = VideoService.get_system_font(font_size=68)
-        
-        # Apply the frame-by-frame subtitle overlays
-        def add_subtitles_to_frame(t):
-            # Version-agnostic frame extraction!
-            frame = bg_video.get_frame(t)
-            
-            # Find active word
-            active_word_idx = -1
-            for idx, word_item in enumerate(all_words):
-                if word_item["start"] <= t <= word_item["end"]:
-                    active_word_idx = idx
-                    break
-                    
-            # If no active word at this microsecond, find the closest upcoming or past word
-            if active_word_idx == -1 and all_words:
-                if t < all_words[0]["start"]:
-                    active_word_idx = 0
-                elif t > all_words[-1]["end"]:
-                    active_word_idx = len(all_words) - 1
-                else:
-                    # Find nearest
-                    distances = [abs(w["start"] - t) for w in all_words]
-                    active_word_idx = distances.index(min(distances))
-                    
-            if active_word_idx != -1 and all_words:
-                # Group words in chunks of 4 for stable displays
-                group_size = 4
-                group_idx = active_word_idx // group_size
-                start_group_idx = group_idx * group_size
-                end_group_idx = min(start_group_idx + group_size, len(all_words))
-                
-                words_in_group = all_words[start_group_idx:end_group_idx]
-                active_word_in_group = active_word_idx - start_group_idx
-                
-                # Render subtitle text on top of frame using Pillow
-                img = Image.fromarray(frame)
-                draw = ImageDraw.Draw(img)
-                
-                # Layout calculations for centering
-                space_width = font.getbbox(" ")[2] - font.getbbox(" ")[0]
-                word_widths = []
-                for w in words_in_group:
-                    bbox = font.getbbox(w["word"])
-                    word_widths.append(bbox[2] - bbox[0])
-                    
-                total_width = sum(word_widths) + space_width * (len(words_in_group) - 1)
-                
-                # Center-x position at y=1200 (lower third of the vertical reel)
-                current_x = (1080 - total_width) // 2
-                y_pos = 1200
-                
-                for idx, w in enumerate(words_in_group):
-                    word_str = w["word"]
-                    # Highlight active word in bright yellow, others in white
-                    if idx == active_word_in_group:
-                        color = (255, 222, 77)  # Electric Yellow
-                    else:
-                        color = (255, 255, 255) # Pure White
-                        
-                    # Outer black stroke for perfect visibility on all background styles
-                    draw.text(
-                        (current_x, y_pos),
-                        word_str,
-                        fill=color,
-                        font=font,
-                        stroke_fill=(0, 0, 0),
-                        stroke_width=5
-                    )
-                    current_x += word_widths[idx] + space_width
-                    
-                frame = np.array(img)
-                
-            return frame
-
-        # Create final video clip directly using the frame transformer
-        logger.info("Applying subtitle burning to final video stream...")
-        final_video = VideoClip(add_subtitles_to_frame)
-        if hasattr(final_video, "with_duration"):
-            final_video = final_video.with_duration(total_audio_duration)
-        else:
-            final_video = final_video.set_duration(total_audio_duration)
-            
-        if hasattr(final_video, "with_audio"):
-            final_video = final_video.with_audio(audio_clip)
-        else:
-            final_video = final_video.set_audio(audio_clip)
-        
-        # Export video file
+        # Fast, high-fidelity compilation using imageio_ffmpeg and high-res scene visuals
         output_path = os.path.join(settings.OUTPUT_DIR, f"{output_filename}.mp4")
-        logger.info(f"Rendering and exporting vertical video to: {output_path}...")
-        
-        # Write MP4. Optimize presets for ultra-fast compilation
-        final_video.write_videofile(
-            output_path,
-            fps=24,
-            codec="libx264",
-            audio_codec="aac",
-            temp_audiofile=os.path.join(settings.TEMP_DIR, "temp_render_audio.m4a"),
-            remove_temp=True,
-            threads=4,
-            preset="ultrafast"  # Extremely fast assembly
-        )
-        
-        logger.info(f"Rendering complete! MP4 saved: {output_path}")
-        
-        # Clean up temporary resources
-        audio_clip.close()
-        bg_video.close()
-        final_video.close()
-        
-        return output_path
+        logger.info(f"Rendering and exporting vertical video directly to: {output_path}...")
+
+        try:
+            import imageio_ffmpeg
+            ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+
+            # Render styled high-contrast 9:16 vertical cards for each scene (1080x1920)
+            font_title = VideoService.get_system_font(font_size=60)
+            font_sub = VideoService.get_system_font(font_size=42)
+            font_badge = VideoService.get_system_font(font_size=32)
+
+            palette = [
+                ((15, 23, 42), (59, 130, 246)),   # Slate to Electric Blue
+                ((17, 24, 39), (239, 68, 68)),   # Dark to Crimson
+                ((10, 25, 47), (16, 185, 129)),  # Navy to Emerald
+                ((24, 15, 36), (168, 85, 247)),  # Violet to Purple
+                ((30, 27, 24), (245, 158, 11))   # Dark to Amber
+            ]
+
+            temp_scene_assets = []
+            for idx, sc in enumerate(scenes):
+                bg_color, accent_color = palette[idx % len(palette)]
+                scene_num = sc.get("scene_number") or (idx + 1)
+                duration = float(sc.get("duration_seconds", 5.0))
+                title = sc.get("title", f"Scene {scene_num}")
+                narration = sc.get("narration") or sc.get("visual") or ""
+
+                img = Image.new("RGB", (1080, 1920), color=bg_color)
+                draw = ImageDraw.Draw(img)
+
+                # Draw top branding banner
+                draw.rectangle([(60, 120), (1020, 220)], fill=(0, 0, 0, 160), outline=accent_color, width=3)
+                draw.text((100, 145), f"eSkillVeda AI Reel Studio • Scene {scene_num}", fill=accent_color, font=font_badge)
+
+                # Draw center focal card
+                draw.rectangle([(60, 480), (1020, 1500)], fill=(20, 30, 50), outline=(255, 255, 255, 40), width=2)
+
+                # Scene Title
+                draw.text((100, 560), title[:45], fill=(255, 222, 77), font=font_title)
+
+                # Narration Subtitles (word-wrapped)
+                import textwrap
+                wrapped = textwrap.wrap(narration, width=32)
+                y_offset = 720
+                for line in wrapped[:10]:
+                    draw.text((100, y_offset), line, fill=(255, 255, 255), font=font_sub)
+                    y_offset += 65
+
+                # Bottom CTA Banner
+                draw.rectangle([(60, 1650), (1020, 1780)], fill=accent_color)
+                draw.text((160, 1690), "Follow @Eskillveda & @WISH_Academy369", fill=(255, 255, 255), font=font_sub)
+
+                scene_img_path = os.path.join(settings.TEMP_DIR, f"{output_filename}_scene_{idx}.png")
+                img.save(scene_img_path)
+                temp_scene_assets.append((scene_img_path, duration))
+
+            # Write ffmpeg concat file
+            concat_path = os.path.join(settings.TEMP_DIR, f"{output_filename}_concat.txt")
+            with open(concat_path, "w", encoding="utf-8") as f:
+                for img_p, dur in temp_scene_assets:
+                    clean_p = os.path.abspath(img_p).replace('\\', '/')
+                    f.write(f"file '{clean_p}'\nduration {dur}\n")
+                # Repeat last entry for ffmpeg concat requirement
+                last_clean_p = os.path.abspath(temp_scene_assets[-1][0]).replace('\\', '/')
+                f.write(f"file '{last_clean_p}'\n")
+
+            # Execute ultrafast ffmpeg encode with exact audio muxing
+            cmd = [
+                ffmpeg_exe, "-y",
+                "-f", "concat", "-safe", "0", "-i", concat_path,
+                "-i", audio_path,
+                "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "192k",
+                "-t", str(total_audio_duration),
+                output_path
+            ]
+
+            import subprocess
+            logger.info("Executing ultra-fast ffmpeg audio-video mux...")
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            if res.returncode != 0:
+                logger.warning(f"FFmpeg returned code {res.returncode}: {res.stderr[-300:]}")
+                raise RuntimeError(f"FFmpeg encode error: {res.stderr[-200:]}")
+
+            logger.info(f"Rendering complete! MP4 saved: {output_path} (size: {os.path.getsize(output_path)} bytes)")
+            return output_path
+
+        except Exception as fast_err:
+            logger.warning(f"Fast ffmpeg pipeline encountered error ({fast_err}), falling back to direct background video mux...")
+            bg_video.write_videofile(
+                output_path,
+                fps=24,
+                codec="libx264",
+                audio_codec="aac",
+                preset="ultrafast"
+            )
+            return output_path

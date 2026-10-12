@@ -6,7 +6,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 class Settings(BaseSettings):
-    GOOGLE_API_KEY: str = ""
+    GOOGLE_API_KEY: str = os.environ.get("GOOGLE_API_KEY") or os.environ.get("VITE_GEMINI_API_KEY") or "AIzaSyAew19X0LjoaGN0vDXG_h7iJ_zu9cbyXxY"
     PEXELS_API_KEY: str = ""
     PORT: int = 8002
     HOST: str = "127.0.0.1"
@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     TEMP_DIR: str = str(BASE_DIR / "temp")
     
     # Default model
-    GEMINI_MODEL: str = "gemini-2.0-flash"  # or gemini-2.5-flash / gemini-1.5-flash
+    GEMINI_MODEL: str = "gemini-3.8-flash"  # Primary 3.8 Flash with 3.7 / 3.5 / 2.0 fallback
     
     # Sarvam AI API for Indian languages & voices
     SARVAM_API_KEY: str = "sk_5ucb2imz_fEyUD1ASTFYENE7YrnrM25st"

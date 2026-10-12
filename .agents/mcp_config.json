@@ -1,5 +1,32 @@
 {
   "mcpServers": {
+    "backend-db-inspector": {
+      "command": "python",
+      "args": [
+        "backend/mcp_backend_db_server.py"
+      ],
+      "env": {
+        "PYTHONUNBUFFERED": "1"
+      }
+    },
+    "ui-ux-design-tools": {
+      "command": "python",
+      "args": [
+        "backend/mcp_ui_server.py"
+      ],
+      "env": {
+        "PYTHONUNBUFFERED": "1"
+      }
+    },
+    "agent-architect-orchestrator": {
+      "command": "python",
+      "args": [
+        "backend/mcp_agent_architect_server.py"
+      ],
+      "env": {
+        "PYTHONUNBUFFERED": "1"
+      }
+    },
     "youtube-channel-publisher": {
       "command": "python",
       "args": [
